@@ -30,11 +30,14 @@ const assembleFn = assembleM.assemble || assembleM['default'];
 const CACHE_MAX = 16, BUILDER_DEBOUNCE_MS = 140;
 const SURF_PERIOD = 0.1, SURF_URGENT = 0.05;   // seconds: <=10 Hz steady, <=20 Hz while alpha/M/regime changes
 
+let userTier = 'auto';          // low | medium | high | auto: what the URL / shell asked for (state.tier stays low|high for the scene and solver)
 function guessTier() {
   const q = new URLSearchParams(location.search).get('tier');
-  if (q === 'low' || q === 'high') return q;
+  if (q === 'low' || q === 'high') { userTier = q; return q; }
+  if (q === 'medium') { userTier = 'medium'; return 'low'; }       // medium: scene pixel cap 1,5, no AA / shadows
   const mobile = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-  return (mobile || (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 4) ? 'low' : 'high';
+  const t = (mobile || (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 4) ? 'low' : 'high';
+  userTier = t; return t;
 }
 
 function fatal(msg) {
@@ -52,9 +55,11 @@ function embedHooks(scene, quality) {
   const setHidden = (h) => { if (h === appHidden) return; appHidden = h; document.dispatchEvent(new Event('visibilitychange')); };   // scene.js + Boot lắng nghe sự kiện này
   const applyTier = (t) => {
     const tier = t === 'low' ? 'low' : t === 'high' ? 'high' : t === 'medium' ? 'low' : guessTier();
+    if (t === 'low' || t === 'medium' || t === 'high') userTier = t; else guessTier();
     state.set({ tier });
+    quality.setUserTier(userTier);                          // trần DPR: thấp 1,25 · trung bình 1,5 · cao 2
     if (t === 'low') quality.pin(4);                       // không bóng đổ, không khử răng cưa, DPR 0,65
-    else { quality.setLite(false); quality.set(t === 'medium' ? 1 : 0); }   // trung bình: DPR 0,8, bộ điều chỉnh FPS vẫn chạy
+    else { quality.setLite(false); quality.set(0); }       // trung bình / cao / tự động: bộ điều chỉnh FPS chạy lại từ bậc đầu
   };
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent) return;
@@ -79,7 +84,7 @@ async function boot() {
   if (flow.plane) { flow.plane.attachGpu(() => createGpuBackend(scene.renderer), state.get().tier); state.on('change:tier', () => flow.plane.setTier(state.get().tier)); }
   // adaptive quality governor (frame time -> DPR, antialias, shadows, environment, glass, solver level, particle / smoke counts); it owns the solver level
   if (flow.plane) flow.plane.setGovernor(false);
-  const quality = createQuality({ scene, flow, state, tier: state.get().tier });
+  const quality = createQuality({ scene, flow, state, tier: state.get().tier, userTier });
   let sfxH = null;
   const sfx = { play: (...a) => (sfxH && sfxH.play ? sfxH.play(...a) : undefined), setWind: (u) => (sfxH && sfxH.setWind ? sfxH.setWind(u) : undefined) };
 

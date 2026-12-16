@@ -1,18 +1,20 @@
+import { catIcon } from './shell.js';
 // src/ui/picker.js  (P4)  Công cụ 1 "Thư viện mẫu": chọn một mô hình có sẵn.
 // Gắn vào #modelPanel khi state.mode === 'library'. Đặt state.modelId. Ảnh nhỏ dựng lười, lưu cache; huy hiệu C_D tính ở 20 m/s, ISA mực nước biển.
 const GROUP_LABEL = { rocket: 'Tên lửa', plane: 'Máy bay', heli: 'Trực thăng', wing: 'Cánh', race: 'Xe đua', car: 'Xe con', truck: 'Xe tải', shape: 'Hình học' };
+const HIDDEN = new Set(['teardrop', 'capsule']);   // docs/spec/notes.md decision 2: hidden in the picker only
 const GROUP_ORDER = ['rocket', 'plane', 'heli', 'wing', 'race', 'car', 'truck', 'shape'];
 const CSS = `
 .pk{display:flex;flex-direction:column;gap:6px;min-height:0;height:100%}
 .pk[hidden]{display:none}
 .pk-groups{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
-.pk-groups .chip{min-height:36px;padding:0 11px;cursor:pointer;font-size:13px;line-height:1.4;justify-content:center;touch-action:manipulation}
-.pk-groups .chip[aria-pressed="true"]{background:var(--red,#C8102E);border-color:var(--red,#C8102E);color:#fff}
+.pk-groups .chip{min-height:36px;padding:0 10px 0 7px;cursor:pointer;font-size:13px;line-height:1.4;justify-content:center;touch-action:manipulation}
+.pk-groups .chip svg{width:20px;height:20px}
 .pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;align-content:start;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1px}
 .pk-card{display:flex;flex-direction:column;gap:4px;min-width:0;padding:4px;text-align:left;cursor:pointer;touch-action:manipulation;font:inherit;color:inherit;background:var(--paper,#F4F1EA);border:1px solid var(--line,rgba(27,29,33,.14));border-radius:6px;transition:border-color 160ms cubic-bezier(.2,.7,.2,1),box-shadow 160ms cubic-bezier(.2,.7,.2,1)}
 .pk-card:hover{border-color:var(--muted,#5E636B)}
 .pk-card[aria-pressed="true"]{border-color:var(--red,#C8102E);box-shadow:inset 0 0 0 1px var(--red,#C8102E)}
-.pk-thumb{position:relative;aspect-ratio:16/10;border-radius:4px;overflow:hidden;background:#DCDFE3}
+.pk-thumb{position:relative;aspect-ratio:16/10;border-radius:4px;overflow:hidden;background:var(--bg-2,#E3ECF5)}
 .pk-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 200ms cubic-bezier(.2,.7,.2,1)}
 .pk-thumb img.ok{opacity:1}
 .pk-name{font-size:12.5px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
@@ -27,7 +29,7 @@ export function init(ctx) {
   const { state, library } = ctx, host = document.getElementById('modelPanel');
   if (!host || !library || !library.LIBRARY) return;
   if (!document.getElementById('p4-pk-css')) { const st = document.createElement('style'); st.id = 'p4-pk-css'; st.textContent = CSS; document.head.appendChild(st); }
-  const entries = library.LIBRARY, cache = new Map(); // id -> {cd, url} (không giữ mô hình)
+  const entries = library.LIBRARY.filter(e => !HIDDEN.has(e.id)), cache = new Map(); // id -> {cd, url} (không giữ mô hình)
   const groups = GROUP_ORDER.filter(g => entries.some(e => e.group === g));
   const entryOf = id => entries.find(e => e.id === id);
   let group = (entryOf(state.get().modelId) || entries[0]).group, token = 0, observer = null;
@@ -40,7 +42,8 @@ export function init(ctx) {
 
   const chips = {};
   for (const g of groups) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = GROUP_LABEL[g] || g; b.dataset.g = g;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.g = g;
+    const lab = document.createElement('span'); lab.textContent = GROUP_LABEL[g] || g; b.append(catIcon(g), lab);
     b.addEventListener('click', () => { if (group === g) return; ctx.sfx && ctx.sfx.play('tick'); group = g; renderGrid(); syncChips(); });
     chipBox.appendChild(b); chips[g] = b;
   }

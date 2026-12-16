@@ -33,7 +33,7 @@ const ASSUMPTIONS = [
 const STEPS = [
   { sel: ['#modeTabs'], tab: 'model', text: 'Chọn mẫu có sẵn hoặc tự lắp ghép mô hình.' },
   { sel: ['[data-guide="speed"]', '#dock'], tab: 'wind', text: 'Kéo thanh trượt để đổi tốc độ gió và góc tấn.' },
-  { sel: ['#btnSettings'], tab: 'wind', text: 'Nút ⚙ mở Cài đặt: chất lượng, khói, hiển thị, không khí, đầu dò, âm thanh.' },
+  { sel: ['#btnSettings'], tab: 'wind', text: 'Nút Cài đặt (bánh răng) mở bảng chất lượng: chất lượng, khói, hiển thị, không khí, đầu dò, âm thanh.' },
   { sel: ['[data-guide="readouts"]', '#readouts'], tab: 'read', drawer: true, text: 'Xem số đo lực và bản đồ áp suất trên bề mặt.' },
   { sel: ['[data-guide="pin"]', '#charts'], tab: 'chart', drawer: true, text: 'Ghim mô hình để so sánh lực cản với mô hình khác.' }
 ];
@@ -45,32 +45,29 @@ const TABS = [
   { id: 'chart', label: 'Biểu đồ', icon: 'chart', mounts: ['charts'] }
 ];
 
-/* ---------- Lucide line icons (inline, 24x24, stroke 2 scaled by CSS) ---------- */
+/* ---------- icons: assets/svg_ui/sprite.svg (#ic-*), served at _site/assets/ → ../../assets/ from _site/apps/khi-dong/ ---------- */
+const SPRITE = '../../assets/svg_ui/sprite.svg';
 const ICONS = {
-  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
-  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
-  volume: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
-  volumeOff: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/>',
-  maximize: '<path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>',
-  minimize: '<path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/>',
-  box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
-  wind: '<path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/>',
-  eye: '<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>',
-  thermometer: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
-  gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
-  chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/>',
-  pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
-  left: '<path d="m15 18-6-6 6-6"/>',
-  down: '<path d="m6 9 6 6 6-6"/>',
-  right: '<path d="m9 18 6-6-6-6"/>',
-  settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
-  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+  help: 'help', info: 'info', volume: 'sound-on', volumeOff: 'sound-off', maximize: 'fullscreen', minimize: 'exit-fullscreen',
+  box: 'mode-library', wind: 'wind', gauge: 'mode-readout', chart: 'mode-graph', pin: 'pin', settings: 'settings', x: 'close',
+  left: 'sidebar-collapse', right: 'sidebar-collapse', expand: 'sidebar-expand', down: 'chevron-down', up: 'chevron-up'
 };
-
+const SVGNS = 'http://www.w3.org/2000/svg';
+export function setIcon(svg, name) {
+  const u = svg.firstChild || svg.appendChild(document.createElementNS(SVGNS, 'use'));
+  u.setAttribute('href', SPRITE + '#ic-' + (ICONS[name] || name));
+  return svg;
+}
 export function icon(name) {
-  const t = document.createElement('template');
-  t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + (ICONS[name] || '') + '</svg>';
-  return t.content.firstChild;
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  return setIcon(svg, name);
+}
+export function catIcon(group) {           // assets/svg_models/sprite.svg (#mdl-cat-*)
+  const svg = document.createElementNS(SVGNS, 'svg'), u = document.createElementNS(SVGNS, 'use');
+  svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('focusable', 'false');
+  u.setAttribute('href', '../../assets/svg_models/sprite.svg#mdl-cat-' + group); svg.appendChild(u);
+  return svg;
 }
 
 export function el(tag, attrs, children) {
@@ -177,7 +174,7 @@ function slider(o) {
   };
 }
 
-export const ui = { icon, el, seg, chip, slider, fmtNum };
+export const ui = { icon, setIcon, catIcon, el, seg, chip, slider, fmtNum };
 
 /* ---------- shell ---------- */
 let shell = null;
@@ -325,7 +322,13 @@ export function createShell(state) {
     edgeL.setAttribute('aria-label', cols.l ? 'Mở bảng mô hình' : 'Thu gọn bảng mô hình'); edgeR.setAttribute('aria-label', cols.r ? 'Mở bảng số đo' : 'Thu gọn bảng số đo');
     dockTab.setAttribute('aria-label', cols.d ? 'Mở điều khiển gió' : 'Thu gọn điều khiển gió');
     try { localStorage.setItem(COL_KEY, JSON.stringify(cols)); } catch (e) { /* bỏ qua */ }
-    scheduleSync(); setTimeout(scheduleSync, 340);
+    paintEdges(); scheduleSync(); setTimeout(scheduleSync, 340);
+  }
+  function paintEdges() {                  // mũi tên đổi theo trạng thái (symbol sprite, không xoay)
+    const rOpen = layout === 'tablet' ? drawerOpen : !cols.r;
+    setIcon(edgeL.firstChild, cols.l ? 'expand' : 'left');
+    setIcon(edgeR.firstChild, rOpen ? 'right' : 'expand');
+    setIcon(handle.firstChild, drawerOpen ? 'right' : 'expand');
   }
   edgeL.addEventListener('click', () => { play('tap'); cols.l = !cols.l; paintCols(); });
   edgeR.addEventListener('click', () => { play('tap'); if (layout === 'tablet') setDrawer(!drawerOpen); else { cols.r = !cols.r; paintCols(); } });
@@ -376,7 +379,7 @@ export function createShell(state) {
     drawerOpen = !!open;
     colR.classList.toggle('is-open', drawerOpen);
     html.classList.toggle('drawer-open', drawerOpen);
-    handle.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false');
+    handle.setAttribute('aria-expanded', drawerOpen ? 'true' : 'false'); paintEdges();
     handle.setAttribute('aria-label', drawerOpen ? 'Đóng số đo và biểu đồ' : 'Mở số đo và biểu đồ');
     if (drawerOpen) closePopovers();
     scheduleSync();
@@ -391,6 +394,7 @@ export function createShell(state) {
     html.setAttribute('data-layout', layout);
     closePopovers();
     if (layout !== 'tablet') setDrawer(false);
+    paintEdges();
     place();
     paintTabs();
     scheduleSync();

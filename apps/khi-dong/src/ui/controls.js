@@ -4,6 +4,7 @@ import {
   presetU, sliderToU, uToSlider, clampU, roundU, clamp, msToKmh, linkEnv, rhoOf,
   fmtNum, fmtFixed, fmtVal, fmtDeg, parseNum, makePin, makeSnapshot, h, setShown, setText, ensureStyles, NB, C
 } from '../config.js';
+import { icon } from './shell.js';
 
 const CAMERAS = [['overview', 'Vừa mô hình'], ['close', 'Cận cảnh'], ['side', 'Cạnh bên'], ['top', 'Từ trên'], ['wake', 'Phía sau'], ['inside', 'Trong ống']];
 const SMOKE = [['white', 'Trắng'], ['red', 'Đỏ'], ['blue', 'Xanh'], ['orange', 'Cam'], ['multi', 'Đa sắc']];
@@ -95,7 +96,7 @@ export function init(ctx) {
   function panelHead(title) {
     return h('div', { class: 'p8-ph' },
       h('h3', { class: 'p8-h', text: title }),
-      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Đóng cài đặt', onClick: () => { setPanel(settings, false); play('tap'); } }, '×'));
+      h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Đóng cài đặt', onClick: () => { setPanel(settings, false); play('tap'); } }, icon('x')));
   }
   const gearBtn = document.getElementById('btnSettings');
   if (gearBtn) gearBtn.addEventListener('click', () => { play('tap'); setPanel(settings, !settingsOpen); });
@@ -197,15 +198,16 @@ export function init(ctx) {
     h('div', { class: 'p8-stack' }, h('span', { class: 'p8-lab' }, 'Dòng khí'), flowSeg.el),
     h('div', { class: 'p8-stack' }, h('span', { class: 'p8-lab' }, 'Góc nhìn'), camSeg.el),
     h('div', { class: 'p8-stack' }, h('span', { class: 'p8-lab' }, 'Mức gió nhanh'), h('div', { class: 'dock-row' }, ...presetBtns)));
+  const paintMore = open => {
+    extra.classList.toggle('p8-collapsed', !open);
+    moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    setText(moreBtn, open ? 'Bớt điều khiển' : 'Thêm điều khiển');
+  };
   const moreBtn = h('button', {
-    type: 'button', class: 'btn p8-more', 'aria-expanded': 'false', onClick: () => {
-      const open = extra.classList.contains('p8-collapsed');
-      extra.classList.toggle('p8-collapsed', !open);
-      moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      setText(moreBtn, open ? 'Bớt điều khiển' : 'Thêm điều khiển');
-      play('tap');
-    }
+    type: 'button', class: 'btn p8-more', 'aria-expanded': 'false', onClick: () => { paintMore(extra.classList.contains('p8-collapsed')); play('tap'); }
   }, 'Thêm điều khiển');
+  // máy tính (≥ 1024 px, đủ cao): Dòng khí / Góc nhìn mở sẵn, nút vẫn thu gọn được; màn hẹp giữ thu gọn
+  try { if (matchMedia('(min-width:1024px) and (min-height:560px)').matches) paintMore(true); } catch (e) { /* giữ thu gọn */ }
 
   if (dock) {
     dock.textContent = '';

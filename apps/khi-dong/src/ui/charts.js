@@ -3,6 +3,7 @@ import {
   TIME_WINDOW, MAX_PINS, PIN_COLORS, CURRENT_COLOR, C, WORD_FLOW,
   fmtNum, fmtFixed, fmtVal, makePin, makeSnapshot, pinLabel, h, setShown, setText, ensureStyles, clamp, NB
 } from '../config.js';
+import { icon } from './shell.js';
 
 const TABS = [['time', 'Theo thời gian'], ['compare', 'So sánh'], ['curve', 'F theo v']];
 const METRICS = {
@@ -356,7 +357,7 @@ export function init(ctx) {
     pinList.textContent = '';
     for (const en of list) {
       const chip = h('span', { class: 'p8-pin' }, h('b', { style: 'background:' + en.color }), h('span', { title: en.label }, en.label));
-      if (en.pinId) chip.appendChild(h('button', { type: 'button', 'aria-label': 'Gỡ ' + en.label, onClick: () => removePin(en.pinId) }, '×'));
+      if (en.pinId) chip.appendChild(h('button', { type: 'button', 'aria-label': 'Gỡ ' + en.label, onClick: () => removePin(en.pinId) }, icon('x')));
       else chip.style.paddingRight = '8px';
       pinList.appendChild(chip);
     }
