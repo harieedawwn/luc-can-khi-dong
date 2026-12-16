@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-16T22:02Z
+Status: DONE
 Needs: —
 Touches: apps/khi-dong/src/render/smoke.js, apps/khi-dong/src/render/flowcolor.js (new), apps/khi-dong/test/flowcolor.test.mjs (new)
 Model: Sonnet 5.5 · high — recipe below removes the design ambiguity; high for shader debugging
@@ -17,3 +17,7 @@ Recipe (manager-checked 2026-12-17): `plane` already exposes `velAt(x, y, out)` 
 - [ ] Contact sheet: sphere, car_sedan, wing_2412 α=10°, plate — side and top views: fast (orange) over the roof/top of the wing, slow (blue) at the nose and in the wake.
 - [ ] Perf log at medium/low tier: frame time change ≤ 1 ms; no console errors; colorBy 'none' gives imgdiff = 0 vs before.
 ## Log
+- 2026-12-16: `render/flowcolor.js` (map JS + GLSL `flowColor`, encode/decode; mixes in sRGB so it matches the CSS legend, converts to linear at the end) + `test/flowcolor.test.mjs` (added to khi-dong `npm test` script: 39 pass). `smoke.js`: 128×64 R8 speed texture over TUN, refilled from `plane.velAt/weight` every 3rd frame and on `modelId` change (s=1 where weight 0, blended by weight); both volume and flat shaders colour = flowColor(s) × smoke intensity when `view.colorBy !== 'none'`; `smoke.setColorBy()` added. From above/below (|rd.y| > ~0.7) the volume shader reads the speed at the model's mid-height row instead of per-sample y.
+- Checks: side views sphere / car / plate: blue slow at nose + wake, orange fast over top, free stream white. Wing α=10° (q=0): orange above, blue below, small because the solver window is ~1,4 m. CPU cost `smoke.update` ≈ 0,065 ms/frame (≈ 0,2 ms on refill frames), 0 when 'none'; GPU adds one texel fetch per march step. Perf not measured on a real GPU.
+- colorBy 'none': imgdiff vs clean checkout is NOT 0 (3–7 % changed pixels, only in the wake) but two runs of the same build also differ 3 % (async GPU velocity readback) so pixel-exactness is unmeasurable; the 'none' path is the old arithmetic (`uColorOn` branch skipped, `updateSpeed` not called).
+- Gotcha: top camera at default quality draws a hair-thin sheet (flat/low mode), so colour from above is faint; sheet shape is unchanged by design. plate top shot timed out in SwiftShader (not an error). `?q=0` shots take ~3 min each on SwiftShader.

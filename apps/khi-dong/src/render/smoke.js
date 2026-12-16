@@ -4,6 +4,7 @@
 // Units: metres, world frame (SPEC §3). All motion uses U_vis (slow motion); no per-frame allocations.
 import * as THREE from 'three';
 import { TUN } from '../flow/plane.js';
+import { GLSL as FLOW_GLSL, S_MAX, encode } from './flowcolor.js';
 
 const NOZ_X = -2.6, X_END = 3.0, Y_WALL = 0.78, Z_WALL = 1.18;
 const TIERS = { low: { L: 24, N: 110 }, high: { L: 48, N: 170 } };
@@ -31,14 +32,15 @@ void main(){
 }`;
 const VFRAG = /* glsl */`
 #include <packing>
-uniform sampler2D uDye, uNoise, uDepth;
+uniform sampler2D uDye, uNoise, uDepth, uSpeed;
 uniform vec2 uSize, uRes;
 uniform vec3 uBMin, uBMax, uTint, uFwd;
 uniform vec4 uTun;                       // x0, x1, y0, y1 of the dye grid
 uniform vec4 uH;                         // nozzle half-thickness, model add, wake add, puff/twist amount
 uniform vec4 uMod;                       // model x0, x1, y centre, y half-height
-uniform float uMulti, uOpacity, uGain, uTime, uU, uNear, uFar, uOrtho, uSteps, uStepMax, uDepthOn, uDepthTap;
+uniform float uColorOn, uMulti, uOpacity, uGain, uTime, uU, uNear, uFar, uOrtho, uSteps, uStepMax, uDepthOn, uDepthTap;
 varying vec3 vW;
+${FLOW_GLSL}
 vec4 dye(vec2 uv){                       // quintic reconstruction: crisp filaments without bilinear diamonds
   vec2 p = uv * uSize - 0.5, i = floor(p), f = p - i;
   f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
@@ -105,6 +107,10 @@ void main(){
     float sig = 1.55 * v * env * puff * fx / H * clamp(pow(H / 0.03, 0.3), 1.0, 1.5);   // column over z = 1.94 v (the flat sheet), more where the smoke is thick
     float e = exp(-sig * ds);
     vec3 c = mix(uTint, d.rgb / max(d.a, 1e-4), uMulti);
+    if (uColorOn > 0.5) {                  // colour = speed map x the smoke's own intensity; seen from above/below take the mid-height slice (the column would blend every height)
+      vec2 suv = vec2(uv.x, mix(uv.y, clamp((uMod.z - uTun.z) * sy, 0.0, 1.0), smoothstep(0.55, 0.85, abs(rd.y))));
+      c = flowColor(texture2D(uSpeed, suv).r * ${S_MAX.toFixed(1)}) * (dot(c, vec3(0.3333)) * 1.1);
+    }
     c *= 0.86 + 0.22 * n1.g - 0.1 * az;                   // soft self-shading: denser core, darker rim
     acc += T * (1.0 - e) * c; T *= e;
   }
@@ -118,11 +124,12 @@ const DVERT = /* glsl */`
 varying vec2 vUv;
 void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 const DFRAG = /* glsl */`
-uniform sampler2D uDye;
+uniform sampler2D uDye, uSpeed;
 uniform vec2 uSize;
 uniform vec3 uTint;
-uniform float uMulti, uOpacity, uGain;
+uniform float uColorOn, uMulti, uOpacity, uGain;
 varying vec2 vUv;
+${FLOW_GLSL}
 void main(){
   // smooth (quintic) reconstruction: crisp filaments without bilinear diamonds, no blur and no glow
   vec2 p = vUv * uSize - 0.5, i = floor(p), f = p - i;
@@ -134,6 +141,7 @@ void main(){
   a *= smoothstep(0.0, 0.02, vUv.x - 0.015) * (1.0 - smoothstep(0.93, 0.995, vUv.x));
   if (a < 0.004) discard;
   vec3 c = mix(uTint, d.rgb / max(d.a, 1e-4), uMulti);
+  if (uColorOn > 0.5) c = flowColor(texture2D(uSpeed, vUv).r * ${S_MAX.toFixed(1)}) * (dot(c, vec3(0.3333)) * 1.1);
   gl_FragColor = vec4(c * 0.94, a * uOpacity);
   #include <colorspace_fragment>
 }`;
@@ -245,7 +253,7 @@ export function init(ctx) {
   const vMat = new THREE.ShaderMaterial({
     vertexShader: VVERT, fragmentShader: VFRAG, transparent: true, depthWrite: false, depthTest: true, side: THREE.FrontSide,
     uniforms: {
-      uDye: { value: null }, uNoise: { value: noise }, uDepth: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uRes: { value: new THREE.Vector2(1, 1) },
+      uDye: { value: null }, uSpeed: { value: null }, uColorOn: { value: 0 }, uNoise: { value: noise }, uDepth: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uRes: { value: new THREE.Vector2(1, 1) },
       uBMin: { value: new THREE.Vector3() }, uBMax: { value: new THREE.Vector3() }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uFwd: { value: new THREE.Vector3(0, 0, -1) },
       uTun: { value: new THREE.Vector4(TUN.x0, TUN.x1, TUN.y0, TUN.y1) }, uH: { value: new THREE.Vector4(0.006, 0.1, 0.06, 0.6) }, uMod: { value: new THREE.Vector4(-0.2, 0.2, 0, 0.1) },
       uMulti: { value: 0 }, uOpacity: { value: 1 }, uGain: { value: 1 }, uTime: { value: 0 }, uU: { value: 1 }, uNear: { value: 0.05 }, uFar: { value: 200 }, uOrtho: { value: 0 }, uSteps: { value: 40 }, uDepthTap: { value: 1 }, uStepMax: { value: 0.012 }, uDepthOn: { value: 0 },
@@ -260,7 +268,7 @@ export function init(ctx) {
   (sc.root || sc.scene).add(sheet);
   const dMat = new THREE.ShaderMaterial({
     vertexShader: DVERT, fragmentShader: DFRAG, transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
-    uniforms: { uDye: { value: null }, uSize: { value: new THREE.Vector2(1, 1) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uMulti: { value: 0 }, uOpacity: { value: 1 }, uGain: { value: 1 } },
+    uniforms: { uDye: { value: null }, uSpeed: { value: null }, uColorOn: { value: 0 }, uSize: { value: new THREE.Vector2(1, 1) }, uTint: { value: new THREE.Vector3(1, 1, 1) }, uMulti: { value: 0 }, uOpacity: { value: 1 }, uGain: { value: 1 } },
   });
   const flatSheet = new THREE.Mesh(new THREE.PlaneGeometry(TUN.x1 - TUN.x0, TUN.y1 - TUN.y0), dMat);
   flatSheet.position.set(0.5 * (TUN.x0 + TUN.x1), 0.5 * (TUN.y0 + TUN.y1), 0);
@@ -332,15 +340,40 @@ export function init(ctx) {
     cpuTex.needsUpdate = true;
     return cpuTex;
   }
+  // speed texture: s = |u|/U over the dye window (TUN), 128x64, refilled from plane.velAt every 3rd frame (and on model change).
+  // Where the solver has no fresh field the weight is 0 and s = 1 (neutral colour).
+  const SW = 128, SH = 64, speedBytes = new Uint8Array(SW * SH), sv = [0, 0];
+  const speedTex = new THREE.DataTexture(speedBytes, SW, SH, THREE.RedFormat, THREE.UnsignedByteType);
+  speedTex.minFilter = speedTex.magFilter = THREE.LinearFilter; speedTex.generateMipmaps = false; speedTex.needsUpdate = true;
+  speedBytes.fill(encode(1));
+  let speedFrame = 0, speedModel = '';
+  function updateSpeed() {
+    const mid = state.get().modelId;
+    if (speedFrame++ % 3 !== 0 && mid === speedModel) return;
+    speedModel = mid;
+    const dx = (TUN.x1 - TUN.x0) / SW, dy = (TUN.y1 - TUN.y0) / SH;
+    for (let j = 0; j < SH; j++) {
+      const y = TUN.y0 + (j + 0.5) * dy;
+      for (let i = 0; i < SW; i++) {
+        const x = TUN.x0 + (i + 0.5) * dx, w = plane.weight(x, y);
+        let sp = 1;
+        if (w > 0) { plane.velAt(x, y, sv); sp = 1 + (Math.hypot(sv[0], sv[1]) - 1) * (w > 1 ? 1 : w); }
+        speedBytes[j * SW + i] = encode(sp);
+      }
+    }
+    speedTex.needsUpdate = true;
+  }
   const VT = new Float64Array(1);        // noise clock (s, slow-motion time; frozen while paused)
   function updateSheet(view, fade, dt) {
     plane.setView({ lines: view.lines * (ctx.quality ? ctx.quality.scale : 1), density: view.density });
     const tex = plane.ready() ? dyeTexture() : null;
     if (!tex) { sheet.visible = false; flatSheet.visible = false; return; }
+    const colorOn = view.colorBy !== 'none' ? 1 : 0;
+    if (colorOn) updateSpeed();
     const qs = ctx.quality ? ctx.quality.scale : 1, sq = view.smokeQ || 'auto';
     const mode = sq !== 'auto' ? sq : qs <= 0.35 ? 'flat' : state.get().tier === 'high' ? 'high' : 'low';
     if (mode === 'flat') {
-      const d = dMat.uniforms; d.uDye.value = tex; d.uSize.value.copy(vMat.uniforms.uSize.value);
+      const d = dMat.uniforms; d.uDye.value = tex; d.uSpeed.value = speedTex; d.uColorOn.value = colorOn; d.uSize.value.copy(vMat.uniforms.uSize.value);
       col.set(HEX[view.smokeColor] || HEX.white); d.uTint.value.set(col.r, col.g, col.b);
       d.uMulti.value = view.smokeColor === 'multi' ? 1 : 0;
       d.uOpacity.value = fade * (0.5 + 0.5 * view.density); d.uGain.value = 1.15 + 0.5 * view.density;
@@ -348,7 +381,7 @@ export function init(ctx) {
     }
     flatSheet.visible = false;
     modelWidth();
-    const u = vMat.uniforms; u.uDye.value = tex;
+    const u = vMat.uniforms; u.uDye.value = tex; u.uSpeed.value = speedTex; u.uColorOn.value = colorOn;
     VT[0] += dt; u.uTime.value = VT[0] % 1000; u.uU.value = UV[0] * 0.9;
     const spread = Math.max(0, (view.smokeSpread ?? 1) * cfg.spread), wisp = Math.max(0, Math.min(1.5, (view.smokeWisp ?? 0.6) * cfg.wisp));
     const zh = Math.min(0.12, Math.max(0.045, zHalf));
@@ -604,8 +637,8 @@ export function init(ctx) {
 
   alloc(state.get().tier);
   return ctx.smoke = {
-    object: mesh, cfg, update, reset: () => { if (nL) reset(); },
-    dispose() { mesh.parent && mesh.parent.remove(mesh); mesh.geometry.dispose(); material.dispose(); profile.dispose(); vMat.dispose(); noise.dispose(); depthMat.dispose(); if (depthRT) depthRT.dispose(); sheet.parent && sheet.parent.remove(sheet); flatSheet.parent && flatSheet.parent.remove(flatSheet); flatSheet.geometry.dispose(); dMat.dispose(); },
+    object: mesh, cfg, update, setColorBy: (m) => state.set({ view: { ...state.get().view, colorBy: m === 'none' ? 'none' : 'speed' } }), reset: () => { if (nL) reset(); },
+    dispose() { mesh.parent && mesh.parent.remove(mesh); mesh.geometry.dispose(); material.dispose(); profile.dispose(); vMat.dispose(); noise.dispose(); speedTex.dispose(); depthMat.dispose(); if (depthRT) depthRT.dispose(); sheet.parent && sheet.parent.remove(sheet); flatSheet.parent && flatSheet.parent.remove(flatSheet); flatSheet.geometry.dispose(); dMat.dispose(); },
     // exposed for tests
     _debug: () => ({ P, cnt, head, N, L, nL }),
   };
