@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 11:51Z 2026-12-16
 Needs: P01
 Touches: apps/luc-can/js/renderer.js, apps/luc-can/js/sprites.js (new)
 Model: Sonnet 5.5 · high — 31 KB renderer tied to camera follow, ruler and vectors; visual debugging
