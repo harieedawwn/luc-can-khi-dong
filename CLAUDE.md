@@ -8,7 +8,8 @@ Spec: `docs/source-docs/MASTER_SPEC.md` + decisions in `docs/spec/notes.md` (not
 - **Physics cores are frozen.** Never edit `apps/khi-dong/src/{physics,flow,geom}/**`, `apps/khi-dong/src/config.js`,
   `apps/luc-can/js/{physics,config}.js`. Wrap, configure or hide from outside (UI, render, embed hooks). If a phase truly needs a core change, stop and report.
 - Keep every approved behaviour of both apps (read their `SPEC.md` / `ARCHITECTURE.md` before touching a module). No gamification, no grids behind sims, Vietnamese decimal comma, header title on ONE line, `TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)` never wraps and nothing overlaps it.
-- No CSS/ID sharing between apps: each app keeps its own stylesheet inside its iframe. Shell ↔ app talk only through `postMessage` (`docs/spec/notes.md#protocol`).
+- One design system: `shell/ui-kit.css` (`kit-*` classes + tokens) is linked by the shell and both apps; it is the ONLY shared CSS. Build UI from kit components, never invent new colours/sizes. Approved look: `docs/preview/index.html`. Shell ↔ app talk only through `postMessage` (`docs/spec/notes.md#protocol`).
+- Remove what the teacher doesn't use instead of hiding it behind toggles (`docs/spec/notes.md` round 2). UI text comes from `docs/spec/copy.md`.
 - Release output is built by CI (`.github/workflows/pages.yml` → `npm run build` → `_site/`). Never commit `_site/` or `apps/*/dist/`.
 
 ## Commands (repo root)
@@ -22,7 +23,7 @@ khi-dong tools (shots, perf, SwiftShader notes): `apps/khi-dong/CLAUDE.md`. Igno
 
 ## Code map
 - `index.html`, `shell/` — shell: header, 2 tabs, iframe host, fullscreen, rotate overlay, reload-new-version, quality tier.
-- `shell/tokens.css` — locked Hybrid palette (pre-written, reuse, don't invent colours).
+- `shell/ui-kit.css` — tokens + kit components (pre-written by the manager; extend only with new `kit-*` rules in the same style).
 - `apps/luc-can/` — vanilla ES modules; `js/main.js` state+UI, `js/renderer.js` canvas stage, `js/graph.js` charts.
 - `apps/khi-dong/` — esbuild bundle of `src/main.js`; UI in `src/ui/`, 3D in `src/render/`, quality governor `src/quality.js`.
 - `assets/` — `models-3d/*.glb` (Draco), `sprites/*.webp` + `rig-anchors.json`, `svg_ui/sprite.svg` (`#ic-*`), `svg_models/sprite.svg` (`#mdl-*`), `png_illustrated/`.

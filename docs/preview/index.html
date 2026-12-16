@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Xem trước giao diện thống nhất — Lực cản &amp; Khí động học</title>
+<link rel="stylesheet" href="../../shell/fonts/fonts.css">
+<link rel="stylesheet" href="../../shell/ui-kit.css">
+<!-- Static taste-gate preview of the unified layout (docs/DESIGN.md). Not part of the app. Stage art is a stand-in. -->
+<style>
+  html, body { margin: 0; height: 100%; background: var(--bg); }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  /* shell header (reference for shell/shell.css) */
+  .hdr { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto; grid-template-areas: "title nav tools school"; align-items: center; column-gap: 12px; height: var(--header-h); padding: 0 var(--gap); flex: none; }
+  .hdr h1 { grid-area: title; } .hdr nav { grid-area: nav; } .tools { grid-area: tools; } .school { grid-area: school; }
+  .short { display: none; }
+  @media (max-width: 900px), (max-height: 500px) {
+    .hdr { grid-template-columns: auto minmax(0,1fr) auto; grid-template-areas: "title nav tools" "school nav tools"; row-gap: 0; align-content: center; }
+    .hdr h1 { font-size: 13px; line-height: 1.25; align-self: end; } .school { font-size: 10.5px; line-height: 1.3; align-self: start; }
+    .tools { border-right: 0; padding-right: 0; }
+    .long { display: none; } .short { display: inline; }
+    .hdr nav .kit-seg { width: auto; } .hdr nav .kit-seg > button { padding: 0 12px; }
+  }
+  .hdr h1 { margin: 0; font-size: var(--fs-title); font-weight: 800; letter-spacing: .01em; white-space: nowrap; min-width: 0; }
+  .hdr nav { display: flex; justify-content: center; min-width: 0; }
+  .hdr nav .kit-seg { width: min(520px, 100%); }
+  .hdr nav .kit-seg > button { font-size: var(--fs-tab); }
+  .hdr nav .kit-seg > button[aria-selected="true"] { background: var(--accent); color: #fff; }
+  .tools { display: flex; gap: 2px; padding-right: 10px; border-right: 1px solid var(--line); }
+  .school { font-size: var(--fs-school); font-weight: 700; color: var(--ink-2); white-space: nowrap; flex-shrink: 0; }
+  main { flex: 1; min-height: 0; --kit-top: var(--header-h); }
+  .view[hidden] { display: none; }
+  /* stand-in stage art */
+  .sky { position: absolute; inset: 0; background: url(../../assets/sprites/sky-vertical-1x4-512.webp) center 30% / cover; }
+  .lanes { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 120px 1fr; }
+  .lane { position: relative; }
+  .tag { position: absolute; top: 14px; left: 14px; padding: 4px 10px; border-radius: 6px; color: #fff; font-weight: 700; font-size: var(--fs-small); letter-spacing: .03em; }
+  .live { position: absolute; top: 48px; left: 14px; font: 600 var(--fs-num) var(--font-num); color: var(--ink); text-shadow: 0 1px 0 #fff; line-height: 1.4; }
+  .crate { position: absolute; left: 50%; top: 44%; width: 44px; height: 40px; margin-left: -22px; border-radius: 6px; background: #E9A23B; border: 3px solid #7A4B12; }
+  .chute { position: absolute; left: 50%; top: 24%; width: 120px; height: 60px; margin-left: -60px; border-radius: 60px 60px 8px 8px; background: #F26B3A; border: 3px solid #7A2E12; }
+  .lines { position: absolute; left: 50%; top: calc(24% + 56px); width: 110px; height: calc(20% - 56px); margin-left: -55px; border-left: 2px solid #5b4632; border-right: 2px solid #5b4632; clip-path: polygon(0 0, 100% 0, 60% 100%, 40% 100%); }
+  .vec { position: absolute; left: 50%; width: 4px; margin-left: -2px; border-radius: 2px; }
+  .ruler { position: relative; margin: 54px 0 40px; border-left: 2px solid var(--ink); left: 50%; }
+  .ruler span { position: absolute; left: -46px; font: 600 var(--fs-small) var(--font-num); }
+  .mark { position: absolute; left: -14px; width: 28px; height: 3px; background: var(--amber); }
+  .deploy { position: absolute; left: -60px; display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px; border-radius: 999px; background: var(--amber); color: #fff; font: 700 var(--fs-small) var(--font-ui); cursor: ns-resize; box-shadow: 0 2px 8px rgba(217,119,6,.45); white-space: nowrap; transform: translateY(-50%); }
+  .deploy::before { content: ""; width: 0; height: 0; border: 5px solid transparent; border-right-color: #fff; border-left: 0; }
+  .chart { height: 170px; border-radius: var(--r-ctl); background: var(--bg); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .smoke { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 26%; background: linear-gradient(180deg, #1a2533, #121b26); }
+</style>
+</head>
+<body class="kit-root">
+<header class="hdr">
+  <h1>LỰC CẢN KHÔNG KHÍ &amp; KHÍ ĐỘNG HỌC</h1>
+  <nav><div class="kit-seg kit-seg--lg" role="tablist">
+    <button role="tab" aria-selected="true" data-v="a"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-mode-parachute"/></svg><span class="long">Lực cản không khí</span><span class="short">Lực cản</span></button>
+    <button role="tab" aria-selected="false" data-v="b"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-mode-wind-tunnel"/></svg><span class="long">Khí động học 3D</span><span class="short">Khí động 3D</span></button>
+  </div></nav>
+  <div class="tools">
+    <button class="kit-icon-btn" title="Tải bản mới"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-refresh"/></svg></button>
+    <button class="kit-icon-btn" title="Chất lượng"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-settings"/></svg></button>
+    <button class="kit-icon-btn" title="Toàn màn hình"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-fullscreen"/></svg></button>
+  </div>
+  <div class="school">TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)</div>
+</header>
+
+<main>
+<!-- ========== TAB 1: LỰC CẢN KHÔNG KHÍ ========== -->
+<div class="view kit-app" id="a">
+  <aside class="kit-card kit-card--left">
+    <div class="kit-card__head"><h2 class="kit-card__title">Thí nghiệm</h2></div>
+    <div class="kit-card__body">
+      <div class="kit-seg kit-seg--lg"><button aria-pressed="true">Thả dù</button><button aria-pressed="false">So sánh vật rơi</button></div>
+      <div class="kit-seg"><button aria-pressed="false">Một vật</button><button aria-pressed="true">Có dù / không dù</button></div>
+      <div class="kit-sec">
+        <label class="kit-slider"><span class="kit-slider__label">Độ cao thả</span><span class="kit-slider__value">1&nbsp;000&nbsp;m</span><input type="range" style="--p:62%"></label>
+        <label class="kit-slider"><span class="kit-slider__label">Độ cao bung dù</span><span class="kit-slider__value" style="color:var(--amber)">600&nbsp;m</span><input type="range" style="--p:55%"></label>
+      </div>
+      <div class="kit-sec"><span class="kit-sec__label">Hiển thị</span>
+        <div class="kit-chips"><button class="kit-chip" aria-pressed="true">Vectơ lực</button><button class="kit-chip" aria-pressed="true">Đồ thị</button><button class="kit-chip" aria-pressed="false">Chậm 0,25×</button></div>
+      </div>
+      <details class="kit-more"><summary>Thêm</summary><div class="kit-more__body">
+        <label class="kit-slider"><span class="kit-slider__label">Khối lượng</span><span class="kit-slider__value">80&nbsp;kg</span><input type="range" style="--p:40%"></label>
+        <label class="kit-slider"><span class="kit-slider__label">Diện tích dù</span><span class="kit-slider__value">25&nbsp;m²</span><input type="range" style="--p:50%"></label>
+      </div></details>
+    </div>
+    <div class="kit-card__foot">
+      <button class="kit-btn kit-btn--primary kit-btn--lg kit-btn--grow"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-pause"/></svg>Tạm dừng</button>
+      <button class="kit-btn kit-btn--lg" title="Đặt lại"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-reset"/></svg></button>
+    </div>
+  </aside>
+  <section class="kit-stage">
+    <div class="sky"></div>
+    <div class="lanes">
+      <div class="lane"><span class="tag" style="background:#0F766E">KHÔNG BUNG DÙ</span><div class="live">h = 712 m<br>v = 46,0 m/s</div>
+        <div class="crate" style="top:58%"></div><div class="vec" style="top:calc(58% + 40px);height:70px;background:var(--f-weight)"></div><div class="vec" style="top:calc(58% - 70px);height:68px;background:var(--accent)"></div></div>
+      <div class="lane"><div class="ruler" style="height:calc(100% - 94px)">
+        <span style="top:-8px">1&nbsp;000</span><span style="top:calc(20% - 8px)">800</span><span style="top:calc(60% - 8px)">400</span><span style="top:calc(80% - 8px)">200</span><span style="top:calc(100% - 8px)">0</span>
+        <div class="deploy" style="top:40%">Bung dù 600 m</div></div></div>
+      <div class="lane"><span class="tag" style="background:#C2410C">CÓ BUNG DÙ</span><div class="live">h = 744 m<br>v = 9,8 m/s</div>
+        <div class="chute"></div><div class="lines"></div><div class="crate"></div><div class="vec" style="top:calc(44% + 40px);height:52px;background:var(--f-weight)"></div></div>
+    </div>
+    <div class="kit-overlay" style="bottom:12px;left:50%;transform:translateX(-50%)"><button class="kit-btn kit-btn--warn kit-btn--lg"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-parachute-deploy"/></svg>Bung dù ngay</button></div>
+    <div class="kit-overlay kit-overlay--tl kit-drawer-btn" style="top:auto;bottom:12px"><button class="kit-pill" onclick="drawer('a','left')">Điều khiển</button></div>
+    <div class="kit-overlay kit-overlay--br kit-drawer-btn"><button class="kit-pill" onclick="drawer('a','right')">Số liệu</button></div>
+  </section>
+  <aside class="kit-card kit-card--right">
+    <div class="kit-card__head"><h2 class="kit-card__title">Số liệu</h2><button class="kit-icon-btn" title="Thu gọn"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-collapse"/></svg></button></div>
+    <div class="kit-card__body">
+      <div class="kit-readouts">
+        <div class="kit-readout kit-readout--hero"><div class="kit-readout__label">Không dù · v</div><div class="kit-readout__value">46,0<span class="kit-readout__unit">m/s</span></div></div>
+        <div class="kit-readout kit-readout--hero kit-readout--drag"><div class="kit-readout__label">Có dù · v</div><div class="kit-readout__value">9,8<span class="kit-readout__unit">m/s</span></div></div>
+        <div class="kit-readout"><div class="kit-readout__label">Thời gian t</div><div class="kit-readout__value">14,2<span class="kit-readout__unit">s</span></div></div>
+        <div class="kit-readout"><div class="kit-readout__label">F cản (có dù)</div><div class="kit-readout__value">1&nbsp;020<span class="kit-readout__unit">N</span></div></div>
+      </div>
+      <div class="kit-seg"><button aria-pressed="true">v(t)</button><button aria-pressed="false">F(t)</button><button aria-pressed="false">a(t)</button></div>
+      <div class="chart"><svg viewBox="0 0 300 170" preserveAspectRatio="none"><polyline fill="none" stroke="#0F766E" stroke-width="3" points="20,150 60,90 100,55 140,40 180,36 220,35 290,35"/><polyline fill="none" stroke="#C2410C" stroke-width="3" points="20,150 60,90 100,60 120,58 135,120 160,135 220,138 290,138"/><line x1="20" y1="10" x2="20" y2="150" stroke="#6A7E92"/><line x1="20" y1="150" x2="295" y2="150" stroke="#6A7E92"/></svg></div>
+      <button class="kit-btn"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-pin"/></svg>Ghim lần thả này</button>
+    </div>
+  </aside>
+</div>
+
+<!-- ========== TAB 2: KHÍ ĐỘNG HỌC 3D ========== -->
+<div class="view kit-app" id="b" hidden>
+  <aside class="kit-card kit-card--left">
+    <div class="kit-card__head"><h2 class="kit-card__title">Thí nghiệm</h2></div>
+    <div class="kit-card__body">
+      <div class="kit-seg kit-seg--lg"><button aria-pressed="true">Thư viện 3D</button><button aria-pressed="false">Tự lắp ghép</button></div>
+      <div class="kit-chips"><button class="kit-chip" aria-pressed="true">Xe con</button><button class="kit-chip">Xe đua</button><button class="kit-chip">Xe tải</button><button class="kit-chip">Máy bay</button><button class="kit-chip">Cánh</button><button class="kit-chip">Tên lửa</button><button class="kit-chip">Hình học</button></div>
+      <div class="kit-tiles">
+        <button class="kit-tile" aria-pressed="true"><img src="../../apps/khi-dong/assets/thumbs/car_sedan.webp" alt=""><span class="kit-tile__name">Xe sedan</span></button>
+        <button class="kit-tile"><img src="../../apps/khi-dong/assets/thumbs/car_suv.webp" alt=""><span class="kit-tile__name">Xe SUV</span></button>
+      </div>
+      <div class="kit-sec">
+        <label class="kit-slider"><span class="kit-slider__label">Tốc độ gió</span><span class="kit-slider__value">20,0&nbsp;m/s</span><input type="range" style="--p:20%"></label>
+        <label class="kit-slider"><span class="kit-slider__label">Góc tấn α</span><span class="kit-slider__value">0°</span><input type="range" style="--p:50%"></label>
+      </div>
+      <div class="kit-sec"><span class="kit-sec__label">Hiển thị</span>
+        <div class="kit-chips"><button class="kit-chip" aria-pressed="true">Dòng khói</button><button class="kit-chip" aria-pressed="true">Màu tốc độ</button><button class="kit-chip" aria-pressed="false">Áp suất trên thân</button><button class="kit-chip" aria-pressed="true">Vectơ lực</button></div>
+      </div>
+      <div class="kit-sec"><span class="kit-sec__label">Góc nhìn</span>
+        <div class="kit-seg"><button aria-pressed="true">Nghiêng</button><button aria-pressed="false">Bên cạnh</button><button aria-pressed="false">Từ trên</button></div>
+      </div>
+    </div>
+    <div class="kit-card__foot">
+      <button class="kit-btn kit-btn--primary kit-btn--lg kit-btn--grow"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-pause"/></svg>Tạm dừng gió</button>
+      <button class="kit-btn kit-btn--lg" title="Đặt lại"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-reset"/></svg></button>
+    </div>
+  </aside>
+  <section class="kit-stage kit-stage--dark">
+    <div class="floor"></div>
+    <svg class="smoke" viewBox="0 0 800 500" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#E8EEF5"/><stop offset=".42" stop-color="#E8EEF5"/><stop offset=".5" stop-color="#E4572E"/><stop offset=".62" stop-color="#F0A080"/><stop offset=".75" stop-color="#E8EEF5"/></linearGradient>
+        <linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#E8EEF5"/><stop offset=".38" stop-color="#9CC0E6"/><stop offset=".5" stop-color="#2B6CB0"/><stop offset=".72" stop-color="#2B6CB0"/><stop offset="1" stop-color="#8FB4DD"/></linearGradient>
+      </defs>
+      <g fill="none" stroke-width="5" stroke-linecap="round" opacity=".9">
+        <path d="M0 120 C250 120 320 118 400 112 S600 120 800 122" stroke="url(#g1)"/>
+        <path d="M0 165 C250 165 300 150 400 142 S600 165 800 168" stroke="url(#g1)"/>
+        <path d="M0 210 C240 210 300 186 400 180 S560 205 800 212" stroke="url(#g1)"/>
+        <path d="M0 255 C250 255 290 232 330 230 C420 228 470 250 520 275 S640 262 800 258" stroke="url(#g2)"/>
+        <path d="M0 300 C250 300 300 300 330 310 C380 330 470 320 520 300 S640 305 800 302" stroke="url(#g2)"/>
+      </g>
+      <path d="M250 300 C270 240 330 225 420 222 C480 222 520 245 560 270 L570 312 L250 312 Z" fill="#1F3F66" stroke="#335c8a" stroke-width="2"/>
+      <circle cx="310" cy="312" r="20" fill="#0b1118"/><circle cx="510" cy="312" r="20" fill="#0b1118"/>
+      <line x1="420" y1="230" x2="560" y2="230" stroke="#D97706" stroke-width="6"/><polygon points="560,220 580,230 560,240" fill="#D97706"/>
+    </svg>
+    <div class="kit-overlay kit-overlay--tr"><button class="kit-pill" onclick="pop()"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-help"/></svg>Cách đọc</button></div>
+    <div class="kit-pop" id="pop" hidden style="top:60px;right:12px">
+      <h3>Cách đọc dòng khói</h3>
+      <ul>
+        <li>Đường khói là đường đi của không khí quanh vật.</li>
+        <li><b style="color:#E4572E">Cam</b>: gió nhanh hơn gió tới (thường trên nóc, hai bên).</li>
+        <li><b style="color:#2B6CB0">Xanh</b>: gió chậm lại (trước mũi và vùng xoáy phía sau).</li>
+        <li>Vùng xanh rộng, rối phía sau → lực cản lớn.</li>
+      </ul>
+    </div>
+    <div class="kit-overlay kit-overlay--bl"><div class="kit-legend"><span class="kit-legend__title">Tốc độ dòng khí so với gió tới</span><span>Chậm</span><div class="kit-legend__bar"></div><span>Nhanh</span></div></div>
+    <div class="kit-overlay kit-overlay--br kit-drawer-btn"><button class="kit-pill" onclick="drawer('b','right')">Số liệu</button></div>
+    <div class="kit-overlay kit-overlay--tl kit-drawer-btn"><button class="kit-pill" onclick="drawer('b','left')">Điều khiển</button></div>
+  </section>
+  <aside class="kit-card kit-card--right">
+    <div class="kit-card__head"><h2 class="kit-card__title">Số liệu</h2><button class="kit-icon-btn" title="Thu gọn"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-collapse"/></svg></button></div>
+    <div class="kit-card__body">
+      <div class="kit-readouts">
+        <div class="kit-readout kit-readout--hero kit-readout--drag"><div class="kit-readout__label">Lực cản F<sub>c</sub></div><div class="kit-readout__value">10,1<span class="kit-readout__unit">N</span></div></div>
+        <div class="kit-readout kit-readout--hero kit-readout--lift"><div class="kit-readout__label">Lực nâng F<sub>n</sub></div><div class="kit-readout__value">0,0<span class="kit-readout__unit">N</span></div></div>
+        <div class="kit-readout"><div class="kit-readout__label">Hệ số cản C<sub>D</sub></div><div class="kit-readout__value">0,29</div></div>
+        <div class="kit-readout"><div class="kit-readout__label">Hệ số nâng C<sub>L</sub></div><div class="kit-readout__value">0,00</div></div>
+      </div>
+      <div class="kit-seg"><button aria-pressed="true">F theo thời gian</button><button aria-pressed="false">F theo v</button></div>
+      <div class="chart"><svg viewBox="0 0 300 170" preserveAspectRatio="none"><polyline fill="none" stroke="#D97706" stroke-width="3" points="20,150 60,110 100,80 140,70 180,68 290,68"/><line x1="20" y1="10" x2="20" y2="150" stroke="#6A7E92"/><line x1="20" y1="150" x2="295" y2="150" stroke="#6A7E92"/></svg></div>
+      <div class="kit-row"><button class="kit-btn kit-btn--grow"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-pin"/></svg>Ghim để so sánh</button><button class="kit-icon-btn" title="Xóa ghim"><svg class="kit-ic"><use href="../../assets/svg_ui/sprite.svg#ic-trash"/></svg></button></div>
+    </div>
+  </aside>
+</div>
+</main>
+<script>
+  document.querySelectorAll('[role=tab]').forEach(t => t.onclick = () => {
+    document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', String(x === t)));
+    document.getElementById('a').hidden = t.dataset.v !== 'a'; document.getElementById('b').hidden = t.dataset.v !== 'b';
+  });
+  function drawer(v, side) { const a = document.getElementById(v); a.dataset.drawer = a.dataset.drawer === side ? '' : side; }
+  function pop() { const p = document.getElementById('pop'); p.hidden = !p.hidden; }
+  if (location.hash === '#b') document.querySelectorAll('[role=tab]')[1].click();
+  if (location.hash === '#pop') { document.querySelectorAll('[role=tab]')[1].click(); pop(); }
+</script>
+</body>
+</html>
