@@ -122,7 +122,7 @@
 .kit-readout { padding: 10px 12px; border-radius: var(--r-ctl); background: var(--bg); border: 1px solid var(--line); min-width: 0; }
 .kit-readout__label { font-size: var(--fs-small); color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kit-readout__value { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 700; font-size: var(--fs-num); white-space: nowrap; }
-.kit-readout__unit { font-size: 0.62em; font-weight: 500; color: var(--ink-3); margin-left: 0.2em; }
+.kit-readout__unit { font-size: max(0.62em, var(--fs-group)); font-weight: 500; color: var(--ink-3); margin-left: 0.2em; }
 .kit-readout--hero .kit-readout__value { font-size: var(--fs-hero); line-height: 1.15; }
 .kit-readout--drag { background: var(--amber-soft); border-color: #F5D7B0; } .kit-readout--drag .kit-readout__value { color: var(--amber); }
 .kit-readout--lift { background: #E6F5EF; border-color: #BFE3D4; } .kit-readout--lift .kit-readout__value { color: var(--f-lift); }
@@ -174,3 +174,9 @@
   .kit-drawer-btn { display: inline-flex !important; }
 }
 .kit-drawer-btn { display: none; }
+
+/* ---------- select field (object pickers) ---------- */
+.kit-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; font-size: var(--fs-small); font-weight: 600; color: var(--ink-2); }
+.kit-field > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.kit-select { width: 100%; min-width: 0; min-height: var(--ctl); padding: 0 8px; border-radius: var(--r-ctl); border: 1px solid var(--line-2);
+  background: var(--card-solid); color: var(--ink); font: 500 var(--fs-label) var(--font-ui); cursor: pointer; }

@@ -3,7 +3,7 @@
 | To change | Open | Don't touch |
 |---|---|---|
 | Header, tabs, fullscreen, rotate overlay, reload, tier menu | `index.html`, `shell/shell.css`, `shell/shell.js` | anything in `apps/` |
-| Palette / fonts | `shell/tokens.css` (+ the copied values in each app's CSS) | — |
+| Palette / fonts | `shell/ui-kit.css` (tokens + `kit-*`) | — |
 | Build, version stamp, what gets deployed | `tools/release.mjs`, `.github/workflows/pages.yml` | — |
 | 2D drop: UI, keys, sliders | `apps/luc-can/index.html`, `css/styles.css`, `js/main.js` | `js/physics.js`, `js/config.js` |
 | 2D drop: drawing (sky, sprites, vectors, ruler) | `apps/luc-can/js/renderer.js` + `assets/sprites/rig-anchors.json` | `js/physics.js` |

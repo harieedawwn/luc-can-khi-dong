@@ -3,7 +3,6 @@ import { G, C, FF, clamp, fmt, fmtV, fmtF, vghOf } from './config.js';
 import { S } from './main.js';
 import { fit, rich } from './renderer.js';
 
-export const ic = (n, c = '') => `<svg class="ic${c ? ' ' + c : ''}" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-${n}"/></svg>`;
 const gc = document.getElementById('gc'), gx = gc.getContext('2d');
 const nice = raw => { const p = 10 ** Math.floor(Math.log10(raw || 1)), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
 const tickFmt = (v, st) => fmt(v, st >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(st))));
@@ -23,7 +22,7 @@ function idleRange(ch) {
 }
 
 export function drawGraph() {
-  if (!S.graph || S.gCollapsed) return;
+  if (!S.graph) return;
   const [GW, GH] = fit(gc); if (GW < 40 || GH < 40) return;
   const c = gx; c.clearRect(0, 0, GW, GH);
   const fs = clamp(Math.min(GW, GH) * 0.045, 11, 17), ch = S.tab;
@@ -96,11 +95,4 @@ export function pin() {
   if (!S.started) return;
   S.pins.push(S.lanes.map(l => { const r = l.rec, n = r.n; return { n, col: l.color, t: r.t.slice(0, n), v: r.v.slice(0, n), f: r.f.slice(0, n), a: r.a.slice(0, n) }; }));
   if (S.pins.length > 2) S.pins.shift();
-}
-
-/** Bật/tắt phóng to đồ thị toàn vùng. */
-export function setBig(on) {
-  document.getElementById('gcard').classList.toggle('big', on);
-  const b = document.getElementById('bigBtn'); b.innerHTML = ic(on ? 'collapse' : 'expand'); b.setAttribute('aria-label', on ? 'Thu nhỏ đồ thị' : 'Phóng to đồ thị');
-  S.dirty = true;
 }

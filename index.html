@@ -10,43 +10,29 @@
 <meta name="description" content="Mô phỏng lực cản không khí (thả dù, so sánh vật rơi) và ống khí động 3D — Vật lí 10 Kết nối tri thức.">
 <script>window.__BUILD = "dev"; /* tools/release.mjs thay bằng mã phiên bản */</script>
 <link rel="stylesheet" href="shell/fonts/fonts.css">
-<link rel="stylesheet" href="shell/tokens.css">
+<link rel="stylesheet" href="shell/ui-kit.css">
 <link rel="stylesheet" href="shell/shell.css">
 </head>
-<body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <!-- icon nét đơn: không nền, màu theo currentColor (tab active → trắng, tab sáng → xám đậm) -->
-    <symbol id="sh-parachute" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 0 1 18 0Z"/><path d="M8 11a4 7 0 0 1 4-9a4 7 0 0 1 4 9"/><path d="M5 11l7 6.5M19 11l-7 6.5M12 11v6.5"/><rect x="10" y="17.5" width="4" height="3.5" rx="1"/></g></symbol>
-    <symbol id="sh-tunnel" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6h4l3 2h6l3-2h4"/><path d="M2 18h4l3-2h6l3 2h4"/><path d="M8.5 12c1.5-2 4.5-2.5 7-1.2c-2.5 2-5.5 2.4-7 1.2Z"/><path d="M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></g></symbol>
-    <symbol id="sh-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-3.5L4 9.5"/><path d="M4 5v4.5h4.5"/><path d="M4 13a8 8 0 0 0 14.5 3.5L20 14.5"/><path d="M20 19v-4.5h-4.5"/></g></symbol>
-    <symbol id="sh-quality" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></g></symbol>
-    <symbol id="sh-full" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></g></symbol>
-    <symbol id="sh-exitfull" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></g></symbol>
-  </defs>
-</svg>
+<body class="kit-root">
 <header id="hdr">
   <h1 class="title" id="title">LỰC CẢN KHÔNG KHÍ &amp; KHÍ ĐỘNG HỌC</h1>
 
-  <div class="tabs" id="tabs" role="tablist" aria-label="Chọn thí nghiệm" data-active="luc-can">
-    <span class="ind" aria-hidden="true"></span>
+  <nav class="nav"><div class="kit-seg kit-seg--lg" id="tabs" role="tablist" aria-label="Chọn thí nghiệm" data-active="luc-can">
     <button type="button" class="tab" role="tab" id="tab-luc-can" data-app="luc-can" aria-controls="panel-luc-can" aria-selected="true" aria-label="Lực cản không khí">
-      <svg class="ic" width="16" height="16" aria-hidden="true"><use href="#sh-parachute"/></svg>
-      <span class="lbl lbl-long">Lực cản không khí</span><span class="lbl lbl-short">Lực cản</span>
+      <svg class="kit-ic" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-mode-parachute"/></svg><span class="long">Lực cản không khí</span><span class="short">Lực cản</span>
     </button>
     <button type="button" class="tab" role="tab" id="tab-khi-dong" data-app="khi-dong" aria-controls="panel-khi-dong" aria-selected="false" tabindex="-1" aria-label="Khí động học 3D">
-      <svg class="ic" width="16" height="16" aria-hidden="true"><use href="#sh-tunnel"/></svg>
-      <span class="lbl lbl-long">Khí động học 3D</span><span class="lbl lbl-short">Khí động 3D</span>
+      <svg class="kit-ic" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-mode-wind-tunnel"/></svg><span class="long">Khí động học 3D</span><span class="short">Khí động 3D</span>
     </button>
-  </div>
+  </div></nav>
 
   <div class="tools" id="tools" role="toolbar" aria-label="Công cụ">
-    <button type="button" class="tbtn" id="btnReload" aria-label="Tải lại bản mới" title="Tải lại bản mới">
-      <svg width="16" height="16" aria-hidden="true"><use href="#sh-refresh"/></svg><i class="dot" hidden></i>
+    <button type="button" class="kit-icon-btn" id="btnReload" aria-label="Tải lại bản mới" title="Tải lại bản mới">
+      <svg class="kit-ic" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-refresh"/></svg><i class="dot" hidden></i>
     </button>
     <div class="menu-wrap">
-      <button type="button" class="tbtn tq" id="btnTier" aria-label="Chất lượng hình ảnh" title="Chất lượng hình ảnh" aria-haspopup="menu" aria-expanded="false" aria-controls="tierMenu">
-        <svg width="16" height="16" aria-hidden="true"><use href="#sh-quality"/></svg><span class="tq-lbl" id="tierLbl">Tự động</span>
+      <button type="button" class="kit-icon-btn" id="btnTier" aria-label="Chất lượng hình ảnh" title="Chất lượng hình ảnh" aria-haspopup="menu" aria-expanded="false" aria-controls="tierMenu">
+        <svg class="kit-ic" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-settings"/></svg>
       </button>
       <div class="menu" id="tierMenu" role="menu" aria-label="Chất lượng hình ảnh" hidden>
         <button type="button" role="menuitemradio" data-tier="auto" aria-checked="true">Tự động</button>
@@ -55,8 +41,8 @@
         <button type="button" role="menuitemradio" data-tier="high" aria-checked="false">Cao</button>
       </div>
     </div>
-    <button type="button" class="tbtn" id="btnFull" aria-label="Toàn màn hình" title="Toàn màn hình">
-      <svg width="16" height="16" aria-hidden="true"><use id="fsUse" href="#sh-full"/></svg>
+    <button type="button" class="kit-icon-btn" id="btnFull" aria-label="Toàn màn hình" title="Toàn màn hình">
+      <svg class="kit-ic" aria-hidden="true"><use id="fsUse" href="assets/svg_ui/sprite.svg#ic-fullscreen"/></svg>
     </button>
   </div>
 

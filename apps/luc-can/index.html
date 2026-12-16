@@ -8,67 +8,84 @@
 <meta name="description" content="Mô phỏng lực cản không khí – Vật lí 10 (Kết nối tri thức), Bài 10 & Bài 19: thả dù và so sánh vật rơi trong không khí / chân không.">
 <script>if (/[?&]embed=1(&|$)/.test(location.search)) document.documentElement.classList.add('embed');</script>
 <link rel="stylesheet" href="../../shell/fonts/fonts.css">
+<link rel="stylesheet" href="../../shell/ui-kit.css">
 <link rel="stylesheet" href="./css/styles.css">
 </head>
-<body>
-<div id="app">
-<header><h1>THÍ NGHIỆM MÔ PHỎNG LỰC CẢN KHÔNG KHÍ</h1><div class="school">TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)</div></header>
-<main>
-<button id="sbOpen" class="rail" aria-label="Mở bảng điều khiển" title="Mở bảng điều khiển"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-expand"/></svg><span>Điều khiển</span></button>
-<aside id="sb" class="card" aria-label="Bảng điều khiển">
- <div class="sbhead"><span>Điều khiển</span><button class="icon" id="sbClose" aria-label="Thu gọn bảng điều khiển" title="Thu gọn"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-collapse"/></svg></button></div>
- <section class="grp">
-  <h2 class="gt">Chế độ</h2>
-  <div class="tabs"><button data-mode="1">1. Thả dù</button><button data-mode="2">2. So sánh vật rơi</button></div>
-  <div class="seg" id="segSub"><button data-sub="single">Thả đơn</button><button data-sub="split">Song song</button></div>
-  <div class="seg hid" id="segEnv"><button data-env="air">Không khí</button><button data-env="vac">Chân không</button></div>
-  <div class="pair hid" id="pairRow"><label>Vật A<select id="selA"></select></label><label>Vật B<select id="selB"></select></label></div>
- </section>
- <section class="grp act">
-  <button class="big primary" id="btnPlay"><svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.75a.75.75 0 0 1 1.13-.65l8 4.75a.75.75 0 0 1 0 1.3l-8 4.75A.75.75 0 0 1 4.5 12.25v-9.5z"/></svg><span>Thả</span></button>
-  <button class="big hid" id="btnStep"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-step-forward"/></svg><span>+0,1&nbsp;s</span></button>
-  <button class="big chute" id="btnChute">BUNG DÙ</button>
-  <button class="big" id="btnReset"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-reset"/></svg><span>Đặt lại</span></button>
- </section>
- <section class="grp">
-  <h2 class="gt">Hiển thị</h2>
-  <button class="sw" role="switch" id="swVec" aria-checked="true">Vector lực<i></i></button>
-  <button class="sw" role="switch" id="swGraph" aria-checked="true">Đồ thị<i></i></button>
-  <button class="sw" role="switch" id="swSlow" aria-checked="false">Làm chậm 0,25×<i></i></button>
- </section>
- <section class="grp">
-  <h2 class="gt">Thông số</h2>
-  <label class="sl" for="hSl"><span>Độ cao thả h</span><output id="hOut"></output></label>
-  <input type="range" id="hSl">
-  <div class="hint" id="hint"></div>
- </section>
- <details id="more"><summary>Mở rộng <svg class="ic chev" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-chevron-down"/></svg></summary>
-  <div class="grp">
-   <div id="xM"><label class="sl" for="mSl"><span>Khối lượng m</span><output id="mOut"></output></label><input type="range" id="mSl" min="20" max="100" step="1"></div>
-   <div id="xS"><label class="sl" for="sSl"><span>Diện tích tán dù S</span><output id="sOut"></output></label><input type="range" id="sSl" min="8" max="30" step="0.2"><div class="hint">C<sub>D</sub> = 1,4 ⇒ C<sub>D</sub>A = 1,4·S</div></div>
-   <div id="xH"><label class="sl" for="aSl"><span>Độ cao tự động bung dù</span><output id="aOut"></output></label><input type="range" id="aSl" min="200" max="1200" step="50"></div>
-   <button class="sw" role="switch" id="swFhl" aria-checked="false"><span>Hiện vector hợp lực <span class="vec">F<sub>hl</sub></span></span><i></i></button>
-   <button class="sw" role="switch" id="swSfx" aria-checked="false">Âm thanh hiệu ứng (gió/bung dù)<i></i></button>
+<body class="kit-root">
+<header class="appbar"><h1>THÍ NGHIỆM MÔ PHỎNG LỰC CẢN KHÔNG KHÍ</h1><div class="school">TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)</div></header>
+<div id="app" class="kit-app" data-right="open">
+
+<aside id="sb" class="kit-card kit-card--left" aria-label="Thí nghiệm">
+ <div class="kit-card__head"><h2 class="kit-card__title">Thí nghiệm</h2></div>
+ <div class="kit-card__body">
+  <div class="kit-seg kit-seg--lg" id="segMode"><button data-mode="1">Thả dù</button><button data-mode="2">So sánh vật rơi</button></div>
+  <div class="kit-seg" id="segSub"><button data-sub="single">Một vật</button><button data-sub="split">Song song</button></div>
+  <div class="kit-seg" id="segEnv"><button data-env="air">Không khí</button><button data-env="vac">Chân không</button></div>
+  <div class="lc-pair" id="pairRow">
+   <label class="kit-field"><span><i class="lc-dot lc-a"></i>Vật A</span><select class="kit-select" id="selA"></select></label>
+   <label class="kit-field"><span><i class="lc-dot lc-b"></i>Vật B</span><select class="kit-select" id="selB"></select></label>
   </div>
- </details>
+  <div class="kit-sec">
+   <label class="kit-slider"><span class="kit-slider__label">Độ cao thả</span><output class="kit-slider__value" id="hOut"></output><input type="range" id="hSl"></label>
+   <label class="kit-slider" id="xH"><span class="kit-slider__label">Độ cao bung dù</span><output class="kit-slider__value lc-amber" id="aOut"></output><input type="range" id="aSl" min="200" max="1200" step="50"></label>
+  </div>
+  <div class="kit-sec"><span class="kit-sec__label">Hiển thị</span>
+   <div class="kit-chips">
+    <button class="kit-chip" id="swVec" aria-pressed="true">Vectơ lực</button>
+    <button class="kit-chip" id="swGraph" aria-pressed="true">Đồ thị</button>
+    <button class="kit-chip" id="swSlow" aria-pressed="false">Chậm 0,25×</button>
+   </div>
+  </div>
+  <details class="kit-more" id="more"><summary>Thêm</summary>
+   <div class="kit-more__body">
+    <label class="kit-slider" id="xM"><span class="kit-slider__label">Khối lượng</span><output class="kit-slider__value" id="mOut"></output><input type="range" id="mSl" min="20" max="100" step="1"></label>
+    <label class="kit-slider" id="xS"><span class="kit-slider__label">Diện tích dù</span><output class="kit-slider__value" id="sOut"></output><input type="range" id="sSl" min="8" max="30" step="0.2"></label>
+    <div class="kit-chips">
+     <button class="kit-chip" id="swFhl" aria-pressed="false">Hợp lực F<sub>hl</sub></button>
+     <button class="kit-chip" id="swSfx" aria-pressed="false">Âm thanh</button>
+    </div>
+   </div>
+  </details>
+ </div>
+ <div class="kit-card__foot">
+  <button class="kit-btn kit-btn--primary kit-btn--lg kit-btn--grow" id="btnPlay"></button>
+  <button class="kit-btn kit-btn--lg" id="btnStep" title="Tiến 0,1 s" aria-label="Tiến 0,1 giây"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-step-forward"/></svg></button>
+  <button class="kit-btn kit-btn--lg" id="btnReset" title="Đặt lại" aria-label="Đặt lại"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-reset"/></svg></button>
+ </div>
 </aside>
 
-<section id="stage">
+<section id="stage" class="kit-stage">
  <canvas id="cv" aria-label="Vùng mô phỏng"></canvas>
- <div id="pill" class="floating"></div>
- <div id="mini" class="floating"><button class="big primary" id="mPlay"><svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.75a.75.75 0 0 1 1.13-.65l8 4.75a.75.75 0 0 1 0 1.3l-8 4.75A.75.75 0 0 1 4.5 12.25v-9.5z"/></svg><span>Thả</span></button><button class="big chute" id="mChute">BUNG DÙ</button><button class="big" id="mReset" aria-label="Đặt lại"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-reset"/></svg></button></div>
+ <div class="kit-overlay lc-chute" id="chuteWrap"><button class="kit-btn kit-btn--warn kit-btn--lg" id="btnChute"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-parachute-deploy"/></svg>Bung dù ngay</button></div>
+ <div class="kit-overlay kit-overlay--bl kit-drawer-btn"><button class="kit-pill" id="pillCtl">Điều khiển</button><button class="kit-btn kit-btn--primary" id="mPlay"></button></div>
+ <div class="kit-overlay kit-overlay--br lc-datapill" id="dataPill"><button class="kit-pill" id="pillData">Số liệu</button></div>
 </section>
 
-<aside id="gcard" class="card" aria-label="Đồ thị">
- <div class="gbar"><button id="gClose" aria-label="Thu gọn đồ thị" title="Thu gọn"><svg class="ic flip" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-collapse"/></svg></button><button data-tab="v">v(t)</button><button data-tab="f">F(t)</button><button data-tab="a">a(t)</button><span class="sp"></span><button id="pinBtn" title="Ghim đường hiện tại để so sánh">Ghim</button><button id="pinClr" class="hid" aria-label="Xóa ghim"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-close"/></svg></button><button id="bigBtn" aria-label="Phóng to đồ thị" title="Phóng to"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-expand"/></svg></button></div>
- <div id="gwrap"><canvas id="gc" aria-label="Đồ thị theo thời gian"></canvas></div>
- <div id="legend"></div>
+<aside id="gcard" class="kit-card kit-card--right" aria-label="Số liệu">
+ <div class="kit-card__head"><h2 class="kit-card__title">Số liệu</h2><button class="kit-icon-btn" id="gClose" title="Thu gọn" aria-label="Thu gọn"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-collapse"/></svg></button></div>
+ <div class="kit-card__body">
+  <div class="kit-readouts" id="readouts"></div>
+  <div id="gsec" class="lc-gsec">
+   <div class="kit-row lc-ghead"><span class="kit-sec__label">Đồ thị</span><button class="kit-pill" id="readBtn" aria-expanded="false" aria-controls="readPop"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-help"/></svg>Cách đọc</button></div>
+   <div class="kit-seg lc-tabs"><button data-tab="v">v(t)</button><button data-tab="f">F(t)</button><button data-tab="a">a(t)</button></div>
+   <div id="gwrap"><canvas id="gc" aria-label="Đồ thị theo thời gian"></canvas></div>
+   <div id="legend"></div>
+   <div class="kit-row"><button class="kit-btn kit-btn--grow" id="pinBtn"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-pin"/></svg><span>Ghim lần thả này</span></button><button class="kit-icon-btn" id="pinClr" title="Xóa ghim" aria-label="Xóa ghim"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-trash"/></svg></button></div>
+  </div>
+ </div>
 </aside>
-<button id="gOpen" class="rail" aria-label="Mở đồ thị" title="Mở đồ thị"><svg class="ic flip" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-expand"/></svg><span>Đồ thị</span></button>
-</main>
+
+<div class="kit-pop" id="readPop" role="dialog" aria-label="Cách đọc đồ thị" hidden>
+ <h3>Cách đọc đồ thị</h3>
+ <ul>
+  <li>Đường liền: vận tốc đo được theo thời gian.</li>
+  <li>Đường nét đứt v = g·t: vật rơi khi không có lực cản.</li>
+  <li>Khi lực cản cân bằng trọng lực, vận tốc không tăng nữa: đó là vận tốc giới hạn.</li>
+  <li>Dù bung: lực cản tăng vọt, vận tốc giảm nhanh về giá trị giới hạn mới.</li>
+ </ul>
 </div>
-<button id="fsBtn" aria-label="Toàn màn hình" title="Toàn màn hình"><svg class="ic lg" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-fullscreen"/></svg></button>
-<div id="dlg" class="hid"><div class="card"><div>Xem toàn màn hình?</div><div class="row2"><button class="big primary" id="dYes">Có</button><button class="big" id="dNo">Không</button></div></div></div>
+
+</div>
 <script type="module" src="./js/main.js"></script>
 </body>
 </html>

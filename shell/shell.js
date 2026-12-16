@@ -93,7 +93,7 @@
   var hasFsApi = !!(root.requestFullscreen || root.webkitRequestFullscreen);
   function paintFull() {
     var on = !!fsEl() || root.classList.contains('focus-mode');
-    $('fsUse').setAttribute('href', on ? '#sh-exitfull' : '#sh-full');
+    $('fsUse').setAttribute('href', 'assets/svg_ui/sprite.svg#' + (on ? 'ic-exit-fullscreen' : 'ic-fullscreen'));
     var label = on ? 'Thoát toàn màn hình' : 'Toàn màn hình';
     $('btnFull').setAttribute('aria-label', label); $('btnFull').title = label;
   }
@@ -114,7 +114,6 @@
   var menu = $('tierMenu'), btnTier = $('btnTier');
   function paintTier() {
     menu.querySelectorAll('[data-tier]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.tier === tier)); });
-    var cur = menu.querySelector('[data-tier="' + tier + '"]'); if (cur) $('tierLbl').textContent = cur.textContent;
   }
   function openMenu(on) {
     menu.hidden = !on; btnTier.setAttribute('aria-expanded', String(on));

@@ -24,7 +24,7 @@ const hdrMetrics = () => {
     title: { sw: title.scrollWidth, cw: title.clientWidth, h: title.getBoundingClientRect().height, lh: lh(title), fs: parseFloat(getComputedStyle(title).fontSize) },
     school: { sw: school.scrollWidth, cw: school.clientWidth, h: school.getBoundingClientRect().height, lh: lh(school), fs: parseFloat(getComputedStyle(school).fontSize) },
     rects: { title: r(title), school: r(school), tabs: r(tabs), tools: r(tools) },
-    btns: [...document.querySelectorAll('.tab, .tbtn')].map(b => ({ id: b.id, w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })),
+    btns: [...document.querySelectorAll('.tab, #btnReload, #btnTier, #btnFull')].map(b => ({ id: b.id, w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })),
     tabsH: q('#tabs').getBoundingClientRect().height, hdr: r(q('#hdr')), docW: document.documentElement.scrollWidth, winW: innerWidth,
   };
 };
@@ -44,8 +44,8 @@ for (const [w, h] of VPS) {
   const overl = []; for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (hit(R[names[i]], R[names[j]])) overl.push(names[i] + '/' + names[j]);
   ok(`${tag} các mục header không chồng nhau`, overl.length === 0, overl.join(','));
   ok(`${tag} tên trường nằm trong header`, R.school.r <= m.winW && R.school.l >= 0 && R.school.b <= m.hdr.b + 0.5, JSON.stringify(R.school));
-  ok(`${tag} header siêu gọn 46–48 px`, m.hdr.h >= 45.9 && m.hdr.h <= 48.1, String(m.hdr.h));
-  ok(`${tag} nút công cụ ≥ 32 px, pill tab cao 34 px`, m.btns.filter(b => b.id.startsWith('btn')).every(b => b.w >= 31.9 && b.h >= 31.9) && Math.abs(m.tabsH - 34) < 0.6, JSON.stringify({ btns: m.btns, tabsH: m.tabsH }));
+  ok(`${tag} header cao 44–60 px (--header-h)`, m.hdr.h >= 43.9 && m.hdr.h <= 60.1, String(m.hdr.h));
+  ok(`${tag} nút công cụ ≥ 36 px, tab lớn ≥ 36 px`, m.btns.filter(b => b.id.startsWith('btn')).every(b => b.w >= 35.9 && b.h >= 35.9) && m.tabsH >= 35.9, JSON.stringify({ btns: m.btns, tabsH: m.tabsH }));
   ok(`${tag} không cuộn ngang`, m.docW <= m.winW, `${m.docW} > ${m.winW}`);
   if (w >= 1024) ok(`${tag} tên trường ở cực phải, công cụ bên trái nó`, R.tools.r <= R.school.l + 0.5 && R.school.r > m.winW - 40, JSON.stringify(R));
   await ctx.close();
@@ -119,7 +119,7 @@ for (const [w, h] of VPS) {
   ok(`khi-dong ẩn: 0 khung 3D trong 2 s (đếm ${kdHidden})`, kdHidden === 0);
   const lcShown = await countRaf('luc-can', 1000);
   ok(`luc-can hiện lại: có rAF (${lcShown})`, lcShown > 0);
-  ok('luc-can: html.embed, header / fsBtn / dlg ẩn', await fr('luc-can').evaluate(() => document.documentElement.classList.contains('embed') && ['header', '#fsBtn', '#dlg'].every(s => getComputedStyle(document.querySelector(s)).display === 'none')));
+  ok('luc-can: html.embed, thanh tiêu đề riêng ẩn', await fr('luc-can').evaluate(() => document.documentElement.classList.contains('embed') && ['.appbar'].every(s => getComputedStyle(document.querySelector(s)).display === 'none')));
   ok('luc-can lấp đầy iframe (stage cao > 200)', await fr('luc-can').evaluate(() => document.getElementById('stage').getBoundingClientRect().height > 200));
   // keyboard focus reaches the visible app (Space = Thả)
   ok('sau khi đổi tab, focus nằm trong iframe', await page.evaluate(() => document.activeElement && document.activeElement.tagName === 'IFRAME'));

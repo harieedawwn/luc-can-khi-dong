@@ -89,7 +89,7 @@ const CL = [cloudSprite(1, 340, 120), cloudSprite(7, 260, 96), cloudSprite(13, 4
 
 /* ---------- bố cục & camera ---------- */
 function layout() {
-  const rw = clamp(W * 0.12, 88, 130);
+  const rw = clamp(W * 0.15, 112, 150);
   if (S.lanes.length === 2) { const lw = (W - rw) / 2; return { lanes: [{ x: 0, y: 0, w: lw, h: H }, { x: lw + rw, y: 0, w: lw, h: H }], ruler: { x: lw, y: 0, w: rw, h: H } }; }
   return { lanes: [{ x: 0, y: 0, w: W - rw, h: H }], ruler: { x: W - rw, y: 0, w: rw, h: H } };
 }
@@ -405,6 +405,20 @@ function rulerStep(h0) {
   for (const m of [1, 2, 2.5, 3, 4, 5, 10, 20]) { const st = m * p; if (Math.floor(h0 / st + 1e-9) + 1 <= 6) return st; }
   return h0 / 5;
 }
+/* mốc bung dù kéo được: hình học thước (CSS px của canvas) lưu lúc vẽ để chuột / cảm ứng tính ngược y → độ cao */
+let rg = null, mk = null, amberC = '';
+const amber = () => amberC || (amberC = getComputedStyle(document.documentElement).getPropertyValue('--amber').trim() || '#D97706');
+export const autoLane = () => S.mode === 1 ? S.lanes.find(l => l.cda2 != null && l.autoH != null) || null : null;
+/** Dù đang mở (đang chạy mô phỏng): khóa slider và mốc. */
+export const autoLocked = () => { const L = autoLane(); return !!L && S.started && !S.done && L.deployT != null; };
+export const rulerAlt = py => rg ? clamp((rg.bot - py) / (rg.bot - rg.top), 0, 1) * rg.h0 : 0;
+export const markerBox = () => mk;
+export const altY = a => rg ? rg.bot - a / rg.h0 * (rg.bot - rg.top) : 0;
+export function hitDeploy(px, py) {
+  if (!mk || autoLocked()) return false;
+  const pad = matchMedia('(pointer: coarse)').matches ? 12 : 6, vy = Math.max(0, (44 - mk.h) / 2);
+  return px >= mk.x - pad && px <= mk.x + mk.w + pad && py >= mk.y - Math.max(pad, vy) && py <= mk.y + mk.h + Math.max(pad, vy);
+}
 function drawRuler(r, fs) {
   ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(r.x, r.y, r.w, r.h);
   ctx.fillStyle = 'rgba(15,34,51,.12)'; ctx.fillRect(r.x, r.y, 1, r.h); ctx.fillRect(r.x + r.w - 1, r.y, 1, r.h);
@@ -424,18 +438,21 @@ function drawRuler(r, fs) {
   const marks = []; for (let a = 0; a <= h0 + 1e-9; a += st) marks.push(a);
   if (h0 - marks[marks.length - 1] > 1e-9) { if (y(marks[marks.length - 1]) - y(h0) < rf * 1.4) marks.pop(); marks.push(h0); }
   for (const a of marks) { const yy = y(a); ctx.beginPath(); ctx.moveTo(cx - 7, yy); ctx.lineTo(cx + 7, yy); ctx.stroke(); ctx.fillText(fmt(a, 0), cx - 14, yy); }
-  // mốc bung dù: nhãn ở nửa phải, không đè số
+  // mốc bung dù: viên thuốc hổ phách ở nửa phải thước (kéo được khi chưa bung); nhãn 2 dòng «Bung dù» / «600 m»
+  rg = { top, bot, h0 }; mk = null;
   const dl = S.lanes.find(l => l.cda2 != null && (l.autoH != null || l.deployH != null));
   if (dl) {
-    const ad = dl.autoH != null ? dl.autoH : dl.deployH;
+    const ad = dl.deployH != null ? dl.deployH : dl.autoH;
     if (ad != null) {
-      const yy = y(ad); ctx.setLineDash([4, 3]); ctx.strokeStyle = C.B; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(cx + 2, yy); ctx.lineTo(r.x + r.w - 3, yy); ctx.stroke(); ctx.setLineDash([]);
-      ctx.font = `800 10px ${FF}`; const lf = Math.min(fs * .72, 10 * (half + 6) / ctx.measureText('Bung').width);
-      ctx.font = `800 ${lf}px ${FF}`; ctx.fillStyle = C.B; ctx.textAlign = 'left';
-      // nhãn nằm trên vạch; nếu vạch sát đỉnh thước (đè "Độ cao (m)") thì đặt xuống dưới vạch
-      const up = yy - lf * 2.6 >= top - 2, y1 = up ? yy - lf * 1.75 : yy + lf * .9, y2 = up ? yy - lf * .7 : yy + lf * 1.95;
-      ctx.fillText('Bung', cx + 8, y1); ctx.fillText('dù', cx + 8, y2);
+      const yy = y(ad), x0 = cx + 5, w = r.x + r.w - 4 - x0, locked = autoLocked();
+      ctx.font = `800 10px ${FF}`; const lf = Math.min(fs * .78, 10 * (w - 8) / ctx.measureText('Bung dù').width), h = lf * 2.55;
+      const by = clamp(yy - h / 2, r.y + 2, r.y + r.h - h - 2);
+      ctx.fillStyle = amber(); ctx.globalAlpha = locked ? .8 : 1; ctx.fillRect(cx - 9, yy - 1.5, 12, 3);
+      ctx.beginPath(); ctx.moveTo(x0 - 5, yy); ctx.lineTo(x0 + 2, yy - 5); ctx.lineTo(x0 + 2, yy + 5); ctx.fill();   // mũi nhọn chỉ vào trục
+      rr(x0, by, w, h, h * .32); ctx.fill(); ctx.globalAlpha = 1;
+      ctx.font = `800 ${lf}px ${FF}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Bung dù', x0 + w / 2, by + h * .32); ctx.fillText(fmt(ad, 0) + '\u00a0m', x0 + w / 2, by + h * .70);
+      if (!locked && dl.autoH != null) mk = { x: x0 - 6, y: by, w: w + 6, h };
     }
   }
   // chấm vị trí thực h(t) nằm trên trục, không chạm cột số

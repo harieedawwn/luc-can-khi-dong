@@ -1,113 +1,67 @@
-/* shell.css — vỏ ngoài: header 48 px (tiêu đề · pill 2 tab · công cụ | tên trường), iframe sát đáy header, lớp xoay ngang.
-   Màu / cỡ chữ / khoảng cách lấy từ tokens.css (docs/DESIGN.md). Chỉ animate transform/opacity. */
+/* shell.css — vỏ ngoài theo docs/preview/index.html: header (tiêu đề · 2 tab lớn · công cụ · tên trường) + vùng iframe + lớp xoay ngang.
+   Tokens và thành phần (kit-seg, kit-icon-btn…) nằm trong ui-kit.css. Chỉ animate transform/opacity. */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  height: 100dvh; display: flex; flex-direction: column; overflow: hidden;
-  background: var(--bg); color: var(--ink); font: 500 var(--fs-label)/1.35 var(--font-ui); font-variant-numeric: tabular-nums;
-  -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
+  height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink);
+  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
-button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button { font: inherit; color: inherit; touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-svg { display: block; flex: none; }
 
 /* ---------- header ---------- */
-#hdr {
-  --tab-h: 34px;
-  height: var(--header-h); flex: none; position: relative; z-index: 5;
-  display: grid; align-items: center; column-gap: 12px; padding: 0 12px; row-gap: 0; align-content: center;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  grid-template-areas: "title tabs tools" "school tabs tools";
-  background: var(--card-solid); border-bottom: 1px solid var(--line);
-}
-.title {
-  grid-area: title; margin: 0; font-weight: 700; font-size: clamp(11px, 1.9vw, var(--fs-title)); line-height: 1.2; letter-spacing: .01em;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); min-width: 0;
-}
-.school {
-  grid-area: school; font-weight: 600; font-size: clamp(9.5px, 1.5vw, var(--fs-school)); line-height: 1.2; color: var(--ink-2);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; min-width: 0; letter-spacing: .01em;
-}
-
-/* pill 2 tab: chỉ báo trượt bằng transform; icon nét đơn theo currentColor */
-.tabs { grid-area: tabs; position: relative; display: grid; grid-template-columns: 1fr 1fr; height: var(--tab-h); padding: 2px; border-radius: var(--r-pill); background: var(--bg-2); border: 1px solid var(--line); }
-.tabs .ind {
-  position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px); border-radius: var(--r-pill);
-  background: var(--accent); box-shadow: 0 1px 3px rgba(11, 94, 215, .35); transform: translateX(0); transition: transform var(--t) var(--ease);
-}
-.tabs[data-active="khi-dong"] .ind { transform: translateX(100%); }
-.tab {
-  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
-  padding: 0 14px 0 11px; border: 0; background: none; border-radius: var(--r-pill);
-  font-weight: 600; font-size: var(--fs-tab); line-height: 1; color: var(--ink-2); white-space: nowrap; transition: color var(--t-fast);
-}
-.tab:hover { color: var(--ink); }
-.tab[aria-selected="true"] { color: var(--accent-ink); }
-.tab .ic { width: 16px; height: 16px; }
-.lbl-long { display: none; }
-
-/* công cụ: Tải lại · Chất lượng · Toàn màn hình (32 px) */
-.tools { grid-area: tools; display: flex; align-items: center; gap: 2px; }
-.tbtn {
-  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: var(--ctl); height: var(--ctl); padding: 0;
-  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--ink-2); transition: background var(--t-fast), color var(--t-fast);
-}
-.tbtn:hover, .tbtn[aria-expanded="true"] { background: var(--accent-soft); color: var(--accent); }
-.tbtn.tq { padding: 0 8px; font-weight: 500; font-size: var(--fs-label); color: var(--ink-2); }
-.tq-lbl { display: none; white-space: nowrap; }
-.tbtn .dot { position: absolute; top: 4px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); border: 1.5px solid var(--card-solid); }
-@media (pointer: coarse) { .tbtn::after { content: ""; position: absolute; inset: -6px -2px; } }
+#hdr { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "title nav tools school"; align-items: center;
+  column-gap: 12px; height: var(--header-h); padding: 0 var(--gap); flex: none; position: relative; z-index: 5; }
+.title { grid-area: title; margin: 0; font-size: var(--fs-title); font-weight: 800; letter-spacing: .01em; white-space: nowrap; min-width: 0; }
+.nav { grid-area: nav; display: flex; justify-content: center; min-width: 0; }
+.nav .kit-seg { width: min(520px, 100%); }
+.nav .kit-seg > button { font-size: var(--fs-tab); }
+.nav .kit-seg > button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 1px 3px rgba(11, 94, 215, .35); }
+.tools { grid-area: tools; display: flex; gap: 2px; padding-right: 10px; border-right: 1px solid var(--line); }
+.school { grid-area: school; font-size: var(--fs-school); font-weight: 700; color: var(--ink-2); white-space: nowrap; flex-shrink: 0; }
+.short { display: none; }
+.kit-icon-btn .dot { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--danger); border: 1.5px solid var(--card-solid); }
 .menu-wrap { position: relative; }
-.menu {
-  position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; min-width: 150px; padding: 4px; display: grid; gap: 1px;
-  background: var(--card-solid); border: 1px solid var(--line); border-radius: var(--r-ctl); box-shadow: var(--shadow);
-}
-.menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font-weight: 500; font-size: var(--fs-label); text-align: left; }
+.menu { position: absolute; z-index: 60; top: calc(100% + 6px); right: 0; min-width: 150px; padding: 4px; display: grid; gap: 1px;
+  background: var(--card-solid); border: 1px solid var(--line); border-radius: var(--r-ctl); box-shadow: var(--shadow-pop); }
+.menu button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none;
+  font: 500 var(--fs-label) var(--font-ui); text-align: left; white-space: nowrap; cursor: pointer; }
 .menu button:hover { background: var(--accent-soft); }
 .menu button[aria-checked="true"] { color: var(--accent); font-weight: 600; }
 .menu button[aria-checked="true"]::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 
-/* ---------- vùng iframe: sát 100 % dưới header, không viền lồng ---------- */
-#host { flex: 1; min-height: 0; position: relative; margin: 0; }
-.panel { position: absolute; inset: 0; margin: 0; border-radius: 0; box-shadow: none; overflow: hidden; background: var(--bg); }
+/* phones / short screens: title + school stack at the left, short tab labels */
+@media (max-width: 900px), (max-height: 500px) {
+  #hdr { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "title nav tools" "school nav tools"; row-gap: 0; align-content: center; }
+  .title { font-size: 13px; line-height: 1.25; align-self: end; }
+  .school { font-size: 10.5px; line-height: 1.3; align-self: start; }
+  .tools { border-right: 0; padding-right: 0; }
+  .long { display: none; } .short { display: inline; }
+  .nav .kit-seg { width: auto; } .nav .kit-seg > button { padding: 0 12px; }
+}
+@media (max-width: 760px) { .nav .kit-seg > button .kit-ic { display: none; } .nav .kit-seg > button { padding: 0 10px; } }
+
+/* ---------- vùng iframe ---------- */
+#host { flex: 1; min-height: 0; position: relative; --kit-top: var(--header-h); }
+.panel { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
 .panel iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg-2); color: var(--ink-2); font-weight: 500; pointer-events: none; }
 
 /* ---------- lớp xoay ngang (chỉ điện thoại dọc) ---------- */
 #rotate { display: none; }
 @media (pointer: coarse) and (orientation: portrait) and (max-width: 599px) {
-  #rotate {
-    display: flex; position: fixed; inset: 0; z-index: 1000; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-    padding: 32px; background: var(--bg); text-align: center; font-weight: 600; font-size: 17px; color: var(--ink);
-  }
+  #rotate { display: flex; position: fixed; inset: 0; z-index: 1000; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+    padding: 32px; background: var(--bg); text-align: center; font-weight: 600; font-size: 17px; color: var(--ink); }
   #rotate svg { padding: 12px; width: 88px; height: 88px; border-radius: 24px; background: var(--card-solid); box-shadow: var(--shadow); animation: turn 700ms var(--ease) 200ms both; }
   #rotate p { margin: 0; max-width: 16em; }
 }
 @keyframes turn { from { transform: rotate(0); } to { transform: rotate(-90deg); } }
 
-/* ---------- phản hồi theo bề rộng ---------- */
-@media (min-width: 640px) { .tab .lbl-short { display: inline; } }
-@media (max-width: 759px) { .tab { padding: 0 9px 0 8px; gap: 5px; } }
-@media (max-width: 639px) { .tab .lbl { display: none; } .tab { padding: 0 11px; } }
-@media (min-width: 900px) { .tbtn.tq .tq-lbl { display: inline; } }
-@media (min-width: 1024px) {
-  /* 1 hàng: tiêu đề · pill tab (giữa) · công cụ | tên trường (góc phải, không bao giờ bị đè) */
-  #hdr { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "title tabs tools school"; }
-  .title { font-size: var(--fs-title); }
-  .school { font-size: var(--fs-school); padding-left: 12px; margin-left: 2px; border-left: 1px solid var(--line); line-height: var(--ctl); }
-  .tabs { justify-self: center; }
-}
-@media (min-width: 1180px) {
-  .lbl-short { display: none !important; } .lbl-long { display: inline !important; }
-  .tab { padding: 0 16px 0 13px; }
-}
-@media (max-height: 500px) { #hdr { padding: 0 10px; } }
-
 /* ---------- chế độ tập trung (iPhone không có Fullscreen API) ---------- */
-html.focus-mode #hdr { --tab-h: 30px; height: 38px; grid-template-areas: "tabs tools"; grid-template-columns: 1fr auto; }
-html.focus-mode .title, html.focus-mode .school, html.focus-mode #btnReload, html.focus-mode #btnTier, html.focus-mode .tab .lbl { display: none; }
-html.focus-mode .tabs { justify-self: start; }
-html.focus-mode .tab { padding: 0 10px; }
+html.focus-mode #hdr { height: 38px; grid-template-areas: "nav tools"; grid-template-columns: 1fr auto; }
+html.focus-mode .title, html.focus-mode .school, html.focus-mode #btnReload, html.focus-mode #btnTier { display: none; }
+html.focus-mode .nav { justify-content: flex-start; }
+html.focus-mode #host { --kit-top: 38px; }

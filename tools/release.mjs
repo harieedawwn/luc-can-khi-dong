@@ -38,9 +38,9 @@ const edit = (file, pairs) => {
   fs.writeFileSync(f, t);
 };
 edit('index.html', [['window.__BUILD = "dev"', `window.__BUILD = ${JSON.stringify(v)}`], ['shell/fonts/fonts.css"', `shell/fonts/fonts.css?v=${v}"`],
-  ['shell/tokens.css"', `shell/tokens.css?v=${v}"`], ['shell/shell.css"', `shell/shell.css?v=${v}"`], ['shell/shell.js"', `shell/shell.js?v=${v}"`]]);
+  ['shell/ui-kit.css"', `shell/ui-kit.css?v=${v}"`], ['shell/shell.css"', `shell/shell.css?v=${v}"`], ['shell/shell.js"', `shell/shell.js?v=${v}"`]]);
 edit('apps/luc-can/index.html', [['<script type="module" src="./js/main.js"></script>', `<script src="./app.js?v=${v}" defer></script>`],
-  ['./css/styles.css"', `./css/styles.css?v=${v}"`], ['../../shell/fonts/fonts.css"', `../../shell/fonts/fonts.css?v=${v}"`]]);
+  ['./css/styles.css"', `./css/styles.css?v=${v}"`], ['../../shell/fonts/fonts.css"', `../../shell/fonts/fonts.css?v=${v}"`], ['../../shell/ui-kit.css"', `../../shell/ui-kit.css?v=${v}"`]]);
 { // khi-dong: CSS is inlined by its build.mjs, which already stamps app.js?v=<time>; re-stamp with the release version
   const f = path.join(out, 'apps/khi-dong/index.html'); let t = fs.readFileSync(f, 'utf8');
   const re = /<script src="app\.js\?v=[^"]*" defer><\/script>/;
