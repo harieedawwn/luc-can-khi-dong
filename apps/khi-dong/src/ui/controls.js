@@ -194,36 +194,35 @@ export function init(ctx) {
     taskText,
     h('button', { type: 'button', class: 'btn', onClick: () => { stopSweep(); setShown(taskBox, false); play('tap'); } }, 'Xong'));
 
+  const playBtns = RATES.map(r => h('button', { type: 'button', class: 'chip', 'data-rate': String(r), 'aria-pressed': 'false', title: 'Tốc độ phát dòng khí', onClick: () => { play('tap'); setView({ rate: r, paused: false }); } }, fmtNum(r, { sig: 2 }) + '×'));
+  pauseBtn = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', 'aria-label': 'Tạm dừng dòng khí', onClick: () => { play('toggle'); setView({ paused: !state.get().view.paused }); } }, 'Tạm dừng');
   const extra = h('div', { class: 'p8-stack p8-extra p8-collapsed' },
+    h('div', { class: 'p8-stack' }, h('span', { class: 'p8-lab' }, 'Quy đổi tốc độ gió'), uVal),
     h('div', { class: 'p8-stack' }, h('span', { class: 'p8-lab' }, 'Dòng khí'), flowSeg.el),
     h('div', { class: 'p8-stack' }, h('span', { class: 'p8-lab' }, 'Góc nhìn'), camSeg.el),
-    h('div', { class: 'p8-stack' }, h('span', { class: 'p8-lab' }, 'Mức gió nhanh'), h('div', { class: 'dock-row' }, ...presetBtns)));
+    h('div', { class: 'p8-stack' }, h('span', { class: 'p8-lab' }, 'Mức gió nhanh'), h('div', { class: 'dock-row' }, ...presetBtns)),
+    h('div', { class: 'p8-stack dock-more-foot' }, h('span', { class: 'p8-lab' }, 'Tốc độ phát dòng khí'), h('div', { class: 'dock-row' }, h('span', { class: 'dock-play', role: 'group', 'aria-label': 'Tốc độ phát dòng khí' }, ...playBtns, h('span', { class: 'dock-slow', id: 'dockSlow', title: 'Mô phỏng chạy chậm so với thật; mọi số đo dùng tốc độ thật' })), scBtn)));
   const paintMore = open => {
     extra.classList.toggle('p8-collapsed', !open);
     moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    setText(moreBtn, open ? 'Bớt điều khiển' : 'Thêm điều khiển');
+    setText(moreBtn, open ? 'Bớt' : 'Thêm');
   };
   const moreBtn = h('button', {
     type: 'button', class: 'btn p8-more', 'aria-expanded': 'false', onClick: () => { paintMore(extra.classList.contains('p8-collapsed')); play('tap'); }
-  }, 'Thêm điều khiển');
-  // máy tính (≥ 1024 px, đủ cao): Dòng khí / Góc nhìn mở sẵn, nút vẫn thu gọn được; màn hẹp giữ thu gọn
-  try { if (matchMedia('(min-width:1024px) and (min-height:560px)').matches) paintMore(true); } catch (e) { /* giữ thu gọn */ }
+  }, 'Thêm');
+  // thanh dock mặc định thu gọn tầng 2 (chỉ 1 hàng ~48 px); nút "Thêm" luôn hiện ở mọi cỡ màn hình
 
   if (dock) {
     dock.textContent = '';
     // dock gọn: hai thanh trượt song song; hàng nút (mức gió, phát lại, thí nghiệm); phần còn lại nằm sau "Thêm"
-    const playBtns = RATES.map(r => h('button', { type: 'button', class: 'chip', 'data-rate': String(r), 'aria-pressed': 'false', title: 'Tốc độ phát dòng khí', onClick: () => { play('tap'); setView({ rate: r, paused: false }); } }, fmtNum(r, { sig: 2 }) + '×'));
-    pauseBtn = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', 'aria-label': 'Tạm dừng dòng khí', onClick: () => { play('toggle'); setView({ paused: !state.get().view.paused }); } }, 'Tạm dừng');
-    dock.appendChild(h('div', { class: 'p8-stack' },
+    dock.appendChild(h('div', { class: 'p8-stack dock-stack' },
       taskBox,
-      h('div', { class: 'dock-grid' },
-        h('div', { class: 'p8-stack', style: 'gap:2px' },
-          h('div', { class: 'p8-row p8-between' }, h('span', { class: 'p8-lab' }, 'Tốc độ gió'), uVal),
-          h('div', { class: 'p8-row' }, h('div', { class: 'p8-sw' }, machTickL, machTick, uRange), uNum, h('span', { class: 'p8-lab' }, 'm/s'))),
-        h('div', { class: 'p8-stack', style: 'gap:2px' },
-          h('div', { class: 'p8-row p8-between' }, h('span', { class: 'p8-lab' }, 'Góc tấn α'), aVal),
-          h('div', { class: 'p8-sw' }, zeroTickL, zeroTick, aRange)),
-        h('div', { class: 'dock-row dock-full' }, h('span', { class: 'dock-play', role: 'group', 'aria-label': 'Phát dòng khí' }, pauseBtn, ...playBtns, h('span', { class: 'dock-slow', id: 'dockSlow', title: 'Mô phỏng chạy chậm so với thật; mọi số đo dùng tốc độ thật' })), scBtn, moreBtn)),
+      h('div', { class: 'dock-bar', 'data-guide': 'speed' },
+        h('div', { class: 'dock-ctl dock-u' }, h('span', { class: 'p8-lab dock-lab' }, 'Tốc độ gió'),
+          h('div', { class: 'p8-sw' }, machTickL, machTick, uRange), uNum, h('span', { class: 'p8-lab' }, 'm/s')),
+        h('div', { class: 'dock-ctl dock-a' }, h('span', { class: 'p8-lab dock-lab' }, 'Góc tấn α'),
+          h('div', { class: 'p8-sw' }, zeroTickL, zeroTick, aRange), aVal),
+        pauseBtn, moreBtn),
       extra));
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
       dock.classList.toggle('p8-narrow', dock.clientWidth < 520);
@@ -299,7 +298,7 @@ export function init(ctx) {
   const fldV = (label, val, input) => h('div', { class: 'p8-stack' }, h('div', { class: 'p8-row p8-between' }, h('span', { class: 'p8-lab' }, label), val), input);
   sheetEl.appendChild(h('div', { class: 'p8-stack p8-set-body' },
     panelHead('Cài đặt'),
-    sec('Chất lượng', fld('Đồ hoạ', gfxSeg.el), fld('Khói', smokeQSeg.el)),
+    sec('Chất lượng khói', smokeQSeg.el),
     sec('Khói', fld('Màu khói', smokeRow), fldV('Độ đậm', densVal, densRange), fldV('Số đường khói', linesVal, linesRange),
       fldV('Độ lan khói 3D', spreadVal, spreadRange), fldV('Độ xoắn khói', wispVal, wispRange), fld('Giá phun khói', rakeSeg.el)),
     sec('Hiển thị', fld('Mũi tên lực', forcesSeg.el), fld('Sóng xung kích', shockSeg.el), fld('Khung thép và kính ống', tunnelSeg.el), fld('Bản đồ nhiệt', heatSeg.el)),

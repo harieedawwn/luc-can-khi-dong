@@ -11,6 +11,7 @@ const METRICS = {
   CD: { label: 'C_D', unit: '', key: 'CD' },
   FL: { label: 'F nâng', unit: 'N', key: 'FL' }
 };
+const COL_DRAG = '#F59E0B', COL_LIFT = '#38BDF8';   // cùng màu với thẻ F cản / F nâng
 const FONT_UI = '12px "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const FONT_NUM = '12px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
 
@@ -172,7 +173,7 @@ export function init(ctx) {
     axes(rect, { min: 0, max: TIME_WINDOW, step: 5 }, ys, 't (s)', 'N', (v) => (v === TIME_WINDOW ? '0' : '−' + fmtFixed(TIME_WINDOW - v, 0)));
     g.save(); g.beginPath(); g.rect(rect.L, rect.T - 2, rect.w, rect.h + 4); g.clip();
     g.lineJoin = 'round'; g.lineWidth = 2;
-    for (const [key, col] of [['fd', C.drag], ['fl', C.lift]]) {
+    for (const [key, col] of [['fd', COL_DRAG], ['fl', COL_LIFT]]) {
       g.strokeStyle = col; g.beginPath();
       let first = true;
       for (const p of buf) { if (p.t < t0 - 0.5) continue; const x = X(p.t), y = Y(p[key]); if (first) { g.moveTo(x, y); first = false; } else g.lineTo(x, y); }
@@ -183,7 +184,7 @@ export function init(ctx) {
     // legend
     g.font = FONT_UI; g.textBaseline = 'middle'; g.textAlign = 'left';
     let lx = rect.L + 4;
-    for (const [txt, col] of [['F cản', C.drag], ['F nâng', C.lift]]) {
+    for (const [txt, col] of [['F cản', COL_DRAG], ['F nâng', COL_LIFT]]) {
       g.fillStyle = col; g.fillRect(lx, 8, 10, 10); g.fillStyle = th.ink; g.fillText(txt, lx + 14, 13); lx += 14 + g.measureText(txt).width + 14;
     }
     if (paused) { g.textAlign = 'right'; g.fillStyle = th.muted; g.fillText('Tạm dừng', rect.R, 13); }

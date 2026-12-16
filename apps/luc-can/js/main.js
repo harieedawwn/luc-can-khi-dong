@@ -58,7 +58,7 @@ function stepOnce() {
   for (const L of S.lanes) forces(L, S.t);
   ui();
 }
-const pad = () => { S.topPad = body.classList.contains('sbClosed') || !S.graph ? 54 : 0; };
+const pad = () => { S.topPad = body.classList.contains('sbClosed') ? 36 : 0; };   // chừa chỗ cho pill chế độ (chỉ hiện khi bảng trái thu gọn)
 function setSb(open) { body.classList.toggle('sbClosed', !open); pad(); S.dirty = true; }
 
 /* ---------- gắn sự kiện ---------- */
@@ -88,7 +88,11 @@ $('gClose').onclick = () => { S.graph = false; setBig(false); ui(); };
 $('gOpen').onclick = () => { S.graph = true; ui(); };
 $('bigBtn').onclick = () => setBig(!$('gcard').classList.contains('big'));
 $('sbClose').onclick = () => setSb(false); $('sbOpen').onclick = () => setSb(true);
-$('stage').addEventListener('pointerdown', () => { if (isShort() && !body.classList.contains('sbClosed')) setSb(false); });
+$('stage').addEventListener('pointerdown', e => {
+  if (!isShort() || e.target.closest('#mini')) return;   // chạm nút Thả / Bung dù không đóng ngăn kéo đồ thị đang xem
+  if (!body.classList.contains('sbClosed')) setSb(false);
+  if (S.graph && !$('gcard').classList.contains('big')) { S.graph = false; ui(); }
+});
 addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !$('dlg').classList.contains('hid') || e.target.closest?.('input,select,textarea,[contenteditable]')) return;
   if (e.code === 'Space') { e.preventDefault(); play(); }
@@ -103,7 +107,7 @@ const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenEle
 function goFs() {
   try { const p = isFs() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (de.requestFullscreen || de.webkitRequestFullscreen).call(de); p?.catch?.(() => {}); } catch (e) { /* bị chặn: bỏ qua */ }
 }
-if (!fsOK) $('fsBtn').classList.add('hid'); else { $('fsBtn').onclick = goFs; if (!isFs()) $('dlg').classList.remove('hid'); }
+if (!fsOK) $('fsBtn').classList.add('hid'); else { $('fsBtn').onclick = goFs; if (!isFs() && parent === window) $('dlg').classList.remove('hid'); }   // trong shell (embed) không hỏi toàn màn hình: nút của shell đảm nhiệm, và hộp thoại ẩn không được chặn phím tắt
 $('dYes').onclick = () => { $('dlg').classList.add('hid'); goFs(); };
 $('dNo').onclick = () => $('dlg').classList.add('hid');
 
@@ -127,6 +131,7 @@ const ro = new ResizeObserver(() => { S.dirty = true; });
 ro.observe($('stage')); ro.observe($('gwrap'));
 addEventListener('resize', () => { hb(); if (isShort()) setSb(false); S.dirty = true; });
 hb();
+if (innerWidth < 1150 || innerHeight < 500) S.graph = false;   // màn nhỏ / điện thoại ngang: đồ thị thu gọn, vùng thả rơi ≥ 75 %
 setSb(!isShort());
 document.fonts?.ready.then(() => { S.dirty = true; });
 reset(); raf = requestAnimationFrame(frame);

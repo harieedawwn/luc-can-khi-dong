@@ -27,7 +27,7 @@ export function drawGraph() {
   const [GW, GH] = fit(gc); if (GW < 40 || GH < 40) return;
   const c = gx; c.clearRect(0, 0, GW, GH);
   const fs = clamp(Math.min(GW, GH) * 0.045, 11, 17), ch = S.tab;
-  const pl = fs * 3.6, pr = 24, pt = 26, pb = fs * 2.6, x0 = pl, x1 = GW - pr, y0 = pt, y1 = GH - pb;
+  const pl = fs * 3.6, pr = 24, pt = 26, pb = fs * 3.3, x0 = pl, x1 = GW - pr, y0 = pt, y1 = GH - pb;
   const all = S.lanes.map(l => ({ rec: l.rec, n: l.rec.n, col: l.color, pin: 0 }));
   S.pins.forEach((p, j) => p.forEach(s => all.push({ rec: s, n: s.n, col: s.col, pin: j + 1 })));
   const idle = idleRange(ch);
@@ -66,7 +66,7 @@ export function drawGraph() {
   c.textAlign = 'right'; c.textBaseline = 'middle';
   for (let v = yMin; v <= yMax + 1e-9; v += ys) { const y = Y(v); c.fillRect(x0 - 4, y - .5, 4, 1); c.fillText(tickFmt(v, ys), x0 - 7, y); }
   rich(c, ch === 'v' ? 'v (m/s)' : ch === 'f' ? '#Fc (N)' : 'a (m/s²)', x0 + 10, y0 - 4, C.ink, fs * .9, 800, 'left', false);
-  rich(c, 't (s)', x1 + 4, y1 + fs * 1.9 > GH ? y1 - 6 : y1 + fs * 1.9, C.ink, fs * .9, 800, 'right', false);
+  rich(c, 't (s)', x1 + 4, Math.min(GH - 3, y1 + fs * 2.9), C.ink, fs * .9, 800, 'right', false);   // dưới hàng số trục, không đè số cuối
   // vùng đường cong: cắt sạch
   c.save(); c.beginPath(); c.rect(x0 + 1, y0 - 2, x1 - x0 + 2, y1 - y0 + 4); c.clip();
   c.lineWidth = 1.4; c.setLineDash([6, 5]);

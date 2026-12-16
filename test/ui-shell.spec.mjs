@@ -25,7 +25,7 @@ const hdrMetrics = () => {
     school: { sw: school.scrollWidth, cw: school.clientWidth, h: school.getBoundingClientRect().height, lh: lh(school), fs: parseFloat(getComputedStyle(school).fontSize) },
     rects: { title: r(title), school: r(school), tabs: r(tabs), tools: r(tools) },
     btns: [...document.querySelectorAll('.tab, .tbtn')].map(b => ({ id: b.id, w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height })),
-    hdr: r(q('#hdr')), docW: document.documentElement.scrollWidth, winW: innerWidth,
+    tabsH: q('#tabs').getBoundingClientRect().height, hdr: r(q('#hdr')), docW: document.documentElement.scrollWidth, winW: innerWidth,
   };
 };
 const hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
@@ -44,9 +44,10 @@ for (const [w, h] of VPS) {
   const overl = []; for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) if (hit(R[names[i]], R[names[j]])) overl.push(names[i] + '/' + names[j]);
   ok(`${tag} các mục header không chồng nhau`, overl.length === 0, overl.join(','));
   ok(`${tag} tên trường nằm trong header`, R.school.r <= m.winW && R.school.l >= 0 && R.school.b <= m.hdr.b + 0.5, JSON.stringify(R.school));
-  ok(`${tag} nút ≥ 44 px`, m.btns.every(b => b.w >= 43.9 && b.h >= 43.9), JSON.stringify(m.btns.filter(b => b.w < 43.9 || b.h < 43.9)));
+  ok(`${tag} header siêu gọn 46–48 px`, m.hdr.h >= 45.9 && m.hdr.h <= 48.1, String(m.hdr.h));
+  ok(`${tag} nút công cụ ≥ 32 px, pill tab cao 34 px`, m.btns.filter(b => b.id.startsWith('btn')).every(b => b.w >= 31.9 && b.h >= 31.9) && Math.abs(m.tabsH - 34) < 0.6, JSON.stringify({ btns: m.btns, tabsH: m.tabsH }));
   ok(`${tag} không cuộn ngang`, m.docW <= m.winW, `${m.docW} > ${m.winW}`);
-  if (w >= 1280) ok(`${tag} tên trường ở cực phải, công cụ bên trái nó`, R.tools.r <= R.school.l + 0.5 && R.school.r > m.winW - 40, JSON.stringify(R));
+  if (w >= 1024) ok(`${tag} tên trường ở cực phải, công cụ bên trái nó`, R.tools.r <= R.school.l + 0.5 && R.school.r > m.winW - 40, JSON.stringify(R));
   await ctx.close();
 }
 {
@@ -126,7 +127,7 @@ for (const [w, h] of VPS) {
   ok('phím Space tới được luc-can (đang chạy)', await fr('luc-can').evaluate(() => /Tạm dừng/.test(document.getElementById('btnPlay').textContent)));
   // tier
   await page.click('#btnTier'); await page.click('[data-tier="low"]');
-  ok('chọn chất lượng Thấp → lcd.tier=low', await page.evaluate(() => localStorage.getItem('lcd.tier')) === 'low');
+  ok('chọn chất lượng Nhẹ → lcd.tier=low', await page.evaluate(() => localStorage.getItem('lcd.tier')) === 'low');
   await page.click('#tab-khi-dong'); await page.waitForTimeout(800);
   ok('khi-dong hiện lại: vẽ khung 3D', await kdFrames(1500) > 0);
   ok('khi-dong nhận tier=low (quality ghim)', await fr('khi-dong').evaluate(() => { const s = window.__app.quality.state(); return !s.auto && s.step === 4; }));

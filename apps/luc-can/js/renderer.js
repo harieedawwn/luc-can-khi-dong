@@ -94,7 +94,7 @@ function layout() {
   return { lanes: [{ x: 0, y: 0, w: W - rw, h: H }], ruler: { x: W - rw, y: 0, w: rw, h: H } };
 }
 const fsBase = () => clamp(Math.min(W, H) * 0.03, 13, 22);
-const headerH = (fs, r) => S.topPad + 10 + fs * 1.6 + fs * 1.35 * (r.w > 360 ? 1 : 2) + 8;
+const headerH = (fs, r) => S.topPad + 10 + fs * 1.6 + fs * 1.35 * (richW(ctx, 'h = 1000 m   v = 0,00 m/s   t = 0,0 s', fs, 800) <= r.w - 20 ? 1 : 2) + 8;
 const vecL0 = r => clamp(r.h * 0.11, 40, 92);
 function objSize(L, r) {
   if (L.kind === 'crate') return clamp(r.h * 0.095, 48, 56);
@@ -394,7 +394,8 @@ function drawHeader(L, r, fs) {
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, tw + 12, fs * 1.45); ctx.clip(); ctx.fillText(L.title, x + 9, y + fs * .75); ctx.restore();
   const t = L.landed ? L.tLand : S.t, hs = 'h = ' + fmt(L.h, S.mode === 1 ? 0 : 1) + '\u00a0m', vs = 'v = ' + fmtV(L.landed ? 0 : L.v) + '\u00a0m/s', ts = 't = ' + fmt(t, 1) + '\u00a0s';
   const yy = y + fs * 1.45 + fs * 1.2;
-  if (r.w > 360) rich(ctx, hs + '   ' + vs + '   ' + ts, x, yy, C.ink, fs, 800);
+  const one = hs + '   ' + vs + '   ' + ts;      // vừa lane thì 1 dòng; không thì tách 2 dòng, không bao giờ bị cắt mép
+  if (richW(ctx, one, fs, 800) <= r.w - 20) rich(ctx, one, x, yy, C.ink, fs, 800);
   else { rich(ctx, hs + '   ' + ts, x, yy, C.ink, fs * .95, 800); rich(ctx, vs, x, yy + fs * 1.3, C.ink, fs * .95, 800); }
 }
 
@@ -432,7 +433,9 @@ function drawRuler(r, fs) {
       ctx.beginPath(); ctx.moveTo(cx + 2, yy); ctx.lineTo(r.x + r.w - 3, yy); ctx.stroke(); ctx.setLineDash([]);
       ctx.font = `800 10px ${FF}`; const lf = Math.min(fs * .72, 10 * (half + 6) / ctx.measureText('Bung').width);
       ctx.font = `800 ${lf}px ${FF}`; ctx.fillStyle = C.B; ctx.textAlign = 'left';
-      ctx.fillText('Bung', cx + 8, yy - lf * 1.75); ctx.fillText('dù', cx + 8, yy - lf * .7);
+      // nhãn nằm trên vạch; nếu vạch sát đỉnh thước (đè "Độ cao (m)") thì đặt xuống dưới vạch
+      const up = yy - lf * 2.6 >= top - 2, y1 = up ? yy - lf * 1.75 : yy + lf * .9, y2 = up ? yy - lf * .7 : yy + lf * 1.95;
+      ctx.fillText('Bung', cx + 8, y1); ctx.fillText('dù', cx + 8, y2);
     }
   }
   // chấm vị trí thực h(t) nằm trên trục, không chạm cột số

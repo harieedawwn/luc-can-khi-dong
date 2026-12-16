@@ -20,6 +20,7 @@ import { state as defaultState } from '../state.js';
 const SCHOOL = 'TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)';
 const TITLE = 'THÍ NGHIỆM ỐNG KHÍ ĐỘNG: LỰC CẢN VÀ LỰC NÂNG';
 const GUIDE_KEY = 'phieu-ongkhidong-guide-v1';
+const MODEL_NOTE = 'Dòng khí mô phỏng trên lát cắt 2D qua tâm; lực tính từ tương quan thực nghiệm (hiển thị làm chậm để quan sát).';
 
 const ASSUMPTIONS = [
   'Khói ở mặt phẳng giữa là lời giải 2D (lattice-Boltzmann) quanh thiết diện mô hình, ở số Reynolds thu nhỏ theo chế độ dòng; ngoài mặt phẳng dùng dòng thế và vệt hậu theo kinh nghiệm.',
@@ -207,7 +208,7 @@ export function createShell(state) {
 
   const btnSettings = el('button', { type: 'button', class: 'icon-btn', id: 'btnSettings', 'aria-label': 'Cài đặt', title: 'Cài đặt', 'aria-expanded': 'false', 'aria-haspopup': 'dialog' }, icon('settings'));
   const btnGuide = el('button', { type: 'button', class: 'icon-btn', id: 'btnGuide', 'aria-label': 'Hướng dẫn', title: 'Hướng dẫn' }, icon('help'));
-  const btnAssume = el('button', { type: 'button', class: 'icon-btn', id: 'btnAssume', 'aria-label': 'Giả thiết mô hình', title: 'Giả thiết mô hình', 'data-float': 'assumptions', 'aria-expanded': 'false' }, icon('info'));
+  const btnAssume = el('button', { type: 'button', class: 'icon-btn', id: 'btnAssume', 'aria-label': 'Thông tin và giả thiết mô hình', title: 'Thông tin — ' + MODEL_NOTE, 'data-float': 'assumptions', 'aria-expanded': 'false' }, icon('info'));
   const btnSound = el('button', { type: 'button', class: 'icon-btn', id: 'btnSound', 'aria-label': 'Âm thanh', title: 'Âm thanh', 'aria-pressed': 'true' });
   const btnFull = el('button', { type: 'button', class: 'icon-btn', id: 'btnFull', 'aria-label': 'Toàn màn hình', title: 'Toàn màn hình' }, icon('maximize'));
   const tools = el('div', { id: 'tools', class: 'toolbar panel', role: 'toolbar', 'aria-label': 'Công cụ' }, [btnSettings, btnGuide, btnAssume, btnSound, btnFull]);
@@ -215,6 +216,8 @@ export function createShell(state) {
   const viewPanel = el('div', { id: 'viewPanel', class: 'panel popover', role: 'dialog', 'aria-label': 'Hiển thị' });
   const envPanel = el('div', { id: 'envPanel', class: 'panel popover', role: 'dialog', 'aria-label': 'Môi trường' });
   const assume = el('div', { id: 'assumptions', class: 'panel popover popover--float', role: 'dialog', 'aria-label': 'Giả thiết mô hình' }, [
+    el('div', { class: 'panel-h', text: 'Thông tin' }),
+    el('p', { class: 'p8-note', text: MODEL_NOTE }),
     el('div', { class: 'panel-h', text: 'Giả thiết mô hình' }),
     el('ol', null, ASSUMPTIONS.map(t => el('li', { text: t })))
   ]);
@@ -223,7 +226,7 @@ export function createShell(state) {
   const edgeR = el('button', { type: 'button', class: 'edge-btn edge-btn--r', id: 'edgeR', 'aria-label': 'Thu gọn bảng số đo', title: 'Thu gọn / mở bảng số đo', 'aria-expanded': 'true' }, icon('right'));
   const dockTab = el('button', { type: 'button', class: 'dock-tab', id: 'dockTab', 'aria-label': 'Thu gọn bảng điều khiển gió', title: 'Thu gọn / mở điều khiển gió', 'aria-expanded': 'true' }, [icon('down'), el('span', { text: 'Điều khiển gió' })]);
   dockWrap.prepend(dockTab);
-  stage.append(title, topRight, legend, dockWrap, tools, edgeL, edgeR, viewPanel, envPanel, assume);
+  stage.append(title, topRight, legend, dockWrap, tools, edgeL, edgeR, viewPanel, envPanel);
 
   const modeTabs = el('div', { id: 'modeTabs', class: 'panel', 'data-guide': 'mode' });
   const modelPanel = el('div', { id: 'modelPanel', class: 'panel' });
@@ -247,7 +250,7 @@ export function createShell(state) {
   const park = el('div', { id: 'park', hidden: true });
   const guide = el('div', { id: 'guide', class: 'guide', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Hướng dẫn sử dụng' });
 
-  app.append(stage, colL, colR, tabbar, sheet, park, guide);
+  app.append(stage, colL, colR, tabbar, sheet, park, guide, assume);   // popover Thông tin nằm trên mọi cột (không kẹt dưới stacking context của #stage)
 
   const mounts = { title, stage, modeTabs, modelPanel, dock, viewPanel, envPanel, readouts, charts, hud, legend, guide };
   const byId = { modeTabs, modelPanel, dock, viewPanel, envPanel, readouts, charts };
@@ -313,15 +316,29 @@ export function createShell(state) {
   doc.addEventListener('fullscreenchange', paintFs); doc.addEventListener('webkitfullscreenchange', paintFs);
 
   /* --- thu gọn bảng bên / dock: bảng không che mô hình --- */
-  const COL_KEY = 'phieu-ongkhidong-cols-v1';
+  const COL_KEY = 'phieu-ongkhidong-cols-v2';
+  const colClass = () => (layout === 'land' ? 'land' : 'wide');
   const cols = { l: false, r: false, d: false };
-  try { Object.assign(cols, JSON.parse(localStorage.getItem(COL_KEY) || '{}')); } catch (e) { /* không có bộ nhớ */ }
+  let colsFor = '';
+  function loadCols() {                    // mặc định: máy tính để mở cột trái, cột phải mở nếu đủ rộng; điện thoại ngang thu gọn cả hai
+    const cls = colClass(); if (cls === colsFor) return false;
+    colsFor = cls;
+    const narrow = viewSize().w < 1280;
+    const def = cls === 'land' ? { l: true, r: true, d: false } : { l: false, r: narrow, d: false };
+    let saved = null;
+    try { saved = (JSON.parse(localStorage.getItem(COL_KEY) || '{}') || {})[cls]; } catch (e) { /* không có bộ nhớ */ }
+    Object.assign(cols, def, saved || {}, { d: false });
+    return true;
+  }
+  function saveCols() {
+    try { const all = JSON.parse(localStorage.getItem(COL_KEY) || '{}') || {}; all[colsFor] = { l: cols.l, r: cols.r }; localStorage.setItem(COL_KEY, JSON.stringify(all)); } catch (e) { /* bỏ qua */ }
+  }
   function paintCols() {
     html.classList.toggle('collapse-l', cols.l); html.classList.toggle('collapse-r', cols.r); html.classList.toggle('collapse-d', cols.d);
     edgeL.setAttribute('aria-expanded', String(!cols.l)); edgeR.setAttribute('aria-expanded', String(!cols.r)); dockTab.setAttribute('aria-expanded', String(!cols.d));
     edgeL.setAttribute('aria-label', cols.l ? 'Mở bảng mô hình' : 'Thu gọn bảng mô hình'); edgeR.setAttribute('aria-label', cols.r ? 'Mở bảng số đo' : 'Thu gọn bảng số đo');
     dockTab.setAttribute('aria-label', cols.d ? 'Mở điều khiển gió' : 'Thu gọn điều khiển gió');
-    try { localStorage.setItem(COL_KEY, JSON.stringify(cols)); } catch (e) { /* bỏ qua */ }
+    saveCols();
     paintEdges(); scheduleSync(); setTimeout(scheduleSync, 340);
   }
   function paintEdges() {                  // mũi tên đổi theo trạng thái (symbol sprite, không xoay)
@@ -343,7 +360,7 @@ export function createShell(state) {
   function computeLayout() {
     const { w, h } = viewSize();
     if (w < 600 && h >= w) return 'phone-p';
-    if (h < 520 && w > h && w < 1000) return 'phone-l';
+    if (h < 520 && w > h && w < 1100) return 'land';       // điện thoại xoay ngang: bảng bên thu thành nút mép, 3D chiếm ~88–90 %
     if (w < 1100) return 'tablet';
     return 'desktop';
   }
@@ -392,6 +409,7 @@ export function createShell(state) {
     if (next === layout) return;
     layout = next;
     html.setAttribute('data-layout', layout);
+    if (loadCols()) paintCols();
     closePopovers();
     if (layout !== 'tablet') setDrawer(false);
     paintEdges();
@@ -454,10 +472,10 @@ export function createShell(state) {
     let insetL = 0, insetR = 0;
     if (!isPhone()) {
       insetL = cols.l ? 12 : Math.round(colL.getBoundingClientRect().right + 16);
-      if (layout === 'desktop') insetR = cols.r ? 12 : Math.round(w - colR.getBoundingClientRect().left + 16);
+      if (layout === 'desktop' || layout === 'land') insetR = cols.r ? 12 : Math.round(w - colR.getBoundingClientRect().left + 16);
       else if (layout === 'tablet' && drawerOpen && w >= 900) insetR = Math.round((colR.offsetWidth || 352) + 24);
     }
-    const insetT = Math.round(Math.max(plate.getBoundingClientRect().bottom, layout === 'desktop' ? 0 : topRight.getBoundingClientRect().bottom) + 8), insetB = isPhone() ? 8 : Math.round(innerHeight - dockWrap.getBoundingClientRect().top + 8);
+    const insetT = Math.round(Math.max(plate.getBoundingClientRect().bottom, layout === 'desktop' || layout === 'land' ? 0 : topRight.getBoundingClientRect().bottom) + 8), insetB = isPhone() ? 8 : Math.round(innerHeight - dockWrap.getBoundingClientRect().top + 8);
     const root = html.style;
     root.setProperty('--inset-l', insetL + 'px');
     root.setProperty('--inset-r', insetR + 'px');

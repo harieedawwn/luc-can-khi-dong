@@ -64,14 +64,17 @@ export function init(ctx) {
   }
   const group = (title, kids) => h('section', { class: 'p8-stack', style: 'gap:4px' }, h('h4', { class: 'p8-h', text: title }), kids);
 
-  const mainGroup = group('Chính', h('div', { class: 'p8-grid' },
-    tile('FD', sym('F', 'cản'), 'p8-w6'),
-    tile('FL', sym('F', 'nâng'), 'p8-w6'),
-    tile('CD', sym('C', 'D')),
-    tile('CL', sym('C', 'L')),
-    tile('LD', h('span', null, 'F nâng / F cản')),
-    tile('front', h('span', null, 'Áp suất hãm dư p', h('span', { class: 'p8-s' }, '0'), ' − p', h('span', { class: 'p8-s' }, '∞')), 'p8-w6'),
-    tile('fShed', h('span', null, 'Tần số tách xoáy f'), 'p8-w6')));
+  const badge = txt => h('span', { class: 'p8-badge' }, txt);
+  const mainGroup = group('Chính', h('div', { class: 'p8-grid p8-main' },
+    tile('FD', sym('F', 'cản'), 'p8-w6 p8-fd'),
+    tile('FL', sym('F', 'nâng'), 'p8-w6 p8-fl'),
+    tile('CD', h('span', null, 'Hệ số cản ', badge('CD')), 'p8-w6'),
+    tile('CL', h('span', null, 'Hệ số nâng ', badge('CL')), 'p8-w6'),
+    tile('LD', h('span', null, 'F nâng / F cản'), 'p8-w12')));
+  /* số đo nâng cao (Re, áp suất hãm, tần số tách xoáy) nằm trong "Thêm số đo" */
+  const advGroup = group('Đặc trưng dòng', h('div', { class: 'p8-grid' },
+    tile('front', h('span', null, 'Áp suất hãm dư p', h('span', { class: 'p8-s' }, '0'), ' − p', h('span', { class: 'p8-s' }, '∞')), 'p8-w12'),
+    tile('fShed', h('span', null, 'Tần số tách xoáy f (Strouhal)'), 'p8-w12')));
 
   const probeGroup = group('Đầu dò', h('div', { class: 'p8-kvs' },
     kvRow('pSpeed', 'v cục bộ'), kvRow('pP', 'p cục bộ'), kvRow('pCp', h('span', null, 'C', h('span', { class: 'p8-s' }, 'p'))),
@@ -109,8 +112,8 @@ export function init(ctx) {
   const hudRow = h('div', { class: 'p8-hud' }, h('span', null, sym('F', 'cản'), ' ', hudF.FD), h('span', null, sym('F', 'nâng'), ' ', hudF.FL), h('span', null, 'v ', hudF.U));
   let slowEl = null;
 
-  const detail = h('div', { class: 'p8-stack', id: 'p8-detail' }, flowGroup, airGroup, analysisGroup);
-  const toggle = h('button', { type: 'button', class: 'btn p8-btn', 'aria-expanded': 'false', 'aria-controls': 'p8-detail', onClick: () => setExpanded(!expanded) }, 'Thêm số đo');
+  const detail = h('div', { class: 'p8-stack', id: 'p8-detail' }, advGroup, flowGroup, airGroup, analysisGroup);
+  const toggle = h('button', { type: 'button', class: 'btn p8-btn p8-more-readouts', 'aria-expanded': 'false', 'aria-controls': 'p8-detail', onClick: () => setExpanded(!expanded) }, 'Thêm số đo');
   let expanded = false;
   function setExpanded(on) {
     expanded = !!on;
@@ -121,7 +124,7 @@ export function init(ctx) {
   }
   if (root) {
     root.textContent = '';
-    root.appendChild(h('div', { class: 'p8-stack' }, hudRow, mainGroup, probeGroup, toggle, detail));
+    root.appendChild(h('div', { class: 'p8-stack' }, mainGroup, probeGroup, toggle, detail));   // dòng tóm tắt (hudRow) lặp với thẻ chính nên không gắn vào DOM
     setExpanded(false);
   }
 
