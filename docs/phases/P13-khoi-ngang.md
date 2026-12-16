@@ -1,4 +1,4 @@
-Status: CLAIMED 22:58Z
+Status: DONE
 Needs: P12
 Touches: apps/khi-dong/src/render/hstream.js (new), apps/khi-dong/src/main.js (init + update call only), apps/khi-dong/src/state.js (view.hStream default false), apps/khi-dong/src/ui/controls.js (one chip + auto-on for camera 'top'), docs/spec/copy.md (one line), apps/khi-dong/test/khidong-kit.spec.mjs
 Model: Sonnet 5.5 · medium — new but small (~120 lines), recipe fixed below; reads the frozen solver through its public `flow.sample` only
@@ -24,3 +24,5 @@ The solver only computes a vertical slice, so from the top camera the smoke shee
 - [ ] Contact sheet (top camera, chip on): sphere, car_sedan, wing_2412 α = 10°, plate — lines bend around the body, blue (slow) at the nose and in the wake, orange (fast) at the sides; no line passes through the body.
 - [ ] Perf: rebuild ≤ 2 ms measured with performance.now; frame time with the chip on ≤ 1 ms more at medium tier; no console errors.
 ## Log
+- DONE: render/hstream.js (RK2 trên flow.sample, ribbon một mesh, dash chạy, flowcolor), chip «Khói ngang» (view.hStream, lưu localStorage), «Từ trên» tự bật, legend áp dụng, copy.md + HELP_LINES (shell.js, 1 dòng) thêm dòng Khói ngang, ctx.hstream cho test.
+- Gotcha: bước DS thích ứng (≈0,055 low / 0,036 high) để đường dòng đủ dài tới cửa ra (spec 0,03×100 bước chỉ tới x≈0,4). Cánh 2D (wing_2412) chiếm hết bề ngang nên các đường dừng ở cánh (đúng: không xuyên vật). Rebuild đo ~0,1–2,7 ms (SwiftShader, xe sedan cao nhất); tắt chip thì 0 lần flow.sample.

@@ -5,6 +5,7 @@
 - Màu cam: gió chạy nhanh hơn gió tới (thường trên nóc và hai bên).
 - Màu xanh: gió chậm lại (trước mũi và vùng xoáy phía sau).
 - Vùng xoáy phía sau càng rộng, càng rối thì lực cản càng lớn.
+- Khói ngang: lớp gió ở độ cao giữa vật, nhìn từ trên xuống. Gió nhanh ở hai bên, chậm ở mũi và phía sau.
 - Bật «Áp suất trên thân»: đỏ là áp suất cao (gió ép vào), xanh là áp suất thấp.
 
 ## luc-can «Cách đọc» (title: Cách đọc đồ thị)

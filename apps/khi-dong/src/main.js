@@ -20,6 +20,7 @@ import * as readoutsM from './ui/readouts.js';
 import * as chartsM from './ui/charts.js';
 import * as smokeM from './render/smoke.js';
 import * as vectorsM from './render/vectors.js';
+import * as hstreamM from './render/hstream.js';
 import * as sfxM from './audio/sfx.js';
 import { createScene } from './render/scene.js';
 import * as modelviewM from './render/modelview.js';
@@ -166,7 +167,7 @@ async function boot() {
   await initMod('picker', pickerM);
   await initMod('builder', builderM);
   const renderMods = [];
-  for (const [n, m] of [['smoke', smokeM], ['vectors', vectorsM]]) { const h = await initMod(n, m); if (h && typeof h.update === 'function') renderMods.push(h); }
+  for (const [n, m] of [['smoke', smokeM], ['vectors', vectorsM], ['hstream', hstreamM]]) { const h = await initMod(n, m); if (h && typeof h.update === 'function') renderMods.push(h); if (n === 'hstream') ctx.hstream = h; }
 
   state.on('change:mode', () => scheduleLoad(false));
   state.on('change:modelId', () => scheduleLoad(false));
