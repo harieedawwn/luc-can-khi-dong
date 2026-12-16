@@ -1,0 +1,54 @@
+/* tokens.css — locked Hybrid Light-Dark palette (docs/DESIGN.md). Shared by the shell; each app copies the values it needs
+   into its own stylesheet (apps never import shell files, so iframes stay independent). Don't invent new colours. */
+:root {
+  /* light frosted shell */
+  --bg: #EEF4FA;               /* page */
+  --bg-2: #E3ECF5;             /* sunken areas, track of sliders */
+  --card: rgba(255, 255, 255, 0.78);
+  --card-solid: #FFFFFF;
+  --card-blur: 14px;
+  --line: #D5E0EB;             /* hairlines, card borders */
+  --ink: #0F2233;              /* main text (navy) */
+  --ink-2: #41566B;            /* secondary text */
+  --ink-3: #6B7F93;            /* hints, axis labels */
+  --accent: #0B5ED7;           /* cobalt: primary buttons, active tab, slider fill */
+  --accent-ink: #FFFFFF;
+  --accent-soft: #E1ECFB;      /* hover / selected tile background */
+  --amber: #D97706;            /* highlight numbers, drag force */
+  --amber-soft: #FDF1E2;
+  --ok: #15803D; --danger: #B91C1C;
+
+  /* dark 3D chamber (khi-dong stage only) */
+  --chamber: #0E1621;
+  --chamber-2: #18222E;        /* floor, chamber overlays */
+  --chamber-ink: #E6EDF5;
+  --chamber-line: rgba(230, 237, 245, 0.16);
+  --chamber-card: rgba(20, 30, 42, 0.72);
+
+  /* physics colours (SGK conventions, both apps) */
+  --f-weight: #C81E1E;         /* P */
+  --f-drag: #D97706;           /* F_c / F_cản (3D uses amber, 2D keeps its #0B5ED7 vector colour from luc-can config) */
+  --f-lift: #1E9E74;           /* F_nâng */
+  --f-net: #6D28D9;            /* F_hl */
+
+  /* type */
+  --font-ui: "Be Vietnam Pro", "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
+  --font-num: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --fs-title: clamp(13px, 1.05vw + 6px, 22px);
+  --fs-school: clamp(10px, 0.55vw + 6px, 15px);
+  --fs-tab: clamp(13px, 0.6vw + 8px, 17px);
+  --fs-body: 15px; --fs-small: 13px;
+
+  /* shape & space */
+  --r-card: 18px; --r-ctl: 12px; --r-pill: 999px;
+  --gap: clamp(8px, 1vw, 16px);
+  --hit: 44px;                 /* min touch target */
+  --header-h: clamp(44px, 4.4vw + 14px, 76px);
+  --shadow: 0 1px 2px rgba(15, 34, 51, 0.06), 0 8px 24px rgba(15, 34, 51, 0.08);
+  --shadow-lift: 0 2px 4px rgba(11, 94, 215, 0.18), 0 8px 20px rgba(11, 94, 215, 0.22);
+
+  /* motion (transform/opacity only) */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms; --t: 200ms; --t-slow: 320ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t: 0ms; --t-slow: 0ms; } }

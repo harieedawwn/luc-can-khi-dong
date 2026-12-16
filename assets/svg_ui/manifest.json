@@ -1,0 +1,514 @@
+[
+  {
+    "name": "mode-drop-compare",
+    "category": "navigation-modes",
+    "file": "mode-drop-compare.svg",
+    "symbolId": "ic-mode-drop-compare",
+    "labelVi": "So sánh rơi",
+    "suggestedUse": "Chuyển sang chế độ thả rơi song song hai vật để so sánh lực cản"
+  },
+  {
+    "name": "mode-parachute",
+    "category": "navigation-modes",
+    "file": "mode-parachute.svg",
+    "symbolId": "ic-mode-parachute",
+    "labelVi": "Nhảy dù",
+    "suggestedUse": "Chuyển sang chế độ mô phỏng nhảy dù và vận tốc giới hạn"
+  },
+  {
+    "name": "mode-wind-tunnel",
+    "category": "navigation-modes",
+    "file": "mode-wind-tunnel.svg",
+    "symbolId": "ic-mode-wind-tunnel",
+    "labelVi": "Ống khí động",
+    "suggestedUse": "Chuyển sang chế độ thí nghiệm ống khí động 3D"
+  },
+  {
+    "name": "mode-library",
+    "category": "navigation-modes",
+    "file": "mode-library.svg",
+    "symbolId": "ic-mode-library",
+    "labelVi": "Thư viện vật thể",
+    "suggestedUse": "Mở kho vật mẫu khí động học và hình dạng chuẩn"
+  },
+  {
+    "name": "mode-builder",
+    "category": "navigation-modes",
+    "file": "mode-builder.svg",
+    "symbolId": "ic-mode-builder",
+    "labelVi": "Thiết kế vật thể",
+    "suggestedUse": "Mở trình tạo hoặc tùy chỉnh biên dạng vật thể"
+  },
+  {
+    "name": "mode-graph",
+    "category": "navigation-modes",
+    "file": "mode-graph.svg",
+    "symbolId": "ic-mode-graph",
+    "labelVi": "Đồ thị",
+    "suggestedUse": "Mở bảng đồ thị trực quan hóa v(t), F(t), a(t)"
+  },
+  {
+    "name": "mode-readout",
+    "category": "navigation-modes",
+    "file": "mode-readout.svg",
+    "symbolId": "ic-mode-readout",
+    "labelVi": "Bảng thông số",
+    "suggestedUse": "Hiển thị bảng đọc số liệu đo đạc thời gian thực"
+  },
+  {
+    "name": "mode-experiments",
+    "category": "navigation-modes",
+    "file": "mode-experiments.svg",
+    "symbolId": "ic-mode-experiments",
+    "labelVi": "Thí nghiệm mẫu",
+    "suggestedUse": "Mở danh sách kịch bản thí nghiệm gợi ý sẵn"
+  },
+  {
+    "name": "play",
+    "category": "playback-time",
+    "file": "play.svg",
+    "symbolId": "ic-play",
+    "labelVi": "Phát",
+    "suggestedUse": "Bắt đầu hoặc tiếp tục chạy mô phỏng"
+  },
+  {
+    "name": "pause",
+    "category": "playback-time",
+    "file": "pause.svg",
+    "symbolId": "ic-pause",
+    "labelVi": "Tạm dừng",
+    "suggestedUse": "Tạm dừng mô phỏng tại thời điểm hiện tại"
+  },
+  {
+    "name": "reset",
+    "category": "playback-time",
+    "file": "reset.svg",
+    "symbolId": "ic-reset",
+    "labelVi": "Đặt lại",
+    "suggestedUse": "Đưa mô phỏng về trạng thái ban đầu (t = 0)"
+  },
+  {
+    "name": "step-forward",
+    "category": "playback-time",
+    "file": "step-forward.svg",
+    "symbolId": "ic-step-forward",
+    "labelVi": "Bước từng khung",
+    "suggestedUse": "Tiến mô phỏng thêm 1 bước thời gian nhỏ (Δt)"
+  },
+  {
+    "name": "slow-motion",
+    "category": "playback-time",
+    "file": "slow-motion.svg",
+    "symbolId": "ic-slow-motion",
+    "labelVi": "Chuyển động chậm",
+    "suggestedUse": "Bật chế độ làm chậm thời gian để quan sát chi tiết"
+  },
+  {
+    "name": "speed-normal",
+    "category": "playback-time",
+    "file": "speed-normal.svg",
+    "symbolId": "ic-speed-normal",
+    "labelVi": "Tốc độ chuẩn",
+    "suggestedUse": "Chạy mô phỏng ở tốc độ thời gian thực 1×"
+  },
+  {
+    "name": "parachute-deploy",
+    "category": "playback-time",
+    "file": "parachute-deploy.svg",
+    "symbolId": "ic-parachute-deploy",
+    "labelVi": "Bung dù thủ công",
+    "suggestedUse": "Kích hoạt mở dù ngay lập tức trong khi đang rơi"
+  },
+  {
+    "name": "parachute-auto",
+    "category": "playback-time",
+    "file": "parachute-auto.svg",
+    "symbolId": "ic-parachute-auto",
+    "labelVi": "Bung dù tự động",
+    "suggestedUse": "Tự động mở dù khi đạt độ cao hoặc thời gian cài đặt"
+  },
+  {
+    "name": "stop",
+    "category": "playback-time",
+    "file": "stop.svg",
+    "symbolId": "ic-stop",
+    "labelVi": "Dừng hẳn",
+    "suggestedUse": "Kết thúc lượt chạy mô phỏng hiện tại"
+  },
+  {
+    "name": "refresh",
+    "category": "playback-time",
+    "file": "refresh.svg",
+    "symbolId": "ic-refresh",
+    "labelVi": "Làm mới",
+    "suggestedUse": "Tính toán lại hoặc nạp lại trạng thái hệ thống"
+  },
+  {
+    "name": "wind",
+    "category": "physics-flow",
+    "file": "wind.svg",
+    "symbolId": "ic-wind",
+    "labelVi": "Gió / Luồng khí",
+    "suggestedUse": "Điều chỉnh vận tốc gió hoặc bật hiệu ứng luồng khí"
+  },
+  {
+    "name": "angle-attack",
+    "category": "physics-flow",
+    "file": "angle-attack.svg",
+    "symbolId": "ic-angle-attack",
+    "labelVi": "Góc tấn",
+    "suggestedUse": "Chỉnh góc nghiêng của cánh/vật thể so với dòng khí tới"
+  },
+  {
+    "name": "smoke-flow",
+    "category": "physics-flow",
+    "file": "smoke-flow.svg",
+    "symbolId": "ic-smoke-flow",
+    "labelVi": "Dòng khói khí động",
+    "suggestedUse": "Bật/tắt các vệt khói dòng chảy qua vật thể"
+  },
+  {
+    "name": "particles-flow",
+    "category": "physics-flow",
+    "file": "particles-flow.svg",
+    "symbolId": "ic-particles-flow",
+    "labelVi": "Hạt dòng chảy",
+    "suggestedUse": "Hiển thị chuyển động các hạt khí rời rạc trong dòng chảy"
+  },
+  {
+    "name": "vector-flow",
+    "category": "physics-flow",
+    "file": "vector-flow.svg",
+    "symbolId": "ic-vector-flow",
+    "labelVi": "Trường vector dòng chảy",
+    "suggestedUse": "Hiển thị lưới mũi tên trường vận tốc dòng khí"
+  },
+  {
+    "name": "force-vectors",
+    "category": "physics-flow",
+    "file": "force-vectors.svg",
+    "symbolId": "ic-force-vectors",
+    "labelVi": "Các vector lực",
+    "suggestedUse": "Hiển thị vector lực cản, lực nâng và trọng lực tác dụng lên vật"
+  },
+  {
+    "name": "force-net",
+    "category": "physics-flow",
+    "file": "force-net.svg",
+    "symbolId": "ic-force-net",
+    "labelVi": "Hợp lực",
+    "suggestedUse": "Hiển thị vector hợp lực tổng hợp tác dụng lên vật"
+  },
+  {
+    "name": "heatmap-pressure",
+    "category": "physics-flow",
+    "file": "heatmap-pressure.svg",
+    "symbolId": "ic-heatmap-pressure",
+    "labelVi": "Bản đồ áp suất",
+    "suggestedUse": "Bật lớp màu phân bố áp suất quanh bề mặt vật thể"
+  },
+  {
+    "name": "heatmap-friction",
+    "category": "physics-flow",
+    "file": "heatmap-friction.svg",
+    "symbolId": "ic-heatmap-friction",
+    "labelVi": "Bản đồ ma sát bề mặt",
+    "suggestedUse": "Hiển thị phân bố ứng suất cắt và ma sát lớp biên"
+  },
+  {
+    "name": "probe-sensor",
+    "category": "physics-flow",
+    "file": "probe-sensor.svg",
+    "symbolId": "ic-probe-sensor",
+    "labelVi": "Đầu dò cảm biến",
+    "suggestedUse": "Đặt cảm biến đo áp suất, vận tốc cục bộ tại điểm bất kỳ"
+  },
+  {
+    "name": "shockwave",
+    "category": "physics-flow",
+    "file": "shockwave.svg",
+    "symbolId": "ic-shockwave",
+    "labelVi": "Sóng xung kích",
+    "suggestedUse": "Hiển thị nón sóng xung kích Mach ở chế độ tốc độ cao"
+  },
+  {
+    "name": "gravity-down",
+    "category": "physics-flow",
+    "file": "gravity-down.svg",
+    "symbolId": "ic-gravity-down",
+    "labelVi": "Trọng lực",
+    "suggestedUse": "Điều chỉnh gia tốc trọng trường g hoặc hiển thị hướng trọng lực"
+  },
+  {
+    "name": "air-medium",
+    "category": "physics-flow",
+    "file": "air-medium.svg",
+    "symbolId": "ic-air-medium",
+    "labelVi": "Môi trường không khí",
+    "suggestedUse": "Chọn môi trường có không khí và lực cản khí động"
+  },
+  {
+    "name": "vacuum-chamber",
+    "category": "physics-flow",
+    "file": "vacuum-chamber.svg",
+    "symbolId": "ic-vacuum-chamber",
+    "labelVi": "Buồng chân không",
+    "suggestedUse": "Chọn môi trường chân không (không có lực cản không khí)"
+  },
+  {
+    "name": "altitude",
+    "category": "environment-measurement",
+    "file": "altitude.svg",
+    "symbolId": "ic-altitude",
+    "labelVi": "Độ cao",
+    "suggestedUse": "Thiết lập độ cao thả vật hoặc mực khí quyển"
+  },
+  {
+    "name": "thermometer",
+    "category": "environment-measurement",
+    "file": "thermometer.svg",
+    "symbolId": "ic-thermometer",
+    "labelVi": "Nhiệt độ",
+    "suggestedUse": "Điều chỉnh nhiệt độ không khí ảnh hưởng mật độ khí"
+  },
+  {
+    "name": "pressure-gauge",
+    "category": "environment-measurement",
+    "file": "pressure-gauge.svg",
+    "symbolId": "ic-pressure-gauge",
+    "labelVi": "Áp suất khí quyển",
+    "suggestedUse": "Đọc hoặc chỉnh áp suất khí quyển trong thí nghiệm"
+  },
+  {
+    "name": "ruler-height",
+    "category": "environment-measurement",
+    "file": "ruler-height.svg",
+    "symbolId": "ic-ruler-height",
+    "labelVi": "Thước đo chiều cao",
+    "suggestedUse": "Bật thước đo tọa độ dọc hoặc đo khoảng cách rơi"
+  },
+  {
+    "name": "mass-weight",
+    "category": "environment-measurement",
+    "file": "mass-weight.svg",
+    "symbolId": "ic-mass-weight",
+    "labelVi": "Khối lượng",
+    "suggestedUse": "Chỉnh khối lượng m của vật thể trong mô phỏng"
+  },
+  {
+    "name": "area-surface",
+    "category": "environment-measurement",
+    "file": "area-surface.svg",
+    "symbolId": "ic-area-surface",
+    "labelVi": "Diện tích tiết diện",
+    "suggestedUse": "Chỉnh diện tích cản ngang A của vật thể"
+  },
+  {
+    "name": "stopwatch",
+    "category": "environment-measurement",
+    "file": "stopwatch.svg",
+    "symbolId": "ic-stopwatch",
+    "labelVi": "Đồng hồ bấm giờ",
+    "suggestedUse": "Đo thời gian rơi hoặc khoảng thời gian giữa hai mốc"
+  },
+  {
+    "name": "aerodynamics-cd",
+    "category": "environment-measurement",
+    "file": "aerodynamics-cd.svg",
+    "symbolId": "ic-aerodynamics-cd",
+    "labelVi": "Hệ số cản Cd",
+    "suggestedUse": "Điều chỉnh hoặc xem hệ số cản khí động học của biên dạng"
+  },
+  {
+    "name": "chart-velocity",
+    "category": "charts-comparison",
+    "file": "chart-velocity.svg",
+    "symbolId": "ic-chart-velocity",
+    "labelVi": "Đồ thị vận tốc",
+    "suggestedUse": "Hiển thị đồ thị vận tốc theo thời gian v(t) và đường vận tốc giới hạn"
+  },
+  {
+    "name": "chart-force",
+    "category": "charts-comparison",
+    "file": "chart-force.svg",
+    "symbolId": "ic-chart-force",
+    "labelVi": "Đồ thị lực",
+    "suggestedUse": "Hiển thị đồ thị lực cản và trọng lực theo thời gian F(t)"
+  },
+  {
+    "name": "chart-accel",
+    "category": "charts-comparison",
+    "file": "chart-accel.svg",
+    "symbolId": "ic-chart-accel",
+    "labelVi": "Đồ thị gia tốc",
+    "suggestedUse": "Hiển thị đồ thị gia tốc giảm dần về 0 theo thời gian a(t)"
+  },
+  {
+    "name": "chart-compare",
+    "category": "charts-comparison",
+    "file": "chart-compare.svg",
+    "symbolId": "ic-chart-compare",
+    "labelVi": "So sánh đồ thị",
+    "suggestedUse": "Chồng nhiều đường đồ thị để đối chiếu các lần thí nghiệm"
+  },
+  {
+    "name": "chart-curve",
+    "category": "charts-comparison",
+    "file": "chart-curve.svg",
+    "symbolId": "ic-chart-curve",
+    "labelVi": "Đường cong đặc trưng",
+    "suggestedUse": "Xem hoặc phân tích đường cong đặc tính khí động"
+  },
+  {
+    "name": "pin",
+    "category": "charts-comparison",
+    "file": "pin.svg",
+    "symbolId": "ic-pin",
+    "labelVi": "Ghim dữ liệu",
+    "suggestedUse": "Ghim đường đồ thị hoặc cấu hình thí nghiệm hiện tại để so sánh"
+  },
+  {
+    "name": "pin-clear",
+    "category": "charts-comparison",
+    "file": "pin-clear.svg",
+    "symbolId": "ic-pin-clear",
+    "labelVi": "Bỏ ghim",
+    "suggestedUse": "Xóa đường đồ thị hoặc mốc dữ liệu đang ghim"
+  },
+  {
+    "name": "trash",
+    "category": "charts-comparison",
+    "file": "trash.svg",
+    "symbolId": "ic-trash",
+    "labelVi": "Xóa",
+    "suggestedUse": "Xóa bản ghi thí nghiệm, vật thể hoặc dữ liệu đã chọn"
+  },
+  {
+    "name": "expand",
+    "category": "window-camera-utils",
+    "file": "expand.svg",
+    "symbolId": "ic-expand",
+    "labelVi": "Mở rộng",
+    "suggestedUse": "Phóng to khung hiển thị hoặc panel (thay thế ký tự ⤢)"
+  },
+  {
+    "name": "collapse",
+    "category": "window-camera-utils",
+    "file": "collapse.svg",
+    "symbolId": "ic-collapse",
+    "labelVi": "Thu gọn",
+    "suggestedUse": "Thu nhỏ khung hiển thị hoặc panel về kích thước gọn (thay thế ký tự ⤡)"
+  },
+  {
+    "name": "fullscreen",
+    "category": "window-camera-utils",
+    "file": "fullscreen.svg",
+    "symbolId": "ic-fullscreen",
+    "labelVi": "Toàn màn hình",
+    "suggestedUse": "Chuyển vùng mô phỏng sang chế độ toàn màn hình"
+  },
+  {
+    "name": "exit-fullscreen",
+    "category": "window-camera-utils",
+    "file": "exit-fullscreen.svg",
+    "symbolId": "ic-exit-fullscreen",
+    "labelVi": "Thoát toàn màn hình",
+    "suggestedUse": "Thoát chế độ toàn màn hình về giao diện tiêu chuẩn"
+  },
+  {
+    "name": "sidebar-collapse",
+    "category": "window-camera-utils",
+    "file": "sidebar-collapse.svg",
+    "symbolId": "ic-sidebar-collapse",
+    "labelVi": "Thu gọn thanh bên",
+    "suggestedUse": "Ẩn hoặc thu hẹp thanh điều khiển bên cạnh (thay thế <)"
+  },
+  {
+    "name": "sidebar-expand",
+    "category": "window-camera-utils",
+    "file": "sidebar-expand.svg",
+    "symbolId": "ic-sidebar-expand",
+    "labelVi": "Mở rộng thanh bên",
+    "suggestedUse": "Mở rộng thanh điều khiển bên cạnh (thay thế >)"
+  },
+  {
+    "name": "chevron-down",
+    "category": "window-camera-utils",
+    "file": "chevron-down.svg",
+    "symbolId": "ic-chevron-down",
+    "labelVi": "Mũi tên xuống",
+    "suggestedUse": "Mở rộng mục xổ xuống hoặc nhóm điều khiển"
+  },
+  {
+    "name": "chevron-up",
+    "category": "window-camera-utils",
+    "file": "chevron-up.svg",
+    "symbolId": "ic-chevron-up",
+    "labelVi": "Mũi tên lên",
+    "suggestedUse": "Thu gọn mục xổ xuống hoặc nhóm điều khiển"
+  },
+  {
+    "name": "close",
+    "category": "window-camera-utils",
+    "file": "close.svg",
+    "symbolId": "ic-close",
+    "labelVi": "Đóng",
+    "suggestedUse": "Đóng hộp thoại, bảng nổi hoặc thẻ (thay thế ký tự ✕)"
+  },
+  {
+    "name": "menu",
+    "category": "window-camera-utils",
+    "file": "menu.svg",
+    "symbolId": "ic-menu",
+    "labelVi": "Menu",
+    "suggestedUse": "Mở ngăn điều hướng chính (thay thế ký tự ☰)"
+  },
+  {
+    "name": "settings",
+    "category": "window-camera-utils",
+    "file": "settings.svg",
+    "symbolId": "ic-settings",
+    "labelVi": "Cài đặt",
+    "suggestedUse": "Mở bảng thiết lập hiển thị, đơn vị đo và hiệu năng"
+  },
+  {
+    "name": "sound-on",
+    "category": "window-camera-utils",
+    "file": "sound-on.svg",
+    "symbolId": "ic-sound-on",
+    "labelVi": "Bật âm thanh",
+    "suggestedUse": "Bật hiệu ứng âm thanh gió và tương tác"
+  },
+  {
+    "name": "sound-off",
+    "category": "window-camera-utils",
+    "file": "sound-off.svg",
+    "symbolId": "ic-sound-off",
+    "labelVi": "Tắt âm thanh",
+    "suggestedUse": "Tắt tiếng toàn bộ hiệu ứng âm thanh mô phỏng"
+  },
+  {
+    "name": "help",
+    "category": "window-camera-utils",
+    "file": "help.svg",
+    "symbolId": "ic-help",
+    "labelVi": "Trợ giúp",
+    "suggestedUse": "Mở hướng dẫn sử dụng nhanh và chú giải công thức"
+  },
+  {
+    "name": "info",
+    "category": "window-camera-utils",
+    "file": "info.svg",
+    "symbolId": "ic-info",
+    "labelVi": "Thông tin",
+    "suggestedUse": "Xem thông tin lý thuyết vật lý hoặc chi tiết tham số"
+  },
+  {
+    "name": "camera-3d",
+    "category": "window-camera-utils",
+    "file": "camera-3d.svg",
+    "symbolId": "ic-camera-3d",
+    "labelVi": "Camera 3D",
+    "suggestedUse": "Chuyển đổi hoặc đặt lại góc nhìn camera 3D trong ống khí động"
+  }
+]

@@ -1,0 +1,166 @@
+{
+  "style": "Matte Gouache Studio (Bản B)",
+  "skyGradientByAltitudeM": [
+    {
+      "h": 1200,
+      "top": "#3B7BBF",
+      "bottom": "#8AC0E8"
+    },
+    {
+      "h": 600,
+      "top": "#549ACC",
+      "bottom": "#BFE2F5"
+    },
+    {
+      "h": 0,
+      "top": "#6FB3DE",
+      "bottom": "#D7ECEA"
+    }
+  ],
+  "groundHorizon": {
+    "file": "ground-horizon.webp",
+    "showBelowAltitudeM": 120,
+    "groundTouchYRatio": 0.72,
+    "tileHorizontally": true
+  },
+  "clouds": [
+    {
+      "file": "cloud-1.webp",
+      "layer": "far",
+      "parallax": 0.25
+    },
+    {
+      "file": "cloud-2.webp",
+      "layer": "near",
+      "parallax": 0.55
+    },
+    {
+      "file": "cloud-3.webp",
+      "layer": "near",
+      "parallax": 0.5
+    },
+    {
+      "file": "cloud-4.webp",
+      "layer": "far",
+      "parallax": 0.3
+    }
+  ],
+  "parachuteRig": {
+    "canopy": {
+      "file": "canopy-open.webp",
+      "pivot": [
+        0.5,
+        0.88
+      ],
+      "skirtAnchors": [
+        [
+          0.04,
+          0.84
+        ],
+        [
+          0.18,
+          0.87
+        ],
+        [
+          0.34,
+          0.9
+        ],
+        [
+          0.5,
+          0.91
+        ],
+        [
+          0.66,
+          0.9
+        ],
+        [
+          0.82,
+          0.87
+        ],
+        [
+          0.96,
+          0.84
+        ]
+      ],
+      "cordColor": "#483E34",
+      "cordWidthPx": 1.6
+    },
+    "pack": {
+      "file": "canopy-pack.webp",
+      "attachToCrateHookOffsetY": -0.35
+    },
+    "crate": {
+      "file": "crate.webp",
+      "hookAnchor": [
+        0.5,
+        0.08
+      ],
+      "groundAnchor": [
+        0.5,
+        0.98
+      ]
+    }
+  },
+  "dropObjects": {
+    "steel": {
+      "file": "steel-ball.webp",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flutter": false
+    },
+    "glass": {
+      "file": "glass-ball.webp",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flutter": false
+    },
+    "pball": {
+      "file": "paper-ball.webp",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flutter": false
+    },
+    "psheet": {
+      "files": [
+        "paper-flutter-1.webp",
+        "paper-flutter-2.webp",
+        "paper-flutter-3.webp"
+      ],
+      "fallbackFile": "paper-sheet.webp",
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "flutter": {
+        "cycleHz": 0.85,
+        "swayAmplitudePx": 22,
+        "maxTiltRad": 0.34,
+        "pingPongFrames": [
+          0,
+          1,
+          2,
+          1
+        ],
+        "vacuumBehavior": "Disable flutter and fall straight down with fixed pose index 1 when env === 'vac'."
+      }
+    }
+  },
+  "verticalBackground1x4": {
+    "fileHigh": "sky-vertical-1x4.webp",
+    "fileMobile": "sky-vertical-1x4-768.webp",
+    "aspectRatio": "1:4",
+    "dimensionsHigh": [
+      1024,
+      4096
+    ],
+    "groundTouchYRatio": 0.935,
+    "horizonLineYRatio": 0.875,
+    "scrollMode": "Map altitude h (1200m -> 0m) linearly to vertical crop window from top (y=0) to bottom (y=imageH - viewH). Works seamlessly on both portrait phones (9:16) and desktop without running out of sky or grass."
+  }
+}

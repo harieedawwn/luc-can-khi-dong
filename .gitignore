@@ -1,0 +1,6 @@
+node_modules/
+_site/
+apps/*/dist/
+shots/
+/tmp/
+*.log

@@ -1,0 +1,9 @@
+{
+  "outputStyle": "Concise",
+  "permissions": {
+    "deny": [
+      "Read(/_site/**)", "Read(/apps/*/dist/**)", "Read(/**/node_modules/**)",
+      "Read(/apps/khi-dong/PROGRESS.md)", "Read(/apps/khi-dong/TASK.md)", "Read(/docs/phases/archive/**)"
+    ]
+  }
+}

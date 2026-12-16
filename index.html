@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>Lực cản không khí &amp; Khí động học — Vật lí 10</title>
+<meta name="description" content="Mô phỏng lực cản không khí (thả dù, so sánh vật rơi) và ống khí động 3D — Vật lí 10 Kết nối tri thức.">
+<link rel="stylesheet" href="shell/tokens.css">
+<!-- P0 placeholder shell: keeps the site working. P1 replaces it with shell/shell.css + shell/shell.js (see docs/phases/P01-shell.md). -->
+<style>
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-ui); }
+  body { display: flex; flex-direction: column; height: 100dvh; }
+  header { display: flex; align-items: center; gap: var(--gap); padding: 0 var(--gap); min-height: var(--header-h); }
+  h1 { margin: 0; font-size: var(--fs-title); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+  nav { flex: 1 0 auto; display: flex; justify-content: center; gap: 6px; }
+  nav button { font: 700 var(--fs-tab) var(--font-ui); min-height: var(--hit); padding: 0 18px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--card-solid); color: var(--ink); cursor: pointer; }
+  nav button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .school { font-weight: 700; font-size: var(--fs-school); white-space: nowrap; flex-shrink: 0; }
+  main { flex: 1; min-height: 0; padding: 0 var(--gap) var(--gap); }
+  iframe { width: 100%; height: 100%; border: 0; border-radius: var(--r-card); background: var(--card-solid); box-shadow: var(--shadow); }
+  iframe[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LỰC CẢN KHÔNG KHÍ &amp; KHÍ ĐỘNG HỌC</h1>
+  <nav role="tablist">
+    <button role="tab" data-app="luc-can" aria-selected="true">Lực cản không khí</button>
+    <button role="tab" data-app="khi-dong" aria-selected="false">Khí động học 3D</button>
+  </nav>
+  <div class="school">TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)</div>
+</header>
+<main id="host"></main>
+<script>
+  const host = document.getElementById('host'), frames = {};
+  function show(app) {
+    if (!frames[app]) { const f = document.createElement('iframe'); f.title = app; f.src = 'apps/' + app + '/index.html'; f.allow = 'fullscreen'; host.append(f); frames[app] = f; }
+    for (const k in frames) frames[k].hidden = k !== app;
+    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.app === app)));
+  }
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.app));
+  show('luc-can');
+</script>
+</body>
+</html>

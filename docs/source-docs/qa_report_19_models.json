@@ -1,0 +1,785 @@
+{
+  "version": "2.0-stylized-antiflicker",
+  "totalModels": 19,
+  "all_non_manifold_zero": true,
+  "all_degenerate_zero": true,
+  "all_opaque_glass_verified": true,
+  "all_under_400kb": true,
+  "all_wheel_arch_clearance_ge_6mm": true,
+  "total_duration_sec": 9.52,
+  "models": [
+    {
+      "model_id": "car_sedan",
+      "triangles": 7080,
+      "node_triangles": {
+        "Body_Shell": 4328,
+        "Wheel_FL": 688,
+        "Wheel_FR": 688,
+        "Wheel_RL": 688,
+        "Wheel_RR": 688
+      },
+      "bbox_X": 1.1993,
+      "bbox_Y": 0.4771,
+      "bbox_Z": 0.361,
+      "min_Z": 0.0,
+      "center_XYZ": [
+        -0.0003,
+        0.0,
+        0.1805
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": 0.0067,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "modular_nodes": [
+        "Body_Shell",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "glb_size_kb": 38.48,
+      "rig_anchors": {
+        "bbox_m": [
+          1.1993,
+          0.4771,
+          0.361
+        ],
+        "wheelbase": 0.71,
+        "frontX": -0.35,
+        "rearX": 0.36,
+        "trackHalfY": 0.212,
+        "wheelRadius": 0.082,
+        "wheelWidth": 0.055,
+        "axleZ": 0.082
+      },
+      "build_sec": 6.22
+    },
+    {
+      "model_id": "car_suv",
+      "triangles": 8488,
+      "node_triangles": {
+        "Body_Shell": 5736,
+        "Wheel_FL": 688,
+        "Wheel_FR": 688,
+        "Wheel_RL": 688,
+        "Wheel_RR": 688
+      },
+      "bbox_X": 1.233,
+      "bbox_Y": 0.52,
+      "bbox_Z": 0.46,
+      "min_Z": 0.0,
+      "center_XYZ": [
+        -0.0035,
+        0.0,
+        0.23
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": 0.0081,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "modular_nodes": [
+        "Body_Shell",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "glb_size_kb": 43.47,
+      "rig_anchors": {
+        "bbox_m": [
+          1.233,
+          0.52,
+          0.46
+        ],
+        "wheelbase": 0.72,
+        "frontX": -0.36,
+        "rearX": 0.36,
+        "trackHalfY": 0.227,
+        "wheelRadius": 0.098,
+        "wheelWidth": 0.065,
+        "axleZ": 0.098
+      },
+      "build_sec": 2.31
+    },
+    {
+      "model_id": "race_f1",
+      "triangles": 5544,
+      "node_triangles": {
+        "Body_Shell": 2792,
+        "Wheel_FL": 688,
+        "Wheel_FR": 688,
+        "Wheel_RL": 688,
+        "Wheel_RR": 688
+      },
+      "bbox_X": 1.3511,
+      "bbox_Y": 0.544,
+      "bbox_Z": 0.28,
+      "min_Z": 0.0,
+      "center_XYZ": [
+        -0.003,
+        0.0,
+        0.14
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "modular_nodes": [
+        "Body_Shell",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "glb_size_kb": 33.53,
+      "rig_anchors": {
+        "bbox_m": [
+          1.3511,
+          0.544,
+          0.28
+        ],
+        "wheelbase": 0.86,
+        "frontX": -0.42,
+        "rearX": 0.44,
+        "trackHalfY": 0.225,
+        "wheelRadius": 0.085,
+        "wheelWidth": 0.095,
+        "axleZ": 0.085
+      },
+      "build_sec": 1.74
+    },
+    {
+      "model_id": "race_proto",
+      "triangles": 7288,
+      "node_triangles": {
+        "Body_Shell": 4536,
+        "Wheel_FL": 688,
+        "Wheel_FR": 688,
+        "Wheel_RL": 688,
+        "Wheel_RR": 688
+      },
+      "bbox_X": 1.31,
+      "bbox_Y": 0.5392,
+      "bbox_Z": 0.291,
+      "min_Z": 0.0,
+      "center_XYZ": [
+        0.0025,
+        0.0,
+        0.1455
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": 0.0271,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "modular_nodes": [
+        "Body_Shell",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "glb_size_kb": 40.25,
+      "rig_anchors": {
+        "bbox_m": [
+          1.31,
+          0.5392,
+          0.291
+        ],
+        "wheelbase": 0.76,
+        "frontX": -0.38,
+        "rearX": 0.38,
+        "trackHalfY": 0.23,
+        "wheelRadius": 0.085,
+        "wheelWidth": 0.08,
+        "axleZ": 0.085
+      },
+      "build_sec": 6.37
+    },
+    {
+      "model_id": "truck_box",
+      "triangles": 5208,
+      "node_triangles": {
+        "Body_Shell": 2456,
+        "Wheel_FL": 688,
+        "Wheel_FR": 688,
+        "Wheel_RL": 688,
+        "Wheel_RR": 688
+      },
+      "bbox_X": 1.4,
+      "bbox_Y": 0.4843,
+      "bbox_Z": 0.58,
+      "min_Z": 0.0,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.29
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": 0.0092,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "modular_nodes": [
+        "Body_Shell",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "glb_size_kb": 33.88,
+      "rig_anchors": {
+        "bbox_m": [
+          1.4,
+          0.4843,
+          0.58
+        ],
+        "wheelbase": 0.81,
+        "frontX": -0.45,
+        "rearX": 0.36,
+        "trackHalfY": 0.21,
+        "wheelRadius": 0.095,
+        "wheelWidth": 0.065,
+        "axleZ": 0.095
+      },
+      "build_sec": 1.63
+    },
+    {
+      "model_id": "truck_fairing",
+      "triangles": 5476,
+      "node_triangles": {
+        "Body_Shell": 2724,
+        "Wheel_FL": 688,
+        "Wheel_FR": 688,
+        "Wheel_RL": 688,
+        "Wheel_RR": 688
+      },
+      "bbox_X": 1.4,
+      "bbox_Y": 0.4843,
+      "bbox_Z": 0.582,
+      "min_Z": 0.0,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.291
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": 0.0092,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "modular_nodes": [
+        "Body_Shell",
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ],
+      "glb_size_kb": 35.16,
+      "rig_anchors": {
+        "bbox_m": [
+          1.4,
+          0.4843,
+          0.582
+        ],
+        "wheelbase": 0.81,
+        "frontX": -0.45,
+        "rearX": 0.36,
+        "trackHalfY": 0.21,
+        "wheelRadius": 0.095,
+        "wheelWidth": 0.065,
+        "axleZ": 0.095
+      },
+      "build_sec": 1.64
+    },
+    {
+      "model_id": "plane_airliner",
+      "triangles": 3724,
+      "node_triangles": {
+        "Body_Shell": 3724
+      },
+      "bbox_X": 1.35,
+      "bbox_Y": 1.25,
+      "bbox_Z": 0.374,
+      "min_Z": -0.187,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 19.03,
+      "rig_anchors": {
+        "bbox_m": [
+          1.35,
+          1.25,
+          0.374
+        ]
+      },
+      "build_sec": 1.15
+    },
+    {
+      "model_id": "plane_fighter",
+      "triangles": 3132,
+      "node_triangles": {
+        "Body_Shell": 3132
+      },
+      "bbox_X": 1.289,
+      "bbox_Y": 0.9,
+      "bbox_Z": 0.29,
+      "min_Z": -0.145,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 15.21,
+      "rig_anchors": {
+        "bbox_m": [
+          1.289,
+          0.9,
+          0.29
+        ]
+      },
+      "build_sec": 1.23
+    },
+    {
+      "model_id": "plane_prop",
+      "triangles": 2824,
+      "node_triangles": {
+        "Body_Shell": 2584,
+        "Prop_Front": 240
+      },
+      "bbox_X": 1.135,
+      "bbox_Y": 1.25,
+      "bbox_Z": 0.346,
+      "min_Z": -0.173,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [
+        "Prop_Front"
+      ],
+      "modular_nodes": [
+        "Body_Shell",
+        "Prop_Front"
+      ],
+      "glb_size_kb": 16.6,
+      "rig_anchors": {
+        "bbox_m": [
+          1.135,
+          1.25,
+          0.346
+        ],
+        "Prop_Front_pivot": [
+          -0.5155,
+          0.0,
+          -0.037
+        ]
+      },
+      "build_sec": 1.29
+    },
+    {
+      "model_id": "plane_glider",
+      "triangles": 2372,
+      "node_triangles": {
+        "Body_Shell": 2372
+      },
+      "bbox_X": 1.087,
+      "bbox_Y": 1.4,
+      "bbox_Z": 0.2155,
+      "min_Z": -0.1077,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 11.28,
+      "rig_anchors": {
+        "bbox_m": [
+          1.087,
+          1.4,
+          0.2155
+        ]
+      },
+      "build_sec": 1.09
+    },
+    {
+      "model_id": "heli",
+      "triangles": 3888,
+      "node_triangles": {
+        "Body_Shell": 2364,
+        "Rotor_Main": 1304,
+        "Rotor_Tail": 220
+      },
+      "bbox_X": 1.2209,
+      "bbox_Y": 0.9221,
+      "bbox_Z": 0.378,
+      "min_Z": -0.189,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [
+        "Rotor_Main",
+        "Rotor_Tail"
+      ],
+      "modular_nodes": [
+        "Body_Shell",
+        "Rotor_Main",
+        "Rotor_Tail"
+      ],
+      "glb_size_kb": 21.46,
+      "rig_anchors": {
+        "bbox_m": [
+          1.2209,
+          0.9221,
+          0.378
+        ],
+        "Rotor_Main_pivot": [
+          -0.1494,
+          0.0,
+          0.165
+        ],
+        "Rotor_Tail_pivot": [
+          0.5256,
+          -0.026,
+          0.059
+        ]
+      },
+      "build_sec": 1.26
+    },
+    {
+      "model_id": "wing_0012",
+      "triangles": 3382,
+      "node_triangles": {
+        "Body_Shell": 3382
+      },
+      "bbox_X": 0.8,
+      "bbox_Y": 1.0,
+      "bbox_Z": 0.096,
+      "min_Z": -0.048,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 7.81,
+      "rig_anchors": {
+        "bbox_m": [
+          0.8,
+          1.0,
+          0.096
+        ]
+      },
+      "build_sec": 1.25
+    },
+    {
+      "model_id": "wing_2412",
+      "triangles": 3382,
+      "node_triangles": {
+        "Body_Shell": 3382
+      },
+      "bbox_X": 0.8,
+      "bbox_Y": 1.0,
+      "bbox_Z": 0.0972,
+      "min_Z": -0.0486,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 7.95,
+      "rig_anchors": {
+        "bbox_m": [
+          0.8,
+          1.0,
+          0.0972
+        ]
+      },
+      "build_sec": 1.16
+    },
+    {
+      "model_id": "wing_wedge",
+      "triangles": 1976,
+      "node_triangles": {
+        "Body_Shell": 1976
+      },
+      "bbox_X": 0.8,
+      "bbox_Y": 1.0,
+      "bbox_Z": 0.048,
+      "min_Z": -0.024,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 2.28,
+      "rig_anchors": {
+        "bbox_m": [
+          0.8,
+          1.0,
+          0.048
+        ]
+      },
+      "build_sec": 1.1
+    },
+    {
+      "model_id": "rocket_water",
+      "triangles": 3204,
+      "node_triangles": {
+        "Body_Shell": 3204
+      },
+      "bbox_X": 0.9,
+      "bbox_Y": 0.2573,
+      "bbox_Z": 0.2234,
+      "min_Z": -0.1117,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 12.64,
+      "rig_anchors": {
+        "bbox_m": [
+          0.9,
+          0.2573,
+          0.2234
+        ]
+      },
+      "build_sec": 1.1
+    },
+    {
+      "model_id": "rocket_sounding",
+      "triangles": 3536,
+      "node_triangles": {
+        "Body_Shell": 3536
+      },
+      "bbox_X": 1.251,
+      "bbox_Y": 0.24,
+      "bbox_Z": 0.24,
+      "min_Z": -0.12,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 12.37,
+      "rig_anchors": {
+        "bbox_m": [
+          1.251,
+          0.24,
+          0.24
+        ]
+      },
+      "build_sec": 1.05
+    },
+    {
+      "model_id": "rocket_launcher",
+      "triangles": 4928,
+      "node_triangles": {
+        "Body_Shell": 4928
+      },
+      "bbox_X": 1.351,
+      "bbox_Y": 0.384,
+      "bbox_Z": 0.319,
+      "min_Z": -0.1595,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 16.9,
+      "rig_anchors": {
+        "bbox_m": [
+          1.351,
+          0.384,
+          0.319
+        ]
+      },
+      "build_sec": 1.12
+    },
+    {
+      "model_id": "sphere",
+      "triangles": 2400,
+      "node_triangles": {
+        "Body_Shell": 2400
+      },
+      "bbox_X": 0.4,
+      "bbox_Y": 0.4,
+      "bbox_Z": 0.4,
+      "min_Z": -0.2,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 7.01,
+      "rig_anchors": {
+        "bbox_m": [
+          0.4,
+          0.4,
+          0.4
+        ]
+      },
+      "build_sec": 1.27
+    },
+    {
+      "model_id": "plate",
+      "triangles": 768,
+      "node_triangles": {
+        "Body_Shell": 768
+      },
+      "bbox_X": 0.03,
+      "bbox_Y": 0.4,
+      "bbox_Z": 0.4,
+      "min_Z": -0.2,
+      "center_XYZ": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "non_manifold_edges": 0,
+      "degenerate_faces": 0,
+      "wheel_arch_clearance_m": null,
+      "opaque_glass_verified": true,
+      "moving_parts_found": [],
+      "modular_nodes": [
+        "Body_Shell"
+      ],
+      "glb_size_kb": 2.74,
+      "rig_anchors": {
+        "bbox_m": [
+          0.03,
+          0.4,
+          0.4
+        ]
+      },
+      "build_sec": 1.08
+    }
+  ]
+}

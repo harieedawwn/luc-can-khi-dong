@@ -1,0 +1,525 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+  <symbol id="ic-mode-drop-compare" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="7" cy="17" r="3.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <circle cx="17" cy="12" r="2.5" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="7" y1="4" x2="7" y2="10.5" stroke="#0B5ED7"/>
+        <polyline points="5,8.5 7,10.5 9,8.5" stroke="#0B5ED7"/>
+        <line x1="17" y1="4" x2="17" y2="6.5" stroke="#D97706"/>
+        <line x1="12" y1="4" x2="12" y2="20" stroke-dasharray="2 2.5"/>
+    </g>
+  </symbol>
+  <symbol id="ic-mode-parachute" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 11a9 9 0 0 1 18 0Z" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M8 11a4 7 0 0 1 4-9a4 7 0 0 1 4 9" stroke="#0B5ED7"/>
+        <line x1="5" y1="11" x2="12" y2="17.5"/>
+        <line x1="19" y1="11" x2="12" y2="17.5"/>
+        <line x1="12" y1="11" x2="12" y2="17.5"/>
+        <rect x="10" y="17.5" width="4" height="3.5" rx="1" fill="#FEF3C7" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-mode-wind-tunnel" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2 6h4l3 2h6l3-2h4" stroke="#0F2233"/>
+        <path d="M2 18h4l3-2h6l3 2h4" stroke="#0F2233"/>
+        <path d="M8.5 12c1.5-2 4.5-2.5 7-1.2c-2.5 2-5.5 2.4-7 1.2Z" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="3" y1="10" x2="6.5" y2="10" stroke="#0B5ED7"/>
+        <line x1="3" y1="14" x2="6.5" y2="14" stroke="#0B5ED7"/>
+        <line x1="17.5" y1="10" x2="21" y2="10" stroke="#0B5ED7"/>
+        <line x1="17.5" y1="14" x2="21" y2="14" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-mode-library" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <circle cx="17.25" cy="6.75" r="3.75" fill="#FEF3C7" stroke="#0F2233"/>
+        <polygon points="6.75,13.5 10.5,20.5 3,20.5" fill="#FEF3C7" stroke="#0F2233"/>
+        <polygon points="17.25,13.5 21,17.25 17.25,21 13.5,17.25" fill="#DBEAFE" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-mode-builder" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 20h16L4 4Z" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M13.5 5.5l5 5l-7 7H6.5v-5Z" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="12" y1="7" x2="17" y2="12" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-mode-graph" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 19V5" stroke="#0F2233"/>
+        <path d="M4 19h16" stroke="#0F2233"/>
+        <path d="M4 18c3-7 7-10 15-10v10Z" fill="#DBEAFE" stroke="none"/>
+        <path d="M4 18c3-7 7-10 15-10" stroke="#0B5ED7"/>
+        <circle cx="12" cy="9.5" r="1.5" fill="#FEF3C7" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-mode-readout" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="7" y1="9" x2="12" y2="9" stroke="#0B5ED7"/>
+        <line x1="15" y1="9" x2="17" y2="9" stroke="#D97706"/>
+        <line x1="7" y1="13" x2="10.5" y2="13" stroke="#0F2233"/>
+        <line x1="13.5" y1="13" x2="17" y2="13" stroke="#0B5ED7"/>
+        <line x1="7" y1="17" x2="17" y2="17" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-mode-experiments" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 3h6" stroke="#0F2233"/>
+        <path d="M10 3v5.5L4.8 18.2A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.7-2.8L14 8.5V3" stroke="#0F2233"/>
+        <path d="M7.2 14h9.6l2.2 4.2A1.5 1.5 0 0 1 17.6 20H6.4A1.5 1.5 0 0 1 5 18.2Z" fill="#DBEAFE" stroke="none"/>
+        <line x1="7.2" y1="14" x2="16.8" y2="14" stroke="#0B5ED7"/>
+        <circle cx="11" cy="17.5" r="1" fill="#D97706" stroke="none"/>
+        <circle cx="14.5" cy="16.5" r="1" fill="#0B5ED7" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-play" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="7,4.5 19.5,12 7,19.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="9.5" y1="9.2" x2="14.2" y2="12" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-pause" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5.5" y="4.5" width="4.5" height="15" rx="1.2" fill="#DBEAFE" stroke="#0F2233"/>
+        <rect x="14" y="4.5" width="4.5" height="15" rx="1.2" fill="#DBEAFE" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-reset" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5" fill="#DBEAFE" stroke="none"/>
+        <path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9" stroke="#0F2233"/>
+        <polyline points="4.5,4.5 4.5,9 9,9" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-step-forward" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="5,5.5 14.5,12 5,18.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="18.5" y1="5.5" x2="18.5" y2="18.5" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-slow-motion" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 4a8 8 0 0 1 0 16" fill="#FEF3C7" stroke="#0F2233"/>
+        <path d="M12 20a8 8 0 0 1 0-16" stroke="#D97706" stroke-dasharray="2.2 2.8"/>
+        <polygon points="10.5,9 15.5,12 10.5,15" fill="#DBEAFE" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-speed-normal" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8" fill="#DBEAFE" stroke="#0F2233"/>
+        <polyline points="12,7.5 12,12 15.5,14" stroke="#0B5ED7"/>
+        <circle cx="12" cy="12" r="1.2" fill="#0F2233" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-parachute-deploy" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 12a8 8 0 0 1 16 0Z" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="7" y1="12" x2="12" y2="17" stroke="#0F2233"/>
+        <line x1="17" y1="12" x2="12" y2="17" stroke="#0F2233"/>
+        <line x1="12" y1="21" x2="12" y2="15" stroke="#D97706"/>
+        <polyline points="9.5,17.5 12,15 14.5,17.5" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-parachute-auto" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 10a8 8 0 0 1 16 0Z" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="7" y1="10" x2="10.5" y2="14.5" stroke="#0F2233"/>
+        <line x1="17" y1="10" x2="13.5" y2="14.5" stroke="#0F2233"/>
+        <polygon points="13,13 9.5,17.5 12.2,17.5 11,21.5 15,16.5 12.3,16.5" fill="#FEF3C7" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-stop" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5.5" y="5.5" width="13" height="13" rx="2" fill="#FEF3C7" stroke="#0F2233"/>
+        <rect x="9.5" y="9.5" width="5" height="5" rx="0.8" fill="none" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-refresh" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4.5" fill="#DBEAFE" stroke="none"/>
+        <path d="M20 11a8 8 0 0 0-14.5-3.5L4 9.5" stroke="#0F2233"/>
+        <polyline points="4,5 4,9.5 8.5,9.5" stroke="#0B5ED7"/>
+        <path d="M4 13a8 8 0 0 0 14.5 3.5L20 14.5" stroke="#0F2233"/>
+        <polyline points="20,19 20,14.5 15.5,14.5" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-wind" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8h11.5a2.5 2.5 0 1 0-2.5-2.5" stroke="#0F2233"/>
+        <path d="M3 12h15.5a2.5 2.5 0 1 1-2.5 2.5" stroke="#0B5ED7"/>
+        <path d="M3 16h8.5a2 2 0 1 1-2 2" stroke="#0F2233"/>
+        <circle cx="14.5" cy="5.5" r="1.2" fill="#DBEAFE" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-angle-attack" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="16" x2="21" y2="16" stroke="#0F2233" stroke-dasharray="2.5 2.5"/>
+        <path d="M5 14.5c3.5-3.8 9-6.2 14.5-7c-3.2 4.5-8.5 7.2-14.5 7Z" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M13.5 16a7 7 0 0 0-1.5-4.3" stroke="#D97706"/>
+        <circle cx="13.2" cy="13.8" r="1" fill="#D97706" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-smoke-flow" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="2.8" fill="#FEF3C7" stroke="#0F2233"/>
+        <path d="M3 7c4 0 5-2.5 9-2.5s5 2.5 9 2.5" stroke="#0B5ED7"/>
+        <path d="M3 12c2.5 0 3.5-4.5 9-4.5s6.5 4.5 9 4.5" stroke="#0F2233"/>
+        <path d="M3 17c4 0 5 2.5 9 2.5s5-2.5 9-2.5" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-particles-flow" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6.5" cy="7" r="2" fill="#DBEAFE" stroke="#0B5ED7"/>
+        <line x1="11.5" y1="7" x2="15" y2="7" stroke="#0F2233"/>
+        <circle cx="18.5" cy="7" r="1.5" fill="#FEF3C7" stroke="#D97706"/>
+        <line x1="3.5" y1="12" x2="7.5" y2="12" stroke="#0B5ED7"/>
+        <circle cx="12" cy="12" r="2.2" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="17" y1="12" x2="20.5" y2="12" stroke="#0F2233"/>
+        <circle cx="7" cy="17" r="1.5" fill="#FEF3C7" stroke="#D97706"/>
+        <line x1="11.5" y1="17" x2="15" y2="17" stroke="#0B5ED7"/>
+        <circle cx="18.5" cy="17" r="2" fill="#DBEAFE" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-vector-flow" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3.5" y1="7" x2="10" y2="7" stroke="#0F2233"/>
+        <polyline points="8,5 10,7 8,9" stroke="#0F2233"/>
+        <line x1="14" y1="7" x2="20.5" y2="5.5" stroke="#0B5ED7"/>
+        <polyline points="18.2,4.2 20.5,5.5 19,7.6" stroke="#0B5ED7"/>
+        <line x1="3.5" y1="17" x2="10" y2="17" stroke="#0B5ED7"/>
+        <polyline points="8,15 10,17 8,19" stroke="#0B5ED7"/>
+        <line x1="14" y1="17" x2="20.5" y2="18.5" stroke="#0F2233"/>
+        <polyline points="19,16.4 20.5,18.5 18.2,19.8" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-force-vectors" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="12" y1="9" x2="12" y2="3" stroke="#0B5ED7"/>
+        <polyline points="9.5,5.5 12,3 14.5,5.5" stroke="#0B5ED7"/>
+        <line x1="12" y1="15" x2="12" y2="21" stroke="#D97706"/>
+        <polyline points="9.5,18.5 12,21 14.5,18.5" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-force-net" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6.5" cy="17.5" r="3" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="8.8" y1="15.2" x2="19.5" y2="4.5" stroke="#D97706"/>
+        <polyline points="14,4.5 19.5,4.5 19.5,10" stroke="#D97706"/>
+        <line x1="6.5" y1="10" x2="6.5" y2="5" stroke="#0B5ED7" stroke-dasharray="2 2"/>
+        <line x1="14" y1="17.5" x2="19" y2="17.5" stroke="#0B5ED7" stroke-dasharray="2 2"/>
+    </g>
+  </symbol>
+  <symbol id="ic-heatmap-pressure" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 0 1 9-9v18a9 9 0 0 1-9-9Z" fill="#FEF3C7" stroke="none"/>
+        <path d="M12 3a9 9 0 0 1 9 9a9 9 0 0 1-9 9Z" fill="#DBEAFE" stroke="none"/>
+        <circle cx="12" cy="12" r="8.5" stroke="#0F2233"/>
+        <path d="M12 6.5a5.5 5.5 0 0 0 0 11" stroke="#D97706"/>
+        <path d="M12 6.5a5.5 5.5 0 0 1 0 11" stroke="#0B5ED7"/>
+        <circle cx="12" cy="12" r="2" fill="#0F2233" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-heatmap-friction" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 13c3-3.5 9-4.5 16-2c-4.5 3.8-10.5 4.8-16 2Z" fill="#FEF3C7" stroke="#0F2233"/>
+        <path d="M4.5 8.5c3.5-2.2 8.5-2.8 14-1.5" stroke="#D97706"/>
+        <path d="M5.5 17.5c3.5 1.4 8 1.4 13-0.5" stroke="#D97706"/>
+        <line x1="9" y1="5.5" x2="12" y2="5.2" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-probe-sensor" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="7" cy="12" r="2.2" fill="#DBEAFE" stroke="#0B5ED7"/>
+        <path d="M9.2 12H16a2 2 0 0 1 2 2v6" stroke="#0F2233"/>
+        <path d="M4 8.5a5 5 0 0 0 0 7" stroke="#D97706"/>
+        <line x1="15" y1="20" x2="21" y2="20" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-shockwave" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="8,12 18,9.5 18,14.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M14 3.5L5.5 12L14 20.5" stroke="#D97706"/>
+        <path d="M18.5 5.5L10.5 12L18.5 18.5" stroke="#0B5ED7" stroke-dasharray="2.5 2"/>
+    </g>
+  </symbol>
+  <symbol id="ic-gravity-down" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="6.5" r="3" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="12" y1="10" x2="12" y2="19.5" stroke="#D97706"/>
+        <polyline points="8.5,16 12,19.5 15.5,16" stroke="#D97706"/>
+        <line x1="6" y1="21" x2="18" y2="21" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-air-medium" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M7.5 10.5h6.5a1.8 1.8 0 1 0-1.8-1.8" stroke="#0B5ED7"/>
+        <path d="M7.5 14h8a1.8 1.8 0 1 1-1.8 1.8" stroke="#0F2233"/>
+        <circle cx="8" cy="7.5" r="1" fill="#0B5ED7" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-vacuum-chamber" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 18V10a6 6 0 0 1 12 0v8" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="3.5" y1="18" x2="20.5" y2="18" stroke="#0F2233"/>
+        <line x1="9" y1="21" x2="15" y2="21" stroke="#0B5ED7"/>
+        <line x1="12" y1="4" x2="12" y2="2.5" stroke="#0F2233"/>
+        <circle cx="12" cy="11.5" r="2.2" fill="none" stroke="#D97706" stroke-dasharray="2 2"/>
+    </g>
+  </symbol>
+  <symbol id="ic-altitude" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="3,20 9.5,10 14,16 16.5,13 21,20" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="18" y1="4" x2="18" y2="10.5" stroke="#D97706"/>
+        <polyline points="15.8,6.2 18,4 20.2,6.2" stroke="#D97706"/>
+        <line x1="14" y1="4" x2="21" y2="4" stroke="#0B5ED7" stroke-dasharray="2 2"/>
+    </g>
+  </symbol>
+  <symbol id="ic-thermometer" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 13.8V5.5a2.5 2.5 0 0 0-5 0v8.3a4.2 4.2 0 1 0 5 0Z" fill="#FEF3C7" stroke="#0F2233"/>
+        <circle cx="12" cy="17.2" r="1.8" fill="#D97706" stroke="none"/>
+        <line x1="12" y1="9" x2="12" y2="16" stroke="#D97706"/>
+        <line x1="17.5" y1="6.5" x2="19.5" y2="6.5" stroke="#0B5ED7"/>
+        <line x1="17.5" y1="10" x2="19.5" y2="10" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-pressure-gauge" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M7.5 15.5a5.5 5.5 0 0 1 9 0" stroke="#0B5ED7"/>
+        <line x1="12" y1="12" x2="16" y2="8.5" stroke="#D97706"/>
+        <circle cx="12" cy="12" r="1.5" fill="#0F2233" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-ruler-height" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="3" width="8" height="18" rx="1.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="8" y1="7" x2="11.5" y2="7" stroke="#0B5ED7"/>
+        <line x1="8" y1="10.5" x2="13" y2="10.5" stroke="#0F2233"/>
+        <line x1="8" y1="14" x2="11.5" y2="14" stroke="#0B5ED7"/>
+        <line x1="8" y1="17.5" x2="13" y2="17.5" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-mass-weight" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="6" r="2.2" fill="none" stroke="#0F2233"/>
+        <path d="M6.5 9.5h11l2 10.5H4.5Z" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="9" y1="14.5" x2="15" y2="14.5" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-area-surface" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="13" height="13" rx="1.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="7" y1="14" x2="14" y2="7" stroke="#0B5ED7"/>
+        <line x1="4" y1="20.5" x2="17" y2="20.5" stroke="#D97706"/>
+        <line x1="20.5" y1="4" x2="20.5" y2="17" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-stopwatch" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="9.5" y1="3" x2="14.5" y2="3" stroke="#0F2233"/>
+        <line x1="12" y1="3" x2="12" y2="5.5" stroke="#0F2233"/>
+        <line x1="17.8" y1="6.8" x2="19.5" y2="5.1" stroke="#D97706"/>
+        <circle cx="12" cy="13" r="7.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <polyline points="12,9 12,13 15,14.5" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-aerodynamics-cd" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 12c0-3.2 2.8-5.5 6.5-5.5c4.2 0 7.8 2.8 9.5 5.5c-1.7 2.7-5.3 5.5-9.5 5.5c-3.7 0-6.5-2.3-6.5-5.5Z" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M3 7c3-2.5 9-3.2 17-1.2" stroke="#0B5ED7"/>
+        <path d="M3 17c3 2.5 9 3.2 17 1.2" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-chart-velocity" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4v16h16" stroke="#0F2233"/>
+        <line x1="4" y1="7.5" x2="20" y2="7.5" stroke="#D97706" stroke-dasharray="2.5 2.5"/>
+        <path d="M4 19c2.5-7 6.5-11 16-11.3v11.3Z" fill="#DBEAFE" stroke="none"/>
+        <path d="M4 19c2.5-7 6.5-11 16-11.3" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-chart-force" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4v16h16" stroke="#0F2233"/>
+        <path d="M4 18c4-1.5 6-10 11-10.5h5v11.5H4Z" fill="#FEF3C7" stroke="none"/>
+        <path d="M4 18c4-1.5 6-10 11-10.5h5" stroke="#D97706"/>
+        <circle cx="15" cy="7.5" r="1.5" fill="#0F2233" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-chart-accel" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4v16h16" stroke="#0F2233"/>
+        <path d="M4 6.5c3.5 7 7.5 11.5 16 12.2H4Z" fill="#DBEAFE" stroke="none"/>
+        <path d="M4 6.5c3.5 7 7.5 11.5 16 12.2" stroke="#0B5ED7"/>
+        <circle cx="7.5" cy="12" r="1.5" fill="#D97706" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-chart-compare" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4v16h16" stroke="#0F2233"/>
+        <path d="M4 18.5c3-6 7-10.5 16-11.5" stroke="#0B5ED7"/>
+        <path d="M4 18.5c4.5-2.5 9-4.5 16-5.5" stroke="#D97706"/>
+        <circle cx="13" cy="9.2" r="1.4" fill="#DBEAFE" stroke="#0B5ED7"/>
+        <circle cx="13" cy="14.5" r="1.4" fill="#FEF3C7" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-chart-curve" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 18c2-8 5-12 8-12s6 12 8 4" stroke="#0B5ED7"/>
+        <circle cx="4" cy="18" r="2" fill="#DBEAFE" stroke="#0F2233"/>
+        <circle cx="12" cy="6" r="2" fill="#FEF3C7" stroke="#D97706"/>
+        <circle cx="20" cy="10" r="2" fill="#DBEAFE" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-pin" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 4.5l5 5l-2.5 2.5l-1.5-.5l-3.5 3.5l.5 2.5l-2 2l-4-4l-2.5-2.5l2-2l2.5.5l3.5-3.5l-.5-1.5Z" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="7.5" y1="16.5" x2="3.5" y2="20.5" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-pin-clear" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 4.5l5 5l-2.2 2.2l-1.3-.4l-2.5 2.5" fill="#FEF3C7" stroke="#0F2233"/>
+        <path d="M9.5 11.5l-2-.5l-2 2l5.5 5.5l2-2l-.5-2" stroke="#0F2233"/>
+        <line x1="7.5" y1="16.5" x2="4" y2="20" stroke="#0F2233"/>
+        <line x1="4" y1="4" x2="20" y2="20" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-trash" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="7" x2="20" y2="7" stroke="#0F2233"/>
+        <path d="M9 7V4.8A1.3 1.3 0 0 1 10.3 3.5h3.4A1.3 1.3 0 0 1 15 4.8V7" stroke="#0F2233"/>
+        <path d="M6.5 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h6a1.5 1.5 0 0 0 1.5-1.5L17.5 7Z" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="10" y1="11" x2="10" y2="17" stroke="#D97706"/>
+        <line x1="14" y1="11" x2="14" y2="17" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-expand" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8.5" y="8.5" width="7" height="7" rx="1.5" fill="#DBEAFE" stroke="none"/>
+        <polyline points="14,4 20,4 20,10" stroke="#0B5ED7"/>
+        <line x1="20" y1="4" x2="13.5" y2="10.5" stroke="#0B5ED7"/>
+        <polyline points="10,20 4,20 4,14" stroke="#0F2233"/>
+        <line x1="4" y1="20" x2="10.5" y2="13.5" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-collapse" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8.5" y="8.5" width="7" height="7" rx="1.5" fill="#DBEAFE" stroke="none"/>
+        <polyline points="14,10 14,4" stroke="#0B5ED7"/>
+        <polyline points="14,10 20,10" stroke="#0B5ED7"/>
+        <line x1="20" y1="4" x2="14" y2="10" stroke="#0B5ED7"/>
+        <polyline points="10,14 4,14" stroke="#0F2233"/>
+        <polyline points="10,14 10,20" stroke="#0F2233"/>
+        <line x1="4" y1="20" x2="10" y2="14" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-fullscreen" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="7" width="10" height="10" rx="1.5" fill="#DBEAFE" stroke="none"/>
+        <polyline points="4,9 4,4 9,4" stroke="#0F2233"/>
+        <polyline points="15,4 20,4 20,9" stroke="#0B5ED7"/>
+        <polyline points="20,15 20,20 15,20" stroke="#0F2233"/>
+        <polyline points="9,20 4,20 4,15" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-exit-fullscreen" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="8" width="8" height="8" rx="1.5" fill="#DBEAFE" stroke="none"/>
+        <polyline points="9,4 9,9 4,9" stroke="#0F2233"/>
+        <polyline points="20,9 15,9 15,4" stroke="#0B5ED7"/>
+        <polyline points="15,20 15,15 20,15" stroke="#0F2233"/>
+        <polyline points="4,15 9,15 9,20" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-sidebar-collapse" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="#0F2233"/>
+        <rect x="3" y="4" width="6" height="16" rx="1.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <polyline points="16,9 13,12 16,15" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-sidebar-expand" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="#0F2233"/>
+        <rect x="3" y="4" width="6" height="16" rx="1.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <polyline points="13.5,9 16.5,12 13.5,15" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-chevron-down" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9l6 6l6-6Z" fill="#DBEAFE" stroke="none"/>
+        <polyline points="6,9 12,15 18,9" stroke="#0F2233"/>
+        <circle cx="12" cy="18.5" r="1" fill="#0B5ED7" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-chevron-up" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 15l6-6l6 6Z" fill="#DBEAFE" stroke="none"/>
+        <polyline points="6,15 12,9 18,15" stroke="#0F2233"/>
+        <circle cx="12" cy="5.5" r="1" fill="#0B5ED7" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-close" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="7" fill="#FEF3C7" stroke="none"/>
+        <line x1="6.5" y1="6.5" x2="17.5" y2="17.5" stroke="#0F2233"/>
+        <line x1="17.5" y1="6.5" x2="6.5" y2="17.5" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-menu" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10" width="16" height="4" rx="2" fill="#DBEAFE" stroke="none"/>
+        <line x1="4" y1="6.5" x2="20" y2="6.5" stroke="#0F2233"/>
+        <line x1="4" y1="12" x2="20" y2="12" stroke="#0B5ED7"/>
+        <line x1="4" y1="17.5" x2="20" y2="17.5" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-settings" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3" fill="#DBEAFE" stroke="#0B5ED7"/>
+        <path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M6 6l1.4 1.4M16.6 16.6L18 18M18 6l-1.4 1.4M7.4 16.6L6 18" stroke="#0F2233"/>
+        <circle cx="12" cy="12" r="6.2" stroke="#0F2233"/>
+    </g>
+  </symbol>
+  <symbol id="ic-sound-on" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="4,9.5 8.5,9.5 13,5.5 13,18.5 8.5,14.5 4,14.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M16 9a4.2 4.2 0 0 1 0 6" stroke="#0B5ED7"/>
+        <path d="M18.5 6.5a7.8 7.8 0 0 1 0 11" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+  <symbol id="ic-sound-off" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="4,9.5 8.5,9.5 13,5.5 13,18.5 8.5,14.5 4,14.5" fill="#FEF3C7" stroke="#0F2233"/>
+        <line x1="16.5" y1="9.5" x2="21" y2="14" stroke="#D97706"/>
+        <line x1="21" y1="9.5" x2="16.5" y2="14" stroke="#D97706"/>
+    </g>
+  </symbol>
+  <symbol id="ic-help" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <path d="M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2-2.5 3.5" stroke="#0B5ED7"/>
+        <circle cx="12" cy="17" r="1.1" fill="#D97706" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-info" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8.5" fill="#DBEAFE" stroke="#0F2233"/>
+        <line x1="12" y1="11.2" x2="12" y2="16.5" stroke="#0B5ED7"/>
+        <circle cx="12" cy="7.8" r="1.1" fill="#D97706" stroke="none"/>
+    </g>
+  </symbol>
+  <symbol id="ic-camera-3d" viewBox="0 0 24 24">
+    <g fill="none" stroke="#0F2233" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12,3.5 19.5,7.8 12,12 4.5,7.8" fill="#DBEAFE" stroke="#0F2233"/>
+        <polygon points="4.5,7.8 12,12 12,20.5 4.5,16.2" fill="#FEF3C7" stroke="#0F2233"/>
+        <polygon points="19.5,7.8 12,12 12,20.5 19.5,16.2" fill="none" stroke="#0B5ED7"/>
+    </g>
+  </symbol>
+</svg>

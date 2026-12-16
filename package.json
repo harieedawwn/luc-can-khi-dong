@@ -1,0 +1,10 @@
+{
+  "name": "luc-can-khi-dong",
+  "private": true,
+  "type": "module",
+  "description": "Lực cản không khí & Khí động học — Vật lí 10 KNTT (THPT Trần Quốc Toản, Đồng Tháp)",
+  "scripts": {
+    "build": "node tools/release.mjs",
+    "test": "npm --prefix apps/khi-dong test"
+  }
+}

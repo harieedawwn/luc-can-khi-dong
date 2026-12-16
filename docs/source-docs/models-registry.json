@@ -1,0 +1,309 @@
+{
+  "$comment": "Hợp đồng dữ liệu 19 mẫu 3D (đã bỏ giọt nước, giữ Hình cầu & Tấm phẳng) cho Antigravity + Blender .glb.",
+  "coordinateConvention": {
+    "windDirection": "+X",
+    "modelNose": "-X",
+    "modelTail": "+X",
+    "upAxis": "+Y",
+    "symmetryPlane": "Z = 0",
+    "groundPlane": "Y = 0 (for ground vehicles, tires sit at Y = 0; for flying/wings/rockets/shapes, centered at Y = 0)"
+  },
+  "models": [
+    {
+      "id": "car_sedan",
+      "nameVi": "Xe con sedan",
+      "group": "car",
+      "source": "glb",
+      "glbPath": "assets/models-3d/car_sedan.glb",
+      "refImage": "refs_3d_blender/car_sedan.jpg",
+      "aero": {
+        "cdRef": 0.29,
+        "clRef": 0.0,
+        "reRef": 1500000.0
+      },
+      "movingParts": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ]
+    },
+    {
+      "id": "car_suv",
+      "nameVi": "Xe SUV",
+      "group": "car",
+      "source": "glb",
+      "glbPath": "assets/models-3d/car_suv.glb",
+      "refImage": "refs_3d_blender/car_suv.jpg",
+      "aero": {
+        "cdRef": 0.38,
+        "clRef": 0.0,
+        "reRef": 1500000.0
+      },
+      "movingParts": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ]
+    },
+    {
+      "id": "race_f1",
+      "nameVi": "Xe đua F1",
+      "group": "race",
+      "source": "glb",
+      "glbPath": "assets/models-3d/race_f1.glb",
+      "refImage": "refs_3d_blender/race_f1.jpg",
+      "aero": {
+        "cdRef": 0.9,
+        "clRef": -3.0,
+        "reRef": 1500000.0
+      },
+      "movingParts": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ]
+    },
+    {
+      "id": "race_proto",
+      "nameVi": "Xe đua nguyên mẫu Le Mans",
+      "group": "race",
+      "source": "glb",
+      "glbPath": "assets/models-3d/race_proto.glb",
+      "refImage": "refs_3d_blender/race_proto.jpg",
+      "aero": {
+        "cdRef": 0.45,
+        "clRef": -1.5,
+        "reRef": 1500000.0
+      },
+      "movingParts": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ]
+    },
+    {
+      "id": "truck_box",
+      "nameVi": "Xe tải thùng vuông",
+      "group": "truck",
+      "source": "glb",
+      "glbPath": "assets/models-3d/truck_box.glb",
+      "refImage": "refs_3d_blender/truck_box.jpg",
+      "aero": {
+        "cdRef": 0.75,
+        "clRef": 0.0,
+        "reRef": 1500000.0
+      },
+      "movingParts": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ]
+    },
+    {
+      "id": "truck_fairing",
+      "nameVi": "Xe tải có mui lướt gió",
+      "group": "truck",
+      "source": "glb",
+      "glbPath": "assets/models-3d/truck_fairing.glb",
+      "refImage": "refs_3d_blender/truck_fairing.jpg",
+      "aero": {
+        "cdRef": 0.6,
+        "clRef": 0.0,
+        "reRef": 1500000.0
+      },
+      "movingParts": [
+        "Wheel_FL",
+        "Wheel_FR",
+        "Wheel_RL",
+        "Wheel_RR"
+      ]
+    },
+    {
+      "id": "plane_airliner",
+      "nameVi": "Máy bay chở khách",
+      "group": "plane",
+      "source": "glb",
+      "glbPath": "assets/models-3d/plane_airliner.glb",
+      "refImage": "refs_3d_blender/plane_airliner.jpg",
+      "aero": {
+        "cdRef": 0.022,
+        "Lref": "chord",
+        "Aref": "planform"
+      },
+      "movingParts": []
+    },
+    {
+      "id": "plane_fighter",
+      "nameVi": "Máy bay tiêm kích",
+      "group": "plane",
+      "source": "glb",
+      "glbPath": "assets/models-3d/plane_fighter.glb",
+      "refImage": "refs_3d_blender/plane_fighter.jpg",
+      "aero": {
+        "cdRef": 0.018,
+        "Lref": "chord",
+        "Aref": "planform"
+      },
+      "movingParts": []
+    },
+    {
+      "id": "plane_prop",
+      "nameVi": "Máy bay cánh quạt",
+      "group": "plane",
+      "source": "glb",
+      "glbPath": "assets/models-3d/plane_prop.glb",
+      "refImage": "refs_3d_blender/plane_prop.jpg",
+      "aero": {
+        "cdRef": 0.03,
+        "Lref": "chord",
+        "Aref": "planform"
+      },
+      "movingParts": [
+        "Prop_Front"
+      ]
+    },
+    {
+      "id": "plane_glider",
+      "nameVi": "Tàu lượn khí động",
+      "group": "plane",
+      "source": "glb",
+      "glbPath": "assets/models-3d/plane_glider.glb",
+      "refImage": "refs_3d_blender/plane_glider.jpg",
+      "aero": {
+        "cdRef": 0.012,
+        "Lref": "chord",
+        "Aref": "planform"
+      },
+      "movingParts": []
+    },
+    {
+      "id": "heli",
+      "nameVi": "Trực thăng",
+      "group": "plane",
+      "source": "glb",
+      "glbPath": "assets/models-3d/heli.glb",
+      "refImage": "refs_3d_blender/heli.jpg",
+      "aero": {
+        "cdRef": 0.45,
+        "reRef": 1000000.0
+      },
+      "movingParts": [
+        "Rotor_Main",
+        "Rotor_Tail"
+      ]
+    },
+    {
+      "id": "wing_0012",
+      "nameVi": "Cánh đối xứng NACA 0012",
+      "group": "wing",
+      "source": "glb",
+      "glbPath": "assets/models-3d/wing_0012.glb",
+      "refImage": "refs_3d_blender/wing_0012.jpg",
+      "aero": {
+        "section": "0012",
+        "Lref": "chord",
+        "Aref": "planform"
+      },
+      "movingParts": []
+    },
+    {
+      "id": "wing_2412",
+      "nameVi": "Cánh khum NACA 2412",
+      "group": "wing",
+      "source": "glb",
+      "glbPath": "assets/models-3d/wing_2412.glb",
+      "refImage": "refs_3d_blender/wing_2412.jpg",
+      "aero": {
+        "section": "2412",
+        "Lref": "chord",
+        "Aref": "planform"
+      },
+      "movingParts": []
+    },
+    {
+      "id": "wing_wedge",
+      "nameVi": "Cánh nêm siêu thanh",
+      "group": "wing",
+      "source": "glb",
+      "glbPath": "assets/models-3d/wing_wedge.glb",
+      "refImage": "refs_3d_blender/wing_wedge.jpg",
+      "aero": {
+        "Lref": "chord",
+        "Aref": "planform",
+        "nose": "sharp",
+        "tc": 0.05
+      },
+      "movingParts": []
+    },
+    {
+      "id": "rocket_water",
+      "nameVi": "Tên lửa nước",
+      "group": "rocket",
+      "source": "glb",
+      "glbPath": "assets/models-3d/rocket_water.glb",
+      "refImage": "refs_3d_blender/rocket_water.jpg",
+      "aero": {
+        "cdRef": 0.45,
+        "reRef": 1000000.0
+      },
+      "movingParts": []
+    },
+    {
+      "id": "rocket_sounding",
+      "nameVi": "Tên lửa thăm dò",
+      "group": "rocket",
+      "source": "glb",
+      "glbPath": "assets/models-3d/rocket_sounding.glb",
+      "refImage": "refs_3d_blender/rocket_sounding.jpg",
+      "aero": {
+        "cdRef": 0.32,
+        "reRef": 1000000.0
+      },
+      "movingParts": []
+    },
+    {
+      "id": "rocket_launcher",
+      "nameVi": "Tên lửa đẩy quỹ đạo",
+      "group": "rocket",
+      "source": "glb",
+      "glbPath": "assets/models-3d/rocket_launcher.glb",
+      "refImage": "refs_3d_blender/rocket_launcher.jpg",
+      "aero": {
+        "cdRef": 0.38,
+        "reRef": 1000000.0
+      },
+      "movingParts": []
+    },
+    {
+      "id": "sphere",
+      "nameVi": "Hình cầu chuẩn",
+      "group": "shape",
+      "source": "glb",
+      "glbPath": "assets/models-3d/sphere.glb",
+      "refImage": "refs_3d_blender/shapes_sphere_plate.jpg",
+      "aero": {
+        "kind": "sphere",
+        "Lref": "D"
+      },
+      "movingParts": []
+    },
+    {
+      "id": "plate",
+      "nameVi": "Tấm phẳng vuông góc dòng gió",
+      "group": "shape",
+      "source": "glb",
+      "glbPath": "assets/models-3d/plate.glb",
+      "refImage": "refs_3d_blender/shapes_sphere_plate.jpg",
+      "aero": {
+        "kind": "plate",
+        "cdRef": 1.17
+      },
+      "movingParts": []
+    }
+  ]
+}

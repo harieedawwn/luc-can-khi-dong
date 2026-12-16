@@ -1,0 +1,254 @@
+[
+  {
+    "name": "cat-car",
+    "category": "category",
+    "file": "cat-car.svg",
+    "symbolId": "mdl-cat-car",
+    "labelVi": "Ô tô dân dụng"
+  },
+  {
+    "name": "cat-race",
+    "category": "category",
+    "file": "cat-race.svg",
+    "symbolId": "mdl-cat-race",
+    "labelVi": "Xe đua"
+  },
+  {
+    "name": "cat-truck",
+    "category": "category",
+    "file": "cat-truck.svg",
+    "symbolId": "mdl-cat-truck",
+    "labelVi": "Xe tải"
+  },
+  {
+    "name": "cat-plane",
+    "category": "category",
+    "file": "cat-plane.svg",
+    "symbolId": "mdl-cat-plane",
+    "labelVi": "Máy bay"
+  },
+  {
+    "name": "cat-heli",
+    "category": "category",
+    "file": "cat-heli.svg",
+    "symbolId": "mdl-cat-heli",
+    "labelVi": "Trực thăng"
+  },
+  {
+    "name": "cat-wing",
+    "category": "category",
+    "file": "cat-wing.svg",
+    "symbolId": "mdl-cat-wing",
+    "labelVi": "Cánh máy bay"
+  },
+  {
+    "name": "cat-rocket",
+    "category": "category",
+    "file": "cat-rocket.svg",
+    "symbolId": "mdl-cat-rocket",
+    "labelVi": "Tên lửa"
+  },
+  {
+    "name": "cat-shape",
+    "category": "category",
+    "file": "cat-shape.svg",
+    "symbolId": "mdl-cat-shape",
+    "labelVi": "Hình học cơ bản"
+  },
+  {
+    "name": "model-car-sedan",
+    "category": "model-car",
+    "file": "model-car-sedan.svg",
+    "symbolId": "mdl-model-car-sedan",
+    "labelVi": "Xe Sedan"
+  },
+  {
+    "name": "model-car-suv",
+    "category": "model-car",
+    "file": "model-car-suv.svg",
+    "symbolId": "mdl-model-car-suv",
+    "labelVi": "Xe SUV"
+  },
+  {
+    "name": "model-race-f1",
+    "category": "model-race",
+    "file": "model-race-f1.svg",
+    "symbolId": "mdl-model-race-f1",
+    "labelVi": "Xe đua F1"
+  },
+  {
+    "name": "model-race-proto",
+    "category": "model-race",
+    "file": "model-race-proto.svg",
+    "symbolId": "mdl-model-race-proto",
+    "labelVi": "Xe nguyên mẫu LMP"
+  },
+  {
+    "name": "model-truck-box",
+    "category": "model-truck",
+    "file": "model-truck-box.svg",
+    "symbolId": "mdl-model-truck-box",
+    "labelVi": "Xe tải thùng vuông"
+  },
+  {
+    "name": "model-truck-fairing",
+    "category": "model-truck",
+    "file": "model-truck-fairing.svg",
+    "symbolId": "mdl-model-truck-fairing",
+    "labelVi": "Xe tải có mui lướt gió"
+  },
+  {
+    "name": "model-plane-airliner",
+    "category": "model-plane",
+    "file": "model-plane-airliner.svg",
+    "symbolId": "mdl-model-plane-airliner",
+    "labelVi": "Máy bay thương mại"
+  },
+  {
+    "name": "model-plane-fighter",
+    "category": "model-plane",
+    "file": "model-plane-fighter.svg",
+    "symbolId": "mdl-model-plane-fighter",
+    "labelVi": "Máy bay chiến đấu"
+  },
+  {
+    "name": "model-plane-prop",
+    "category": "model-plane",
+    "file": "model-plane-prop.svg",
+    "symbolId": "mdl-model-plane-prop",
+    "labelVi": "Máy bay cánh quạt"
+  },
+  {
+    "name": "model-plane-glider",
+    "category": "model-plane",
+    "file": "model-plane-glider.svg",
+    "symbolId": "mdl-model-plane-glider",
+    "labelVi": "Tàu lượn"
+  },
+  {
+    "name": "model-heli",
+    "category": "model-heli",
+    "file": "model-heli.svg",
+    "symbolId": "mdl-model-heli",
+    "labelVi": "Trực thăng"
+  },
+  {
+    "name": "model-wing-sym",
+    "category": "model-wing",
+    "file": "model-wing-sym.svg",
+    "symbolId": "mdl-model-wing-sym",
+    "labelVi": "Cánh đối xứng NACA 0012"
+  },
+  {
+    "name": "model-wing-camber",
+    "category": "model-wing",
+    "file": "model-wing-camber.svg",
+    "symbolId": "mdl-model-wing-camber",
+    "labelVi": "Cánh cong NACA 2412"
+  },
+  {
+    "name": "model-wing-wedge",
+    "category": "model-wing",
+    "file": "model-wing-wedge.svg",
+    "symbolId": "mdl-model-wing-wedge",
+    "labelVi": "Cánh nêm siêu thanh"
+  },
+  {
+    "name": "model-rocket-water",
+    "category": "model-rocket",
+    "file": "model-rocket-water.svg",
+    "symbolId": "mdl-model-rocket-water",
+    "labelVi": "Tên lửa nước"
+  },
+  {
+    "name": "model-rocket-sounding",
+    "category": "model-rocket",
+    "file": "model-rocket-sounding.svg",
+    "symbolId": "mdl-model-rocket-sounding",
+    "labelVi": "Tên lửa thăm dò"
+  },
+  {
+    "name": "model-rocket-launcher",
+    "category": "model-rocket",
+    "file": "model-rocket-launcher.svg",
+    "symbolId": "mdl-model-rocket-launcher",
+    "labelVi": "Tên lửa đẩy hạng nặng"
+  },
+  {
+    "name": "model-shape-sphere",
+    "category": "model-shape",
+    "file": "model-shape-sphere.svg",
+    "symbolId": "mdl-model-shape-sphere",
+    "labelVi": "Hình cầu"
+  },
+  {
+    "name": "model-shape-teardrop",
+    "category": "model-shape",
+    "file": "model-shape-teardrop.svg",
+    "symbolId": "mdl-model-shape-teardrop",
+    "labelVi": "Giọt nước khí động"
+  },
+  {
+    "name": "model-shape-plate",
+    "category": "model-shape",
+    "file": "model-shape-plate.svg",
+    "symbolId": "mdl-model-shape-plate",
+    "labelVi": "Tấm phẳng vuông góc"
+  },
+  {
+    "name": "drop-steel-ball",
+    "category": "drop",
+    "file": "drop-steel-ball.svg",
+    "symbolId": "mdl-drop-steel-ball",
+    "labelVi": "Bi thép"
+  },
+  {
+    "name": "drop-glass-ball",
+    "category": "drop",
+    "file": "drop-glass-ball.svg",
+    "symbolId": "mdl-drop-glass-ball",
+    "labelVi": "Bi thủy tinh"
+  },
+  {
+    "name": "drop-paper-ball",
+    "category": "drop",
+    "file": "drop-paper-ball.svg",
+    "symbolId": "mdl-drop-paper-ball",
+    "labelVi": "Giấy vo tròn"
+  },
+  {
+    "name": "drop-paper-flat",
+    "category": "drop",
+    "file": "drop-paper-flat.svg",
+    "symbolId": "mdl-drop-paper-flat",
+    "labelVi": "Giấy phẳng"
+  },
+  {
+    "name": "drop-chute-closed",
+    "category": "drop",
+    "file": "drop-chute-closed.svg",
+    "symbolId": "mdl-drop-chute-closed",
+    "labelVi": "Chưa bung dù"
+  },
+  {
+    "name": "drop-chute-open",
+    "category": "drop",
+    "file": "drop-chute-open.svg",
+    "symbolId": "mdl-drop-chute-open",
+    "labelVi": "Đã bung dù"
+  },
+  {
+    "name": "drop-dual-lanes",
+    "category": "drop",
+    "file": "drop-dual-lanes.svg",
+    "symbolId": "mdl-drop-dual-lanes",
+    "labelVi": "Thả song song"
+  },
+  {
+    "name": "drop-camera-orbit",
+    "category": "drop",
+    "file": "drop-camera-orbit.svg",
+    "symbolId": "mdl-drop-camera-orbit",
+    "labelVi": "Góc nhìn 3D"
+  }
+]
