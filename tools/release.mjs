@@ -1,9 +1,10 @@
 // tools/release.mjs — build everything into _site/ for GitHub Pages (run by CI and locally: `npm run build`).
-// P0 version: builds khi-dong with its own build.mjs, copies luc-can as-is, shell + assets, writes version.json.
-// P1 extends it: esbuild bundle for luc-can, ?v= stamping of iframe/asset URLs, window.__BUILD in the shell.
+// Builds khi-dong with its own build.mjs, bundles luc-can with esbuild (apps/luc-can/js/main.js → app.js, so a cached old module
+// can never mix with a new one), copies shell + assets, stamps ?v=<build> on every entry URL, injects window.__BUILD, writes version.json.
 import fs from 'fs';
 import path from 'path';
 import { execSync } from 'child_process';
+import { createRequire } from 'module';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const out = path.join(root, '_site');
@@ -14,14 +15,38 @@ fs.mkdirSync(out, { recursive: true });
 
 execSync('node build.mjs', { cwd: path.join(root, 'apps/khi-dong'), stdio: 'inherit' });
 cp('apps/khi-dong/dist', 'apps/khi-dong');
-for (const f of ['index.html', 'css', 'js']) cp(path.join('apps/luc-can', f), path.join('apps/luc-can', f));
+cp('apps/luc-can/css', 'apps/luc-can/css');
+cp('apps/luc-can/index.html', 'apps/luc-can/index.html');
 cp('index.html', 'index.html');
 cp('shell', 'shell');
 cp('assets', 'assets');
 
+// luc-can: one bundle (esbuild comes from apps/khi-dong's devDependencies)
+const { build } = createRequire(path.join(root, 'apps/khi-dong/package.json'))('esbuild');
+await build({ entryPoints: [path.join(root, 'apps/luc-can/js/main.js')], bundle: true, format: 'iife', minify: true, target: 'es2020',
+  outfile: path.join(out, 'apps/luc-can/app.js'), legalComments: 'none', logLevel: 'warning' });
+
 let sha = process.env.GITHUB_SHA || '';
 if (!sha) { try { sha = execSync('git rev-parse HEAD', { cwd: root }).toString().trim(); } catch (e) { sha = 'local'; } }
 const v = sha.slice(0, 8) + '-' + Date.now().toString(36);
+
+// stamp ?v= on entry URLs and inject window.__BUILD (the shell appends ?embed=1&v= to the iframe URLs itself)
+const edit = (file, pairs) => {
+  const f = path.join(out, file); let t = fs.readFileSync(f, 'utf8');
+  for (const [from, to] of pairs) { if (!t.includes(from)) throw new Error(`release: "${from}" not found in ${file}`); t = t.split(from).join(to); }
+  fs.writeFileSync(f, t);
+};
+edit('index.html', [['window.__BUILD = "dev"', `window.__BUILD = ${JSON.stringify(v)}`], ['shell/fonts/fonts.css"', `shell/fonts/fonts.css?v=${v}"`],
+  ['shell/tokens.css"', `shell/tokens.css?v=${v}"`], ['shell/shell.css"', `shell/shell.css?v=${v}"`], ['shell/shell.js"', `shell/shell.js?v=${v}"`]]);
+edit('apps/luc-can/index.html', [['<script type="module" src="./js/main.js"></script>', `<script src="./app.js?v=${v}" defer></script>`],
+  ['./css/styles.css"', `./css/styles.css?v=${v}"`], ['../../shell/fonts/fonts.css"', `../../shell/fonts/fonts.css?v=${v}"`]]);
+{ // khi-dong: CSS is inlined by its build.mjs, which already stamps app.js?v=<time>; re-stamp with the release version
+  const f = path.join(out, 'apps/khi-dong/index.html'); let t = fs.readFileSync(f, 'utf8');
+  const re = /<script src="app\.js\?v=[^"]*" defer><\/script>/;
+  if (!re.test(t)) throw new Error('release: app.js script tag not found in khi-dong index.html');
+  fs.writeFileSync(f, t.replace(re, () => `<script src="app.js?v=${v}" defer></script>`));
+}
+
 fs.writeFileSync(path.join(out, 'version.json'), JSON.stringify({ v, builtAt: new Date().toISOString() }) + '\n');
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
 console.log('_site/ xong, version', v);

@@ -490,3 +490,6 @@ html[data-layout^="phone"] .plate__title, html[data-layout="tablet"] .plate__tit
 .dock-slow { font-size: var(--fs-xs); color: var(--muted); margin-left: 4px; white-space: nowrap; }
 .dock-slow:empty { display: none; }
 .bld { height: auto; }
+
+/* nhúng trong shell (?embed=1): shell giữ tiêu đề, tên trường và nút toàn màn hình */
+html.embed #title, html.embed #topRight .school, html.embed #btnFull { display: none !important; }

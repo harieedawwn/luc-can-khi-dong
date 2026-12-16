@@ -106,3 +106,7 @@ details .grp{padding:2px 0 4px}
  .gbar button{padding:0 6px;min-width:38px}
  header{padding-right:80px}
 }
+
+/* nhúng trong shell (?embed=1): shell giữ tiêu đề, trường, toàn màn hình */
+.embed header,.embed #fsBtn,.embed #dlg{display:none!important}
+.embed #app{grid-template-rows:minmax(0,1fr)}

@@ -4,43 +4,62 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#EEF4FA">
 <title>Lực cản không khí &amp; Khí động học — Vật lí 10</title>
 <meta name="description" content="Mô phỏng lực cản không khí (thả dù, so sánh vật rơi) và ống khí động 3D — Vật lí 10 Kết nối tri thức.">
+<script>window.__BUILD = "dev"; /* tools/release.mjs thay bằng mã phiên bản */</script>
+<link rel="stylesheet" href="shell/fonts/fonts.css">
 <link rel="stylesheet" href="shell/tokens.css">
-<!-- P0 placeholder shell: keeps the site working. P1 replaces it with shell/shell.css + shell/shell.js (see docs/phases/P01-shell.md). -->
-<style>
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--font-ui); }
-  body { display: flex; flex-direction: column; height: 100dvh; }
-  header { display: flex; align-items: center; gap: var(--gap); padding: 0 var(--gap); min-height: var(--header-h); }
-  h1 { margin: 0; font-size: var(--fs-title); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
-  nav { flex: 1 0 auto; display: flex; justify-content: center; gap: 6px; }
-  nav button { font: 700 var(--fs-tab) var(--font-ui); min-height: var(--hit); padding: 0 18px; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--card-solid); color: var(--ink); cursor: pointer; }
-  nav button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-  .school { font-weight: 700; font-size: var(--fs-school); white-space: nowrap; flex-shrink: 0; }
-  main { flex: 1; min-height: 0; padding: 0 var(--gap) var(--gap); }
-  iframe { width: 100%; height: 100%; border: 0; border-radius: var(--r-card); background: var(--card-solid); box-shadow: var(--shadow); }
-  iframe[hidden] { display: none; }
-</style>
+<link rel="stylesheet" href="shell/shell.css">
 </head>
 <body>
-<header>
-  <h1>LỰC CẢN KHÔNG KHÍ &amp; KHÍ ĐỘNG HỌC</h1>
-  <nav role="tablist">
-    <button role="tab" data-app="luc-can" aria-selected="true">Lực cản không khí</button>
-    <button role="tab" data-app="khi-dong" aria-selected="false">Khí động học 3D</button>
-  </nav>
-  <div class="school">TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)</div>
+<header id="hdr">
+  <h1 class="title" id="title">LỰC CẢN KHÔNG KHÍ &amp; KHÍ ĐỘNG HỌC</h1>
+
+  <div class="tabs" id="tabs" role="tablist" aria-label="Chọn thí nghiệm" data-active="luc-can">
+    <span class="ind" aria-hidden="true"></span>
+    <button type="button" class="tab" role="tab" id="tab-luc-can" data-app="luc-can" aria-controls="panel-luc-can" aria-selected="true" aria-label="Lực cản không khí">
+      <span class="ic"><svg width="22" height="22" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-mode-parachute"/></svg></span>
+      <span class="lbl lbl-long">Lực cản không khí</span><span class="lbl lbl-short">Lực cản</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab-khi-dong" data-app="khi-dong" aria-controls="panel-khi-dong" aria-selected="false" tabindex="-1" aria-label="Khí động học 3D">
+      <span class="ic"><svg width="22" height="22" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-mode-wind-tunnel"/></svg></span>
+      <span class="lbl lbl-long">Khí động học 3D</span><span class="lbl lbl-short">Khí động 3D</span>
+    </button>
+  </div>
+
+  <div class="tools" id="tools" role="toolbar" aria-label="Công cụ">
+    <button type="button" class="tbtn" id="btnReload" aria-label="Tải lại bản mới" title="Tải lại bản mới">
+      <svg width="24" height="24" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-refresh"/></svg><i class="dot" hidden></i>
+    </button>
+    <div class="menu-wrap">
+      <button type="button" class="tbtn" id="btnTier" aria-label="Chất lượng hình ảnh" title="Chất lượng hình ảnh" aria-haspopup="menu" aria-expanded="false" aria-controls="tierMenu">
+        <svg width="24" height="24" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-settings"/></svg>
+      </button>
+      <div class="menu" id="tierMenu" role="menu" aria-label="Chất lượng hình ảnh" hidden>
+        <button type="button" role="menuitemradio" data-tier="auto" aria-checked="true">Tự động</button>
+        <button type="button" role="menuitemradio" data-tier="low" aria-checked="false">Thấp</button>
+        <button type="button" role="menuitemradio" data-tier="medium" aria-checked="false">Trung bình</button>
+        <button type="button" role="menuitemradio" data-tier="high" aria-checked="false">Cao</button>
+      </div>
+    </div>
+    <button type="button" class="tbtn" id="btnFull" aria-label="Toàn màn hình" title="Toàn màn hình">
+      <svg width="24" height="24" aria-hidden="true"><use id="fsUse" href="assets/svg_ui/sprite.svg#ic-fullscreen"/></svg>
+    </button>
+  </div>
+
+  <div class="school" id="school">TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)</div>
 </header>
+
 <main id="host"></main>
-<script>
-  const host = document.getElementById('host'), frames = {};
-  function show(app) {
-    if (!frames[app]) { const f = document.createElement('iframe'); f.title = app; f.src = 'apps/' + app + '/index.html'; f.allow = 'fullscreen'; host.append(f); frames[app] = f; }
-    for (const k in frames) frames[k].hidden = k !== app;
-    document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.app === app)));
-  }
-  document.querySelectorAll('nav button').forEach(b => b.onclick = () => show(b.dataset.app));
-  show('luc-can');
-</script>
+<div class="sr-only" id="live" role="status" aria-live="polite"></div>
+
+<div id="rotate" role="status" aria-live="polite">
+  <svg width="64" height="64" aria-hidden="true"><use href="assets/svg_ui/sprite.svg#ic-angle-attack"/></svg>
+  <p>Xoay ngang điện thoại để xem thí nghiệm</p>
+</div>
+
+<noscript><p style="padding:24px">Trang này cần bật JavaScript để chạy mô phỏng.</p></noscript>
+<script src="shell/shell.js" defer></script>
 </body>
 </html>

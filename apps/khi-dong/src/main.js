@@ -43,6 +43,29 @@ function fatal(msg) {
   d.textContent = msg; document.body.appendChild(d);
 }
 
+/* Nhúng trong shell (docs/spec/notes.md#protocol): show/hide dừng-chạy vòng 3D, tier ép chất lượng, ready báo đã khởi động xong. */
+function embedHooks(scene, quality) {
+  if (parent === window) return;
+  const realHidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden').get;
+  let appHidden = false;
+  Object.defineProperty(document, 'hidden', { configurable: true, get() { return appHidden || realHidden.call(document); } });
+  const setHidden = (h) => { if (h === appHidden) return; appHidden = h; document.dispatchEvent(new Event('visibilitychange')); };   // scene.js + Boot lắng nghe sự kiện này
+  const applyTier = (t) => {
+    const tier = t === 'low' ? 'low' : t === 'high' ? 'high' : t === 'medium' ? 'low' : guessTier();
+    state.set({ tier });
+    if (t === 'low') quality.pin(4);                       // không bóng đổ, không khử răng cưa, DPR 0,65
+    else { quality.setLite(false); quality.set(t === 'medium' ? 1 : 0); }   // trung bình: DPR 0,8, bộ điều chỉnh FPS vẫn chạy
+  };
+  addEventListener('message', (e) => {
+    if (e.origin !== location.origin || e.source !== parent) return;
+    const d = e.data; if (!d || typeof d.lcd !== 'string') return;
+    if (d.lcd === 'hide') setHidden(true);
+    else if (d.lcd === 'show') setHidden(false);
+    else if (d.lcd === 'tier') applyTier(d.tier);
+  });
+  try { parent.postMessage({ lcd: 'ready', app: 'khi-dong' }, location.origin); } catch (e) {}
+}
+
 async function boot() {
   /* ------------------------------------------------------------ scene, ctx */
   state.set({ tier: guessTier() });
@@ -215,6 +238,7 @@ async function boot() {
   window.__kit = { renderer: scene.renderer, tier: state.get().tier };
   window.__app = { ctx, modelview, scene, results, loadModel, tick, quality };
   window.__ready = true;
+  embedHooks(scene, quality);
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

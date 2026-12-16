@@ -103,8 +103,10 @@ $('dYes').onclick = () => { $('dlg').classList.add('hid'); goFs(); };
 $('dNo').onclick = () => $('dlg').classList.add('hid');
 
 /* ---------- vòng lặp: bước cố định DT, kẹp frameDt ---------- */
-let last = performance.now(), acc = 0;
+let last = performance.now(), acc = 0, raf = 0, hidden = false;
 function frame(nowMs) {
+  raf = 0;
+  if (hidden) return;                                  // bị shell ẩn: không đặt rAF nữa
   const fd = Math.min(MAX_FRAME_DT, (nowMs - last) / 1000); last = nowMs;
   if (S.running) {
     S.rate = S.slow ? SLOW : SPEED; acc += fd * S.rate; let n = 0;
@@ -114,11 +116,29 @@ function frame(nowMs) {
     S.dirty = true;
   } else acc = 0;
   if (S.dirty || animating()) { drawStage(); drawGraph(); S.dirty = false; }
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
 }
 const ro = new ResizeObserver(() => { S.dirty = true; });
 ro.observe($('stage')); ro.observe($('gwrap'));
 addEventListener('resize', () => { if (isShort()) setSb(false); S.dirty = true; });
 setSb(!isShort());
 document.fonts?.ready.then(() => { S.dirty = true; });
-reset(); requestAnimationFrame(frame);
+reset(); raf = requestAnimationFrame(frame);
+
+/* ---------- nhúng trong shell: giao thức postMessage (docs/spec/notes.md#protocol) ---------- */
+function setHidden(h) {
+  hidden = h;
+  if (h) { sfxWind(0); return; }
+  last = performance.now(); acc = 0; S.dirty = true;
+  if (!raf) raf = requestAnimationFrame(frame);
+}
+if (parent !== window) {
+  addEventListener('message', e => {
+    if (e.origin !== location.origin || e.source !== parent) return;
+    const d = e.data; if (!d || typeof d.lcd !== 'string') return;
+    if (d.lcd === 'hide') setHidden(true);
+    else if (d.lcd === 'show') setHidden(false);
+    else if (d.lcd === 'tier') S.tier = d.tier;           // chờ P3 dùng (DPR / số vệt gió)
+  });
+  try { parent.postMessage({ lcd: 'ready', app: 'luc-can' }, location.origin); } catch (e) {}
+}
