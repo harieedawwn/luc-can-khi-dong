@@ -1,7 +1,7 @@
 Status: TODO
 Needs: —
 Touches: apps/khi-dong/src/ui/** (not flowlegend.js), apps/khi-dong/src/styles.css, apps/khi-dong/index.html, apps/khi-dong/src/main.js (UI wiring, particles removal), apps/khi-dong/src/state.js (view.colorBy default), apps/khi-dong/src/render/particles.js (delete), apps/khi-dong/test/** (UI expectations only)
-Model: Sonnet 5.5 · high — large UI restructure with many removals across ui/*.js
+Model: Sonnet 5.5 · medium — the preview + keep-list make it execution against a spec; P11 (high) catches misses
 Chain: no
 Deploy: no · Screenshots: ≤10, 1–2 contact sheets
 Read: CLAUDE.md, docs/DESIGN.md, docs/spec/notes.md (round 2, decisions 3,4,6,7), docs/spec/copy.md, docs/preview/index.html#b (the target), apps/khi-dong/SPEC.md §8, skill web-ui-multidevice
