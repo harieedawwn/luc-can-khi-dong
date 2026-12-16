@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 23:14Z 2026-12-16
 Needs: P08, P09, P10, P12, P13
 Touches: only files with confirmed defects
 Model: Sonnet 5.5 · medium — lean verify: mostly scripted checks, fix only confirmed defects (budget-conscious; builders' own Playwright specs already cover layout)
