@@ -2,15 +2,20 @@
 import { DEFAULTS, DT, MAX_FRAME_DT, SLOW, SPEED, CD_CANOPY, CDA_CRATE, OBJ, fmt, fmtV, vghOf, clamp } from './config.js';
 import { build, step, forces, deploy } from './physics.js';
 import { drawStage, animating } from './renderer.js';
-import { drawGraph, legendHTML, pin, setBig, ic } from './graph.js';
+import { drawGraph, legendHTML, pin, setBig } from './graph.js';
 import { sfxInit, sfxWind, sfxSetHidden } from './audio.js';
 
-export const S = { ...DEFAULTS, running: false, started: false, done: false, t: 0, lanes: [], pins: [], topPad: 0, rate: SPEED, dirty: true };
+const IC_PLAY = '<svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.75a.75.75 0 0 1 1.13-.65l8 4.75a.75.75 0 0 1 0 1.3l-8 4.75A.75.75 0 0 1 4.5 12.25v-9.5z"/></svg>';
+const IC_PAUSE = '<svg class="ic" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="2.5" width="3.2" height="11" rx="1"/><rect x="9.3" y="2.5" width="3.2" height="11" rx="1"/></svg>';
+
+export const S = { ...DEFAULTS, running: false, started: false, done: false, t: 0, lanes: [], pins: [], topPad: 0, rate: SPEED, dirty: true, gCollapsed: false };
 
 const $ = id => document.getElementById(id);
 const body = document.body;
-const isShort = () => innerHeight < 500 || innerWidth < 700;
+const isShort = () => innerHeight <= 520 || innerWidth < 700;
+const isCompact = () => innerWidth <= 1024 || innerHeight <= 520;
 const hb = () => { const h = document.querySelector('header'), b = h ? h.getBoundingClientRect().bottom : 0; document.documentElement.style.setProperty('--hb', Math.max(0, b) + 'px'); };
+function resizeCanvases() { S.dirty = true; if (!S.lanes.length) return; drawStage(); drawGraph(); requestAnimationFrame(() => { S.dirty = true; drawStage(); drawGraph(); }); }
 
 /* ---------- đồng bộ giao diện với S ---------- */
 const btns = [...document.querySelectorAll('[data-mode],[data-sub],[data-env],[data-tab]')];
@@ -19,14 +24,18 @@ function ui() {
   btns.forEach(b => { const k = b.dataset; b.setAttribute('aria-pressed', k.mode ? +k.mode === S.mode : k.sub ? k.sub === S.sub : k.env ? k.env === S.env : k.tab === S.tab); });
   $('segSub').classList.toggle('hid', S.mode !== 1); $('segEnv').classList.toggle('hid', S.mode !== 2); $('pairRow').classList.toggle('hid', S.mode !== 2);
   $('xM').classList.toggle('hid', S.mode !== 1); $('xS').classList.toggle('hid', S.mode !== 1); $('xH').classList.toggle('hid', S.mode !== 1 || S.sub !== 'split');
-  const play = (S.running ? ic('pause') : ic('play')) + '<span>' + (S.running ? 'Tạm dừng' : S.done ? 'Thả lại' : S.started ? 'Tiếp tục' : 'Thả') + '</span>';
+  const play = (S.running ? IC_PAUSE : IC_PLAY) + '<span>' + (S.running ? 'Tạm dừng' : S.done ? 'Thả lại' : S.started ? 'Tiếp tục' : 'Thả') + '</span>';
   $('btnPlay').innerHTML = play; $('mPlay').innerHTML = play;
   $('btnStep').classList.toggle('hid', !(S.started && !S.running && !S.done));
   $('btnChute').classList.toggle('hid', S.mode !== 1); $('mChute').classList.toggle('hid', !(S.mode === 1 && S.sub === 'single'));
   $('btnChute').disabled = $('mChute').disabled = !canChute();
   $('btnChute').textContent = S.sub === 'split' ? 'Tự bung dù ở ' + fmt(Math.min(S.autoH, S.h1 - 50), 0) + '\u00a0m' : S.lanes[0]?.deployT != null ? 'ĐÃ BUNG DÙ' : 'BUNG DÙ';
   for (const [id, k] of [['swVec', 'vec'], ['swGraph', 'graph'], ['swSlow', 'slow'], ['swFhl', 'fhl'], ['swSfx', 'sfx']]) $(id).setAttribute('aria-checked', S[k]);
-  body.classList.toggle('noGraph', !S.graph); pad();
+  const prevNoGraph = body.classList.contains('noGraph'), prevGraphOff = body.classList.contains('graphOff');
+  body.classList.toggle('noGraph', S.graph && S.gCollapsed);
+  body.classList.toggle('graphOff', !S.graph);
+  pad();
+  if (prevNoGraph !== body.classList.contains('noGraph') || prevGraphOff !== body.classList.contains('graphOff')) resizeCanvases();
   const hs = $('hSl'), m1 = S.mode === 1;
   Object.assign(hs, m1 ? { min: S.h1Min, max: S.h1Max, step: S.h1Step } : { min: S.h2Min, max: S.h2Max, step: S.h2Step }); hs.value = m1 ? S.h1 : S.h2;
   $('hOut').textContent = fmt(m1 ? S.h1 : S.h2, 0) + '\u00a0m';
@@ -59,7 +68,11 @@ function stepOnce() {
   ui();
 }
 const pad = () => { S.topPad = body.classList.contains('sbClosed') ? 36 : 0; };   // chừa chỗ cho pill chế độ (chỉ hiện khi bảng trái thu gọn)
-function setSb(open) { body.classList.toggle('sbClosed', !open); pad(); S.dirty = true; }
+function setSb(open) {
+  const was = body.classList.contains('sbClosed');
+  body.classList.toggle('sbClosed', !open); pad(); S.dirty = true;
+  if (was !== body.classList.contains('sbClosed')) resizeCanvases();
+}
 
 /* ---------- gắn sự kiện ---------- */
 for (const sel of [$('selA'), $('selB')]) sel.innerHTML = Object.entries(OBJ).map(([k, o]) => `<option value="${k}">${o.short}</option>`).join('');
@@ -76,7 +89,9 @@ $('btnChute').onclick = $('mChute').onclick = chute;
 $('btnReset').onclick = $('mReset').onclick = reset;
 $('btnStep').onclick = stepOnce;
 const sw = (id, k, f) => $(id).onclick = () => { S[k] = !S[k]; f?.(); ui(); };
-sw('swVec', 'vec'); sw('swGraph', 'graph'); sw('swSlow', 'slow'); sw('swFhl', 'fhl');
+sw('swVec', 'vec');
+sw('swGraph', 'graph', () => { if (S.graph) S.gCollapsed = false; else setBig(false); });
+sw('swSlow', 'slow'); sw('swFhl', 'fhl');
 sw('swSfx', 'sfx', () => S.sfx ? sfxInit() : sfxWind(0));
 $('hSl').oninput = e => { const v = +e.target.value; if (S.mode === 1) S.h1 = v; else S.h2 = v; reset(); };
 $('mSl').oninput = e => { S.m = +e.target.value; reset(); };
@@ -84,14 +99,14 @@ $('sSl').oninput = e => { S.area = +e.target.value; reset(); };
 $('aSl').oninput = e => { S.autoH = +e.target.value; reset(); };
 $('pinBtn').onclick = () => { pin(); ui(); };
 $('pinClr').onclick = () => { S.pins = []; ui(); };
-$('gClose').onclick = () => { S.graph = false; setBig(false); ui(); };
-$('gOpen').onclick = () => { S.graph = true; ui(); };
+$('gClose').onclick = () => { S.gCollapsed = true; setBig(false); ui(); };
+$('gOpen').onclick = () => { S.graph = true; S.gCollapsed = false; ui(); };
 $('bigBtn').onclick = () => setBig(!$('gcard').classList.contains('big'));
 $('sbClose').onclick = () => setSb(false); $('sbOpen').onclick = () => setSb(true);
 $('stage').addEventListener('pointerdown', e => {
   if (!isShort() || e.target.closest('#mini')) return;   // chạm nút Thả / Bung dù không đóng ngăn kéo đồ thị đang xem
   if (!body.classList.contains('sbClosed')) setSb(false);
-  if (S.graph && !$('gcard').classList.contains('big')) { S.graph = false; ui(); }
+  if (S.graph && !S.gCollapsed && !$('gcard').classList.contains('big')) { S.gCollapsed = true; ui(); }
 });
 addEventListener('keydown', e => {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !$('dlg').classList.contains('hid') || e.target.closest?.('input,select,textarea,[contenteditable]')) return;
@@ -129,12 +144,12 @@ function frame(nowMs) {
 }
 const ro = new ResizeObserver(() => { S.dirty = true; });
 ro.observe($('stage')); ro.observe($('gwrap'));
-addEventListener('resize', () => { hb(); if (isShort()) setSb(false); S.dirty = true; });
+addEventListener('resize', () => { hb(); if (isShort()) setSb(false); resizeCanvases(); });
 hb();
-if (innerWidth < 1150 || innerHeight < 500) S.graph = false;   // màn nhỏ / điện thoại ngang: đồ thị thu gọn, vùng thả rơi ≥ 75 %
-setSb(!isShort());
+if (innerWidth < 1150 || isCompact()) S.gCollapsed = true;   // màn nhỏ / ngang gọn: đồ thị thu gọn, vùng thả rơi ≥ 75 %
+setSb(!isCompact());
 document.fonts?.ready.then(() => { S.dirty = true; });
-reset(); raf = requestAnimationFrame(frame);
+reset(); resizeCanvases(); raf = requestAnimationFrame(frame);
 
 /* ---------- nhúng trong shell: giao thức postMessage (docs/spec/notes.md#protocol) ---------- */
 function setHidden(h) {

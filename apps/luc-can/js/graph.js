@@ -23,7 +23,7 @@ function idleRange(ch) {
 }
 
 export function drawGraph() {
-  if (!S.graph) return;
+  if (!S.graph || S.gCollapsed) return;
   const [GW, GH] = fit(gc); if (GW < 40 || GH < 40) return;
   const c = gx; c.clearRect(0, 0, GW, GH);
   const fs = clamp(Math.min(GW, GH) * 0.045, 11, 17), ch = S.tab;

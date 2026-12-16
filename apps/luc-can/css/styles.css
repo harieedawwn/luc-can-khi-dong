@@ -1,7 +1,7 @@
 /* Toàn bộ giao diện. Bố cục 3 cột: sidebar 236 | sân khấu | đồ thị 272; mỗi cột bên thu gọn thành rail 32 px. Chỉ chế độ sáng (chống Force Dark).
    Chữ: nhãn 12–13 px (500), tiêu đề nhóm 11 px hoa thưa, số đo 14–16 px (600, tabular-nums). */
 :root{color-scheme:light only;--ink:#0F2233;--ink2:#41566B;--ink3:#6B7F93;--glass:rgba(255,255,255,.86);--line:rgba(15,34,51,.10);--blue:#0B5ED7;--orange:#D97706;--A:#0F766E;--B:#C2410C;
---sbw:236px;--gw:272px;--rail:32px;--gap:8px;--ctl:36px;--r:12px;
+--sbw:236px;--gw:272px;--rail:38px;--gap:8px;--ctl:36px;--r:12px;
 --fs-label:12.5px;--fs-group:11px;--fs-num:15px;--ff:"Be Vietnam Pro","Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;
 --sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
@@ -36,9 +36,10 @@ header h1{margin:0;font-weight:700;font-size:14px;letter-spacing:.01em;overflow:
 header .school{flex:none;font-weight:600;font-size:11.5px;color:var(--ink2)}
 main{--c1:var(--sbw);--c3:var(--gw);display:grid;grid-template-columns:var(--c1) minmax(0,1fr) var(--c3);gap:var(--gap);padding:var(--gap);min-height:0;position:relative}
 .embed main{padding:var(--gap)}
-.sbClosed{--c1:var(--rail)}
-.noGraph{--c3:var(--rail)}
-.sbClosed #sb,.noGraph #gcard{display:none}
+body.sbClosed main{--c1:var(--rail)}
+body.noGraph main{--c3:var(--rail)}
+body.graphOff main{--c3:0px;grid-template-columns:var(--c1) minmax(0,1fr)}
+.sbClosed #sb,.noGraph #gcard,.graphOff #gcard,.graphOff #gOpen{display:none}
 body:not(.sbClosed) #sbOpen,body:not(.noGraph) #gOpen{display:none}
 
 /* rail: cột 32 px khi thu gọn (không đè lên sân khấu) */
@@ -123,10 +124,12 @@ html:not(.embed) #gcard{padding-bottom:62px}
 #dlg .row2 .big{padding:0 26px}
 
 /* màn thấp (điện thoại xoay ngang): cả hai cột bên là ngăn kéo; mặc định thu gọn thành rail để sân khấu ~88–90 % */
-@media (max-height:500px){
+@media (max-height:520px){
  main{--c1:var(--rail)!important;--c3:var(--rail)!important;padding:6px;gap:6px}
+ body.graphOff main{--c3:0px!important;grid-template-columns:var(--c1) minmax(0,1fr)!important}
  .rail{padding:8px 0}
- #sb,.noGraph #gcard{display:flex!important}
+ #sb,.noGraph:not(.graphOff) #gcard{display:flex!important}
+ .graphOff #gcard,.graphOff #gOpen{display:none!important}
  #sb{position:fixed;z-index:35;left:0;top:0;bottom:0;width:min(var(--sbw),84vw);border-radius:0 var(--r) var(--r) 0;padding-left:calc(10px + var(--sl));padding-top:calc(6px + var(--st));transition:transform .25s;background:rgba(255,255,255,.97)}
  .sbClosed #sb{transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility 0s .25s}
  #gcard{position:fixed;z-index:35;right:0;top:0;bottom:0;width:min(var(--gw),70vw);border-radius:var(--r) 0 0 var(--r);padding:calc(6px + var(--st)) calc(8px + var(--sr)) 8px 8px;transition:transform .25s;background:rgba(255,255,255,.97)}
@@ -138,8 +141,8 @@ html:not(.embed) #gcard{padding-bottom:62px}
 
 /* màn hẹp / dọc: một cột, ngăn kéo, đồ thị dưới sân khấu */
 @media (max-width:700px) and (orientation:portrait){
- main,.sbClosed main,.noGraph main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,42%)}
- .noGraph main{grid-template-rows:minmax(0,1fr)!important}
+ main,.sbClosed main,.noGraph main,.graphOff main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,42%)}
+ .noGraph main,.graphOff main{grid-template-rows:minmax(0,1fr)!important}
  #sbOpen{grid-column:1;grid-row:1;position:absolute;z-index:6;right:16px;bottom:58px;left:auto;top:auto;width:auto;flex-direction:row;padding:0 12px;min-height:var(--ctl)}
  #sbOpen span{writing-mode:horizontal-tb}
  #gOpen{grid-column:1;grid-row:2;flex-direction:row;min-height:var(--ctl);padding:0 12px;justify-content:center}

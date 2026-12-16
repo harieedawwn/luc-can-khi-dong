@@ -289,8 +289,8 @@ export function init(ctx) {
     u.uRes.value.copy(sz2);
     const dsc = state.get().tier === 'high' ? 1 : 0.5; u.uDepthTap.value = dsc < 1 ? 1 : 0;
     const w = Math.max(1, Math.round(sz2.x * dsc)), hgt = Math.max(1, Math.round(sz2.y * dsc));
-    if (!depthRT) { depthRT = new THREE.WebGLRenderTarget(w, hgt, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true }); }
-    else if (depthRT.width !== w || depthRT.height !== hgt) depthRT.setSize(w, hgt);
+    if (!depthRT) { depthRT = new THREE.WebGLRenderTarget(w, hgt, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true }); dFrame[1] = NaN; }
+    else if (depthRT.width !== w || depthRT.height !== hgt) { depthRT.setSize(w, hgt); dFrame[1] = NaN; }
     // re-draw only when the view changed (or every 6th frame for spinning rotors / the model sliding in)
     const me = camera.matrixWorld.elements, pe = camera.projectionMatrix.elements;
     let key = w * 7.31 + hgt * 1.17;
@@ -335,7 +335,7 @@ export function init(ctx) {
   const VT = new Float64Array(1);        // noise clock (s, slow-motion time; frozen while paused)
   function updateSheet(view, fade, dt) {
     plane.setView({ lines: view.lines * (ctx.quality ? ctx.quality.scale : 1), density: view.density });
-    const tex = dyeTexture();
+    const tex = plane.ready() ? dyeTexture() : null;
     if (!tex) { sheet.visible = false; flatSheet.visible = false; return; }
     const qs = ctx.quality ? ctx.quality.scale : 1, sq = view.smokeQ || 'auto';
     const mode = sq !== 'auto' ? sq : qs <= 0.35 ? 'flat' : state.get().tier === 'high' ? 'high' : 'low';

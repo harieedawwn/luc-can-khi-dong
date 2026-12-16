@@ -52,7 +52,11 @@ function embedHooks(scene, quality) {
   const realHidden = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden').get;
   let appHidden = false;
   Object.defineProperty(document, 'hidden', { configurable: true, get() { return appHidden || realHidden.call(document); } });
-  const setHidden = (h) => { if (h === appHidden) return; appHidden = h; document.dispatchEvent(new Event('visibilitychange')); };   // scene.js + Boot lắng nghe sự kiện này
+  const setHidden = (h) => {
+    if (h === appHidden) return;
+    appHidden = h; document.dispatchEvent(new Event('visibilitychange'));
+    if (!h) { scene.resize(); requestAnimationFrame(() => scene.resize()); }
+  };   // scene.js + Boot lắng nghe sự kiện này
   const applyTier = (t) => {
     const tier = t === 'low' ? 'low' : t === 'high' ? 'high' : t === 'medium' ? 'low' : guessTier();
     if (t === 'low' || t === 'medium' || t === 'high') userTier = t; else guessTier();
@@ -79,7 +83,7 @@ async function boot() {
   catch (e) { console.error(e); fatal('Thiết bị hoặc trình duyệt này không hỗ trợ WebGL, nên không hiển thị được ống khí động 3D. (' + (e && e.message ? e.message : e) + ')'); return; }
   state.on('change:tier', () => scene.setTier(state.get().tier));
 
-  const flow = flowM.createFlow();
+  const flow = flowM.createFlow({ sliceMs: 48 });
   // mid-plane solver on the scene's WebGL2 context (falls back to the CPU backend when float targets are missing)
   if (flow.plane) { flow.plane.attachGpu(() => createGpuBackend(scene.renderer), state.get().tier); state.on('change:tier', () => flow.plane.setTier(state.get().tier)); }
   // adaptive quality governor (frame time -> DPR, antialias, shadows, environment, glass, solver level, particle / smoke counts); it owns the solver level
@@ -244,6 +248,7 @@ async function boot() {
   window.__app = { ctx, modelview, scene, results, loadModel, tick, quality };
   window.__ready = true;
   embedHooks(scene, quality);
+  requestAnimationFrame(() => scene.resize());
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

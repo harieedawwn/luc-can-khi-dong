@@ -30,6 +30,7 @@ export function init(ctx) {
   if (!host || !library || !library.LIBRARY) return;
   if (!document.getElementById('p4-pk-css')) { const st = document.createElement('style'); st.id = 'p4-pk-css'; st.textContent = CSS; document.head.appendChild(st); }
   const entries = library.LIBRARY.filter(e => !HIDDEN.has(e.id)), cache = new Map(); // id -> {cd, url} (không giữ mô hình)
+  for (const e of entries) { const st = STATIC[e.id]; if (st && st.url) cache.set(e.id, { cd: st.cd == null ? NaN : st.cd, url: st.url }); }
   const groups = GROUP_ORDER.filter(g => entries.some(e => e.group === g));
   const entryOf = id => entries.find(e => e.id === id);
   let group = (entryOf(state.get().modelId) || entries[0]).group, token = 0, observer = null;
@@ -56,7 +57,7 @@ export function init(ctx) {
     if (busy) return; busy = true;
     try {
       while (queue.length) {
-        const job = queue.shift(); if (job.tk !== token && !job.card.isConnected) continue;
+        const job = queue.shift(); if (job.tk !== token || !job.card.isConnected) continue;
         await new Promise(r => schedule(r));
         if (cache.has(job.e.id)) { paint(job.card, job.e.id); continue; }
         const st = STATIC[job.e.id]; // ảnh dựng sẵn lúc đóng gói: không dựng mô hình lúc chạy
@@ -74,7 +75,12 @@ export function init(ctx) {
   function paint(card, id) {
     const c = cache.get(id); if (!c || !card.isConnected) return;
     const img = card.querySelector('img'), bd = card.querySelector('.badge');
-    if (c.url) { img.src = c.url; img.onload = () => img.classList.add('ok'); if (img.complete) img.classList.add('ok'); }
+    if (c.url) {
+      img.onload = () => img.classList.add('ok');
+      img.onerror = () => img.classList.remove('ok');
+      img.src = c.url;
+      if (img.complete && img.naturalWidth > 0) img.classList.add('ok');
+    }
     bd.innerHTML = Number.isFinite(c.cd) ? `C<sub>D</sub> ${fmt(c.cd)}` : 'C<sub>D</sub> —';
     bd.title = 'Hệ số cản ở 20 m/s, góc tới 0 độ, khí quyển chuẩn mực nước biển';
   }
@@ -82,20 +88,22 @@ export function init(ctx) {
 
   function renderGrid() {
     token++; queue.length = 0; if (observer) observer.disconnect(); grid.textContent = ''; grid.scrollTop = 0;
-    const sel = state.get().modelId, cards = [];
+    const sel = state.get().modelId, pending = [];
     for (const e of entries.filter(x => x.group === group)) {
       const card = document.createElement('button'); card.type = 'button'; card.className = 'pk-card'; card.dataset.id = e.id; card.title = e.note || e.name;
       card.setAttribute('aria-pressed', String(e.id === sel));
       card.innerHTML = '<span class="pk-thumb"><img alt="" decoding="async"></span><span class="pk-name"></span><span class="badge">C<sub>D</sub> …</span>';
       card.querySelector('.pk-name').textContent = e.name; card.querySelector('img').alt = e.name;
       card.addEventListener('click', () => choose(e.id));
-      grid.appendChild(card); cards.push(card);
+      grid.appendChild(card);
       if (cache.has(e.id)) paint(card, e.id);
+      else pending.push(card);
     }
+    if (!pending.length) { showNote(); return; }
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver(list => { for (const it of list) if (it.isIntersecting) { request(it.target); observer.unobserve(it.target); } }, { root: grid, rootMargin: '80px' });
-      cards.forEach(c => observer.observe(c));
-    } else cards.forEach(request);
+      pending.forEach(c => observer.observe(c));
+    } else pending.forEach(request);
     showNote();
   }
   function showNote() { const e = entryOf(state.get().modelId); note.textContent = e ? `${e.name}. ${e.note || ''}` : ''; }
