@@ -3,6 +3,8 @@
 import { G, C, FF, LAND, WIND, clamp, hash, fmt, fmtV, fmtF, vghOf } from './config.js';
 import { S } from './main.js';
 import { cdaAt } from './physics.js';
+import { SP, loadSky } from './sprites.js';
+SP.onload = () => { S.dirty = true; };
 
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -11,7 +13,7 @@ let W = 0, H = 0, lastDraw = 0, fdt = 0;
 
 /* ---------- canvas & chữ có mũi tên vectơ ---------- */
 export function fit(c) {
-  const r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+  const r = c.getBoundingClientRect(), d = Math.min({ low: 1.25, medium: 1.5, high: 2 }[S.tier] || 1.5, window.devicePixelRatio || 1);
   const w = Math.round(r.width * d), h = Math.round(r.height * d);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   c.getContext('2d').setTransform(d, 0, 0, d, 0, 0);
@@ -115,19 +117,37 @@ function cam(L, r, fs) {
 }
 
 /* ---------- cảnh nền ---------- */
+const CLN = { low: 2, medium: 3, high: 4 };
+function skyImage(L, r, cm) {                      // nền dọc 1:4: cuộn theo độ cao, vạch đất vẽ sẵn (0,935) trùng h = 0
+  const im = SP.sky; if (!im) return false;
+  const k = im.width / 1024, gy = 3830 * k, sc = Math.max(r.w / im.width, r.h * 0.86 / gy), g0 = r.y + 0.86 * r.h;
+  let Yg = cm.ground;
+  if (S.mode === 1) { const top = r.y + gy * sc; Yg = Math.max(g0 + (top - g0) * clamp(L.h / L.h0, 0, 1), cm.ground); }
+  const dw = im.width * sc, dx = r.x + (r.w - dw) / 2, dy = Yg - gy * sc;
+  ctx.drawImage(im, dx, dy, dw, im.height * sc);
+  const bot = dy + im.height * sc; if (bot < r.y + r.h) { ctx.fillStyle = C.grass; ctx.fillRect(r.x, bot - 1, r.w, r.y + r.h - bot + 1); }
+  return true;
+}
 function laneScene(L, r, k, fs) {
   const cm = cam(L, r, fs);
-  const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h); g.addColorStop(0, C.sky1); g.addColorStop(1, C.sky2);
-  ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
+  loadSky(S.tier);
+  const sprites = SP.ok && skyImage(L, r, cm);
+  if (!sprites) { const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h); g.addColorStop(0, C.sky1); g.addColorStop(1, C.sky2); ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h); }
   if (S.mode === 1) {
-    for (const [sp, p, sc, al] of [[150, 0.45, 0.65, .7], [95, 1, 1, 1]]) { // 2 tầng mây thị sai
+    const names = ['cloud-1', 'cloud-2', 'cloud-3', 'cloud-4'].slice(0, CLN[S.tier] || 3);
+    for (const [sp, p, sc, al] of [[150, 0.25, 0.65, .75], [95, 0.55, 1, 1]]) { // 2 tầng mây thị sai (0,25× / 0,55×)
       const hc = L.h * p, top = hc + (cm.objY - r.y) / cm.ppm + 80, bot = hc - (r.y + r.h - cm.objY) / cm.ppm - 80;
       ctx.globalAlpha = al;
       for (let i = Math.floor(bot / sp); i <= Math.ceil(top / sp); i++) {
         const alt = i * sp; if (alt < 110) continue;
-        const spr = CL[(i * 7 + (p < 1 ? 1 : 0)) % 3 | 0], s2 = sc * (0.75 + 0.45 * hash(i + 9));
-        const y = cm.objY + (hc - alt) * cm.ppm, x = r.x + hash(i * 3.1 + p * 17 + k * 5) * r.w - spr.width * s2 / 2;
-        ctx.drawImage(spr, x, y - spr.height * s2 / 2, spr.width * s2, spr.height * s2);
+        const s2 = sc * (0.75 + 0.45 * hash(i + 9)), y = cm.objY + (hc - alt) * cm.ppm;
+        if (sprites) {
+          const im = SP.img[names[(i * 7 + (p < .4 ? 1 : 0) + 4 * 8) % names.length]], cw = clamp(r.w * 0.5, 120, 340) * s2, ch = cw * im.height / im.width;
+          ctx.drawImage(im, r.x + hash(i * 3.1 + p * 17 + k * 5) * r.w - cw / 2, y - ch / 2, cw, ch);
+        } else {
+          const spr = CL[(i * 7 + (p < .4 ? 1 : 0)) % 3 | 0];
+          ctx.drawImage(spr, r.x + hash(i * 3.1 + p * 17 + k * 5) * r.w - spr.width * s2 / 2, y - spr.height * s2 / 2, spr.width * s2, spr.height * s2);
+        }
       }
       ctx.globalAlpha = 1;
     }
@@ -142,7 +162,7 @@ function laneScene(L, r, k, fs) {
       if (big && a > 0 && y > r.y + hh) ctx.fillText(fmt(a, 0) + ' m', r.x + 18, y);
     }
   }
-  if (cm.ground < r.y + r.h) {
+  if (!sprites && cm.ground < r.y + r.h) {
     ctx.fillStyle = C.grass; ctx.fillRect(r.x, cm.ground, r.w, r.y + r.h - cm.ground);
     ctx.fillStyle = C.grassTop; ctx.fillRect(r.x, cm.ground, r.w, 3);
   }
@@ -211,7 +231,38 @@ function drawCanopy(L, ax, ay, w, s, fx, by) {
   ctx.restore();
   return fe > 0 ? null : { x: ax - R - 4, y: ay - Ll - ry - 4, w: 2 * R + 8, h: ry * 1.2 + 8, bottom: ay - Ll + ry * 0.16 };
 }
+
+/* ---------- bản sprite (Gouache): kiện hàng + tán dù theo rig-anchors.json ---------- */
+function spriteCanopy(L, ax, ay, w, s, fx, by) {
+  const A = SP.anchors.parachuteRig.canopy, im = SP.img['canopy-open'], eo = t => 1 - (1 - t) * (1 - t);
+  const p2 = clamp((s - 0.25) / 0.9, 0, 1), u = clamp((s - 0.7) / 2.3, 0, 1), ue = eo(u);
+  const fold = fx ? clamp(fx.s / LAND.canopyFold, 0, 1) : 0, fe = fold * fold * (3 - 2 * fold);
+  const Ll = w * 2 * (0.25 + 0.75 * eo(p2)) * (1 - 0.3 * fe), Rf = w * 1.75;
+  const sx = 0.22 + 0.78 * ue + 0.06 * Math.sin(ue * Math.PI), sy0 = 0.58 + 0.42 * ue, sy = sy0 + (0.28 - sy0) * fe;
+  const cw = Rf * 2 * sx * (1 - 0.15 * fe), ch = Rf * 2 * im.height / im.width * sy;
+  const sway = (RM ? 0 : 0.11 * Math.exp(-Math.max(0, s - 1.2) / 2.2) * Math.sin(2.5 * Math.max(0, s - 0.8))) * (1 - fe);
+  const cy = -Ll + fe * (by - ay - 2 + Ll), dx = fe * (Rf * 1.05 + w * 0.15);
+  ctx.save(); ctx.translate(ax, ay); ctx.rotate(sway);
+  const x0 = dx - cw * A.pivot[0], y0 = cy - ch * A.pivot[1];
+  ctx.strokeStyle = A.cordColor; ctx.lineWidth = A.cordWidthPx; ctx.lineCap = 'round'; ctx.beginPath();   // dây vẽ TRƯỚC tán
+  for (const [qx, qy] of A.skirtAnchors) { ctx.moveTo(0, 0); ctx.lineTo(x0 + qx * cw, y0 + qy * ch); }
+  ctx.stroke();
+  ctx.drawImage(im, x0, y0, cw, ch);
+  ctx.restore();
+  return fe > 0 ? null : { x: ax - cw / 2 - 4, y: ay - Ll - ch * A.pivot[1] - 4, w: cw + 8, h: ch * A.pivot[1] + 8, bottom: ay - Ll + 2 };
+}
+function spriteCrate(L, cx, by, w, fx) {
+  const R = SP.anchors.parachuteRig, im = SP.img.crate, pk = SP.img['canopy-pack'], h = w * im.height / im.width;
+  const x = cx - w / 2, y = by - h * R.crate.groundAnchor[1], hy = y + h * R.crate.hookAnchor[1];
+  const s = L.deployT == null ? -1 : S.t - L.deployT, pw = w * 0.56, ph = pw * pk.height / pk.width, py = hy - ph * 0.8;
+  ctx.save(); ctx.fillStyle = 'rgba(15,34,51,.16)'; ctx.beginPath(); ctx.ellipse(cx, by - 1, w * .46, Math.max(2, w * .05), 0, 0, 7); ctx.fill(); ctx.restore();
+  const canopy = s >= 0 ? spriteCanopy(L, cx, hy, w, s, fx, by) : null;
+  ctx.drawImage(im, x, y, w, h);
+  ctx.drawImage(pk, cx - pw / 2, py, pw, ph);
+  return { h, top: py, canopy };
+}
 function drawCrate(L, cx, by, w, fx) {
+  if (SP.ok) return spriteCrate(L, cx, by, w, fx);
   const h = w * 0.82, x = cx - w / 2, y = by - h;
   const s = L.deployT == null ? -1 : S.t - L.deployT;
   const pw = w * 0.56, ph = h * 0.3, px = cx - pw / 2, py = y - ph - 2;
@@ -245,7 +296,27 @@ function drawCrate(L, cx, by, w, fx) {
 }
 
 /* ---------- 4 vật chế độ 2 ---------- */
+const PP = [0, 1, 2, 1];
+function spriteSmall(L, cx, by, s, k) {
+  const R = s / 2, I = SP.img;
+  if (L.kind === 'steel' || L.kind === 'glass' || L.kind === 'ball') {
+    const im = I[L.kind === 'steel' ? 'steel-ball' : L.kind === 'glass' ? 'glass-ball' : 'paper-ball'], cy = by - R;
+    ctx.save(); ctx.fillStyle = 'rgba(15,34,51,.14)'; ctx.beginPath(); ctx.ellipse(cx, by - 1, R * .8, Math.max(1.5, R * .12), 0, 0, 7); ctx.fill(); ctx.restore();
+    ctx.drawImage(im, cx - R, by - s, s, s); return { cy, half: R, w: s };
+  }
+  const w = s * 4.4, air = !(S.env === 'vac' || L.landed || RM), fl = SP.anchors.dropObjects.psheet.flutter;
+  const phi = S.t * 2 * Math.PI * fl.cycleHz + k, amp = Math.min(1, L.v / 0.8), ph = (phi / (2 * Math.PI) * 4 % 4 + 4) % 4, i0 = Math.floor(ph);
+  const f0 = air ? PP[i0] : 1, f1 = air ? PP[(i0 + 1) % 4] : 1, a1 = air ? ph - i0 : 0;
+  const dx = air ? Math.sin(phi) * fl.swayAmplitudePx * clamp(s / 16, .5, 1.2) * amp : 0, rot = air ? Math.cos(phi) * fl.maxTiltRad * 0.5 * amp : 0;
+  const ims = [I['paper-flutter-' + (f0 + 1)], I['paper-flutter-' + (f1 + 1)]], th = w * ims[0].height / ims[0].width, cy = by - th / 2;
+  ctx.save(); ctx.translate(cx + dx, cy); ctx.rotate(rot);
+  ctx.globalAlpha = 1; ctx.drawImage(ims[0], -w / 2, -th / 2, w, th);
+  if (a1 > 0.02 && f1 !== f0) { ctx.globalAlpha = a1; ctx.drawImage(ims[1], -w / 2, -ims[1].height / ims[1].width * w / 2, w, ims[1].height / ims[1].width * w); }
+  ctx.restore();
+  return { cy, half: th / 2 + 2, w };
+}
 function drawSmall(L, cx, by, s, k) {
+  if (SP.ok) return spriteSmall(L, cx, by, s, k);
   const R = s / 2;
   if (L.kind === 'steel' || L.kind === 'glass') {
     const cy = by - R, steel = L.kind === 'steel';
