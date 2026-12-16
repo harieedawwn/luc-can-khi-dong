@@ -1,7 +1,7 @@
 Status: TODO
-Needs: P08, P09, P10, P12
+Needs: P08, P09, P10, P12, P13
 Touches: only files with confirmed defects
-Model: Sonnet 5.5 · high — independent verify pass (builders don't grade their own work)
+Model: Sonnet 5.5 · medium — lean verify: mostly scripted checks, fix only confirmed defects (budget-conscious; builders' own Playwright specs already cover layout)
 Chain: no
 Deploy: yes · Screenshots: ≤12, 2 contact sheets
 Read: docs/source-docs/BRIEF-2026-12-17-tinh-gon-ui.md, docs/spec/notes.md (round 2), docs/DESIGN.md, P08–P10 Done-when lists, skill web-ui-multidevice (device checker)
