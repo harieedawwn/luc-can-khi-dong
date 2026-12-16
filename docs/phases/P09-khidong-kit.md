@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-16T17:36Z
 Needs: —
 Touches: apps/khi-dong/src/ui/** (not flowlegend.js), apps/khi-dong/src/styles.css, apps/khi-dong/index.html, apps/khi-dong/src/main.js (UI wiring, particles removal), apps/khi-dong/src/state.js (view.colorBy default), apps/khi-dong/src/render/particles.js (delete), apps/khi-dong/test/** (UI expectations only)
 Model: Sonnet 5.5 · medium — the preview + keep-list make it execution against a spec; P11 (high) catches misses
