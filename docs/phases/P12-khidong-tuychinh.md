@@ -1,4 +1,4 @@
-Status: CLAIMED 22:52Z
+Status: DONE
 Needs: P09, P10
 Touches: apps/khi-dong/src/ui/controls.js, apps/khi-dong/src/ui/shell.js (left-card layout only), apps/khi-dong/src/state.js (new view.arrowScale default only), apps/khi-dong/src/render/modelview.js (arrow scale only), apps/khi-dong/src/render/vectors.js (only if flow 'vectors' needs re-enabling), apps/khi-dong/test/khidong-kit.spec.mjs
 Model: Sonnet 5.5 · medium — all state keys and renderers already exist; this is UI wiring against a precise list
@@ -30,3 +30,4 @@ Round-2 cut too much: the teacher still wants to tweak the smoke and arrows. Bri
 - [ ] Each control changes state AND the picture: contact sheet of 6 states on one model (colour swatch Đỏ with Màu tốc độ off, density 0,3 vs 1, lines 8 vs 24, Mũi tên gió, arrowScale 2×, Lưới 3D); reload keeps the saved values; «Đặt lại tuỳ chỉnh» restores defaults.
 - [ ] Font ≥ 11 px everywhere; no horizontal scroll at 667×375 (drawer layout).
 ## Log
+- DONE: «Tuỳ chỉnh» (kit-more) in controls.js: Kiểu dòng khí, 5 swatch (disabled + hint khi Màu tốc độ bật), 4 slider, Giá phun, Cỡ mũi tên (view.arrowScale, modelview.js nhân arrowLen + re-apply khi đổi), Cận cảnh/Phía sau, Đặt lại; lưu localStorage `khidong.tuychinh.v1`. «Thêm» + Tốc độ phát. Heatmap seg «Bản đồ thân». Chip nhóm mô hình thành 1 hàng cuộn ngang (styles.css) để «Hiển thị»+«Góc nhìn» vừa 1366×768. Thêm `.kit-swatch*` vào shell/ui-kit.css. vectors.js không cần sửa (flow 'vectors' chạy sẵn). Spec test/khidong-kit.spec.mjs mở rộng; 9 trạng thái contact sheet đều đổi hình; reload giữ giá trị.

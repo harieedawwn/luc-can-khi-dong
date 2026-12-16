@@ -71,6 +71,57 @@ for (const [w, h] of [[667, 375], [915, 412], [1366, 768], [1920, 1080]]) {
   ok(`${tag} bộ chọn không có plane_glider/teardrop/capsule`, ids.length > 5 && !ids.some(i => ['plane_glider', 'teardrop', 'capsule'].includes(i)), ids.join(','));
   await page.evaluate(() => document.querySelector('.pk .kit-chip').click());
 
+
+  /* P12: «Hiển thị» + «Góc nhìn» + chân thẻ thấy hết không cần cuộn; «Tuỳ chỉnh» */
+  await openLeft();
+  const rects = await page.evaluate(() => {
+    const r = n => { const b = n.getBoundingClientRect(); return { t: b.top, b: b.bottom, l: b.left, r: b.right }; };
+    const body = document.querySelector('.kit-card--left .kit-card__body'), foot = document.querySelector('#foot');
+    const labels = [...document.querySelectorAll('#dock .kit-sec__label')].map(n => n.textContent);
+    const heat = document.querySelector('[aria-label="Bản đồ thân"]'), cam = document.querySelector('[aria-label="Góc nhìn"]');
+    const summ = [...document.querySelectorAll('#dock summary')].map(n => n.textContent);
+    return { foot: r(foot), heat: r(heat), cam: r(cam), body: r(body), scroll: body.scrollHeight - body.clientHeight, labels, summ };
+  });
+  ok(`${tag} thẻ trái: có «Tuỳ chỉnh» rồi «Thêm»`, rects.summ.join('|') === 'Tuỳ chỉnh|Thêm', rects.summ.join('|'));
+  if (!phone) {
+    ok(`${tag} «Hiển thị»+«Góc nhìn» thấy không cần cuộn`, rects.heat.b <= rects.body.b && rects.cam.b <= rects.body.b && rects.cam.b <= rects.foot.t, JSON.stringify(rects));
+  }
+  await page.evaluate(() => { document.querySelector('#dock details').open = true; });
+  await page.waitForTimeout(150);
+  const tn = await page.evaluate(() => {
+    const d = document.querySelector('#dock details'), ctl = d.querySelectorAll('button, input'), foot = document.querySelector('#foot').getBoundingClientRect();
+    const b = document.querySelector('.kit-card--left .kit-card__body'); b.scrollTop = b.scrollHeight;
+    const inter = [...ctl].filter(n => { const r = n.getBoundingClientRect(); return r.bottom > foot.top && r.top < foot.bottom && r.width; }).length;
+    return { n: ctl.length, inter };
+  });
+  ok(`${tag} «Tuỳ chỉnh» ≥ 9 điều khiển`, tn.n >= 9, String(tn.n));
+  ok(`${tag} chân thẻ không đè điều khiển (sau khi cuộn hết)`, tn.inter === 0, String(tn.inter));
+  const tu = await audit(page);
+  ok(`${tag} «Tuỳ chỉnh» không tràn, nhãn một dòng, chữ ≥ 11`, tu.over.length + tu.wrap.length + tu.small.length === 0, tu.over.concat(tu.wrap, tu.small).join('; '));
+  /* mỗi điều khiển đổi state */
+  const chg = await page.evaluate(async () => {
+    const st = window.__app.ctx.state, d = document.querySelector('#dock details'), wait = () => new Promise(r => setTimeout(r, 40));
+    const out = {};
+    const click = (sel, i) => d.querySelectorAll(sel)[i].click();
+    st.set({ view: { ...st.get().view, colorBy: 'none' } }); await wait();
+    click('.kit-swatch', 1); await wait(); out.color = st.get().view.smokeColor;
+    const sl = (label, v) => { const i = d.querySelector(`input[aria-label="${label}"]`); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+    sl('Độ đậm', 0.3); sl('Số dòng khói', 8); sl('Độ trải', 0.5); sl('Cỡ mũi tên lực', 2); await wait();
+    const v = st.get().view; out.sl = [v.density, v.lines, v.smokeSpread, v.arrowScale].join();
+    d.querySelector('[aria-label="Giá phun khói"] button:nth-child(2)').click(); out.rake = st.get().view.rake;
+    d.querySelector('[aria-label="Kiểu dòng khí"] button:nth-child(2)').click(); out.flow = st.get().view.flow;
+    d.querySelector('[aria-label="Góc nhìn thêm"] button:nth-child(1)').click(); out.cam = st.get().camera;
+    out.saved = localStorage.getItem('khidong.tuychinh.v1');
+    [...d.querySelectorAll('button.kit-btn')].find(b => b.textContent === 'Đặt lại tuỳ chỉnh').click(); await wait();
+    const w = st.get().view; out.reset = [w.flow, w.smokeColor, w.density, w.lines, w.smokeSpread, w.rake, w.arrowScale].join();
+    st.set({ view: { ...st.get().view, colorBy: 'speed' } });
+    return out;
+  });
+  ok(`${tag} swatch/slider/seg đổi state`, chg.color === 'red' && chg.sl === '0.3,8,0.5,2' && chg.rake === 'grid' && chg.flow === 'vectors' && chg.cam === 'close', JSON.stringify(chg));
+  ok(`${tag} lưu localStorage`, /"lines":8/.test(chg.saved || ''), chg.saved);
+  ok(`${tag} «Đặt lại tuỳ chỉnh» về mặc định`, chg.reset === 'smoke,white,0.7,24,1,plane,1', chg.reset);
+  await page.evaluate(() => { document.querySelector('#dock details').open = false; document.querySelector('.kit-app').dataset.drawer = ''; });
+
   /* số liệu */
   await page.evaluate(() => { document.querySelector('.kit-app').dataset.drawer = ''; });
   await openRight(); await page.waitForTimeout(500);

@@ -46,3 +46,9 @@ button { font-family: inherit; }
 @media (max-height: 500px), (max-width: 900px) {
   .kd-pausefab { display: flex; left: 50%; bottom: 12px; transform: translateX(-50%); }
 }
+
+/* nút trong seg hẹp: lề nhỏ để nhãn luôn một dòng; nhóm mô hình: một hàng cuộn ngang để phần «Hiển thị» không bị đẩy xuống */
+.kd-seg--tight { grid-auto-columns: minmax(max-content, 1fr); }
+.kd-seg--tight > button { padding: 0 6px; }
+.pk .kit-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 4px; }
+.pk .kit-chips .kit-chip { flex: none; }

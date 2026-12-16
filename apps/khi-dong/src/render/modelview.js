@@ -218,9 +218,11 @@ export function init(ctx) {
   const aD = makeArrow(ARROW_COL.drag), aL = makeArrow(ARROW_COL.lift);
   const lD = makeLabel('F', 'cản', ARROW_COL.drag), lL = makeLabel('F', 'nâng', ARROW_COL.lift);
   let forcesOn = true, arrowsReset = true, liftSign = 1, tgtD = 0, tgtL = 0;
-  const arrowLen = (F) => { F = Math.abs(F); return F > 0 && F === F ? ARROW_MAX * Math.log(1 + F / F0) * ARROW_NORM : 0; };
+  const arrowLen = (F) => { F = Math.abs(F); const k = Math.max(0.5, Math.min(2, state.get().view.arrowScale || 1)); return F > 0 && F === F ? ARROW_MAX * Math.log(1 + F / F0) * ARROW_NORM * k : 0; };
 
+  let lastRes = null, lastScale = 1;
   function setForces(res) {
+    lastRes = res; lastScale = state.get().view.arrowScale || 1;
     forcesOn = state.get().view.forces !== false;
     if (!res) { tgtD = tgtL = 0; return; }
     tgtD = arrowLen(res.FD); tgtL = arrowLen(res.FL); liftSign = res.FL < 0 ? -1 : 1;
@@ -295,5 +297,6 @@ export function init(ctx) {
     }
   }
 
+  state.on('change:view', () => { if (lastRes && (state.get().view.arrowScale || 1) !== lastScale) setForces(lastRes); });
   return { setModel, applyHeatmap, setForces, update, get view() { return cur; }, get box() { return { x0: ext.xmin, x1: ext.xmax }; }, get fields() { return lastFields; } };
 }

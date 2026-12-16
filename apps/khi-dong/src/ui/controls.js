@@ -7,6 +7,15 @@ import * as flowlegend from './flowlegend.js';
 const CAMERAS = [{ value: 'overview', label: 'Nghiêng' }, { value: 'side', label: 'Bên cạnh' }, { value: 'top', label: 'Từ trên' }];
 const HEATMAPS = [{ value: 'off', label: 'Tắt' }, { value: 'pressure', label: 'Áp suất' }, { value: 'friction', label: 'Ma sát' }];
 const AIRS = [{ value: 'ground', label: 'Ở mặt đất' }, { value: 'high', label: 'Trên cao' }];
+const FLOWS = [{ value: 'smoke', label: 'Khói' }, { value: 'vectors', label: 'Mũi tên gió' }, { value: 'off', label: 'Tắt' }];
+const COLORS = [['white', 'Trắng'], ['red', 'Đỏ'], ['blue', 'Xanh'], ['orange', 'Cam'], ['multi', 'Đa sắc']];
+const HEX = { white: '#EDEBE6', red: '#D23A2E', blue: '#2F6FD0', orange: '#E8862A' };
+const RAKES = [{ value: 'plane', label: 'Mặt phẳng' }, { value: 'grid', label: 'Lưới 3D' }];
+const CAMS2 = [{ value: 'close', label: 'Cận cảnh' }, { value: 'wake', label: 'Phía sau' }];
+const RATES = [{ value: '0.25', label: '0,25×' }, { value: '0.5', label: '0,5×' }, { value: '1', label: '1×' }];
+const TUNE_DEFAULT = { flow: 'smoke', smokeColor: 'white', density: 0.7, lines: 24, smokeSpread: 1, rake: 'plane', arrowScale: 1 };
+const SAVED_VIEW = ['smokeColor', 'density', 'smokeSpread', 'lines', 'rake', 'arrowScale'];
+const STORE_KEY = 'khidong.tuychinh.v1';
 const SOUND = [{ value: 'on', label: 'Bật' }, { value: 'off', label: 'Tắt' }];
 const HIGH_H = 5000;     // «Trên cao»: 5 km (không khí loãng hơn nên lực nhỏ hơn)
 
@@ -51,7 +60,7 @@ export function init(ctx) {
   const cSmoke = chip('Dòng khói', on => { play('toggle'); setView({ flow: on ? 'smoke' : 'off' }); });
   const cColor = chip('Màu tốc độ', on => { play('toggle'); setView({ colorBy: on ? 'speed' : 'none' }); });
   const cForce = chip('Vectơ lực', on => { play('toggle'); setView({ forces: on }); });
-  const heatSeg = seg({ label: 'Bản đồ trên thân', items: HEATMAPS, onChange: v => { play('toggle'); setView({ heatmap: v }); } });
+  const heatSeg = seg({ class: 'kd-seg--tight', label: 'Bản đồ thân', items: HEATMAPS, onChange: v => { play('toggle'); setView({ heatmap: v }); } });
   const camSeg = seg({ label: 'Góc nhìn', items: CAMERAS, onChange: v => { play('toggle'); setCamera(v); } });
 
   /* ---------- Thêm ---------- */
@@ -60,20 +69,53 @@ export function init(ctx) {
     const h = v === 'high' ? HIGH_H : 0, a = atmo.air({ mode: 'altitude', h });
     state.set({ env: { mode: 'altitude', h, T: a.T, p: a.p } });
   } });
+  const rateSeg = seg({ label: 'Tốc độ phát', items: RATES, onChange: v => { play('toggle'); setView({ rate: +v }); } });
   const soundSeg = seg({ label: 'Âm thanh', items: SOUND, onChange: v => state.set({ sound: v === 'on' }) });
   const more = el('details', { class: 'kit-more' }, [
     el('summary', { text: 'Thêm' }),
     el('div', { class: 'kit-more__body' }, [
       el('div', { class: 'kit-sec' }, [el('span', { class: 'kit-sec__label', text: 'Môi trường' }), airSeg.el]),
-      el('div', { class: 'kit-sec' }, [el('span', { class: 'kit-sec__label', text: 'Âm thanh' }), soundSeg.el])
+      el('div', { class: 'kit-sec' }, [el('span', { class: 'kit-sec__label', text: 'Âm thanh' }), soundSeg.el]),
+      el('div', { class: 'kit-sec' }, [el('span', { class: 'kit-sec__label', text: 'Tốc độ phát' }), rateSeg.el])
+    ])
+  ]);
+
+  /* ---------- Tuỳ chỉnh ---------- */
+  const flowSeg = seg({ class: 'kd-seg--tight', label: 'Kiểu dòng khí', items: FLOWS, onChange: v => { play('toggle'); setView({ flow: v }); } });
+  const swBtns = COLORS.map(([v, name]) => {
+    const b = el('button', { type: 'button', class: 'kit-swatch' + (v === 'multi' ? ' kit-swatch--multi' : ''), title: name, 'aria-label': name, 'aria-pressed': 'false', style: HEX[v] ? '--sw:' + HEX[v] : null });
+    b.addEventListener('click', () => { play('toggle'); setView({ smokeColor: v }); }); return [v, b];
+  });
+  const swHint = el('span', { class: 'kd-sub', text: 'Đang tô theo tốc độ' });
+  const mkSl = (label, key, min, max, step, dec, unit = '') => slider({
+    label, min, max, step, value: state.get().view[key],
+    format: v => fmtNum(v, dec) + unit, onInput: v => setView({ [key]: v })
+  });
+  const slDen = mkSl('Độ đậm', 'density', 0.1, 1, 0.05, 2), slLines = mkSl('Số dòng khói', 'lines', 6, 24, 1, 0),
+    slSpread = mkSl('Độ trải', 'smokeSpread', 0, 2, 0.1, 1), slArrow = mkSl('Cỡ mũi tên lực', 'arrowScale', 0.5, 2, 0.1, 1, '×');
+  const rakeSeg = seg({ label: 'Giá phun khói', items: RAKES, onChange: v => { play('toggle'); setView({ rake: v }); } });
+  const cam2Seg = seg({ label: 'Góc nhìn thêm', items: CAMS2, onChange: v => { play('toggle'); setCamera(v); } });
+  const tuneReset = el('button', { type: 'button', class: 'kit-btn' }, 'Đặt lại tuỳ chỉnh');
+  tuneReset.addEventListener('click', () => { play('tap'); setView({ ...TUNE_DEFAULT }); });
+  const tune = el('details', { class: 'kit-more' }, [
+    el('summary', { text: 'Tuỳ chỉnh' }),
+    el('div', { class: 'kit-more__body' }, [
+      el('div', { class: 'kit-sec' }, [el('span', { class: 'kit-sec__label', text: 'Kiểu dòng khí' }), flowSeg.el]),
+      el('div', { class: 'kit-sec' }, [el('span', { class: 'kit-sec__label', text: 'Màu khói' }), el('div', { class: 'kit-swatches' }, swBtns.map(x => x[1])), swHint]),
+      slDen.el, slLines.el, slSpread.el,
+      el('div', { class: 'kit-sec' }, [el('span', { class: 'kit-sec__label', text: 'Giá phun khói' }), rakeSeg.el]),
+      slArrow.el,
+      el('div', { class: 'kit-sec' }, [el('span', { class: 'kit-sec__label', text: 'Góc nhìn thêm' }), cam2Seg.el]),
+      tuneReset
     ])
   ]);
 
   const sec = (label, ...kids) => el('div', { class: 'kit-sec' }, [label ? el('span', { class: 'kit-sec__label', text: label }) : null, ...kids]);
   dock.append(
     el('div', { class: 'kit-sec', 'data-guide': 'speed' }, [uSl.el, kmh, aSl.el]),
-    sec('Hiển thị', el('div', { class: 'kit-chips' }, [cSmoke, cColor, cForce]), el('span', { class: 'kit-sec__label', text: 'Bản đồ trên thân' }), heatSeg.el),
+    sec('Hiển thị', el('div', { class: 'kit-chips' }, [cSmoke, cColor, cForce]), el('span', { class: 'kit-sec__label', text: 'Bản đồ thân' }), heatSeg.el),
     sec('Góc nhìn', camSeg.el),
+    tune,
     more
   );
 
@@ -89,7 +131,7 @@ export function init(ctx) {
   resetBtn.addEventListener('click', () => {
     play('tap');
     state.set({ U: 20, alphaDeg: 0 });
-    setView({ flow: 'smoke', colorBy: 'speed', heatmap: 'off', forces: true, paused: false, rate: 1 });
+    setView({ ...TUNE_DEFAULT, colorBy: 'speed', heatmap: 'off', forces: true, paused: false, rate: 1 });
     setCamera('overview');
   });
   foot.append(pauseMain, resetBtn);
@@ -97,6 +139,15 @@ export function init(ctx) {
   const paintPause = p => {
     for (const b of [pauseMain, pauseFab]) { b.replaceChildren(icon(p ? 'play' : 'pause'), el('span', { text: p ? 'Chạy gió' : 'Tạm dừng gió' })); b.setAttribute('aria-pressed', String(p)); }
   };
+
+  /* ---------- lưu Tuỳ chỉnh ---------- */
+  function save() {
+    try { const v = state.get().view, o = {}; for (const k of SAVED_VIEW) o[k] = v[k]; localStorage.setItem(STORE_KEY, JSON.stringify(o)); } catch (e) { /* không có bộ nhớ */ }
+  }
+  try {
+    const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (d && typeof d === 'object') { const v = {}; for (const k of SAVED_VIEW) if (typeof d[k] === 'number' || typeof d[k] === 'string') v[k] = d[k]; setView(v); }
+  } catch (e) { /* bỏ qua */ }
 
   /* ---------- đồng bộ từ state ---------- */
   function syncWind() {
@@ -110,6 +161,12 @@ export function init(ctx) {
     cSmoke.set(v.flow === 'smoke'); cColor.set(v.colorBy !== 'none'); cForce.set(!!v.forces);
     heatSeg.set(v.heatmap || 'off'); camSeg.set(st.camera);
     airSeg.set(st.env && st.env.h > 0 ? 'high' : 'ground'); soundSeg.set(st.sound === false ? 'off' : 'on');
+    flowSeg.set(v.flow); rakeSeg.set(v.rake); cam2Seg.set(st.camera); rateSeg.set(String(v.rate ?? 1));
+    const speed = v.colorBy !== 'none';
+    for (const [k, b] of swBtns) { b.setAttribute('aria-pressed', String(v.smokeColor === k)); b.disabled = speed; }
+    swHint.hidden = !speed;
+    slDen.set(v.density); slLines.set(v.lines); slSpread.set(v.smokeSpread); slArrow.set(v.arrowScale ?? 1);
+    save();
     paintPause(!!v.paused);
     flowlegend.setVisible(v.flow === 'smoke' && v.colorBy !== 'none');
   }

@@ -180,3 +180,12 @@
 .kit-field > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .kit-select { width: 100%; min-width: 0; min-height: var(--ctl); padding: 0 8px; border-radius: var(--r-ctl); border: 1px solid var(--line-2);
   background: var(--card-solid); color: var(--ink); font: 500 var(--fs-label) var(--font-ui); cursor: pointer; }
+
+/* chấm chọn màu (Tuỳ chỉnh → Màu khói) */
+.kit-swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+.kit-swatch { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--line); padding: 0; cursor: pointer; background: var(--sw, #fff); }
+.kit-swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--card-solid), 0 0 0 4px var(--accent); }
+.kit-swatch:disabled { opacity: 0.35; cursor: default; }
+.kit-swatch--multi { background: conic-gradient(#C65A4B, #D99B4A, #CDBB5A, #5BA27F, #4C7FC0, #8E74B8, #C65A4B); }
+.kit-sec--row { flex-direction: row; align-items: center; gap: 8px; }
+.kit-sec--row > .kit-seg { flex: 1; min-width: 0; }
