@@ -1,15 +1,16 @@
 // Trạng thái S, gắn sự kiện giao diện, phím tắt, toàn màn hình, vòng lặp bước cố định.
-import { DEFAULTS, DT, MAX_FRAME_DT, SLOW, SPEED, CD_CANOPY, CDA_CRATE, OBJ, fmt, fmtV, vghOf } from './config.js';
+import { DEFAULTS, DT, MAX_FRAME_DT, SLOW, SPEED, CD_CANOPY, CDA_CRATE, OBJ, fmt, fmtV, vghOf, clamp } from './config.js';
 import { build, step, forces, deploy } from './physics.js';
 import { drawStage, animating } from './renderer.js';
-import { drawGraph, legendHTML, pin, setBig } from './graph.js';
+import { drawGraph, legendHTML, pin, setBig, ic } from './graph.js';
 import { sfxInit, sfxWind } from './audio.js';
 
 export const S = { ...DEFAULTS, running: false, started: false, done: false, t: 0, lanes: [], pins: [], topPad: 0, rate: SPEED, dirty: true };
 
 const $ = id => document.getElementById(id);
 const body = document.body;
-const isShort = () => innerHeight < 500;
+const isShort = () => innerHeight < 500 || innerWidth < 700;
+const hb = () => { const h = document.querySelector('header'), b = h ? h.getBoundingClientRect().bottom : 0; document.documentElement.style.setProperty('--hb', Math.max(0, b) + 'px'); };
 
 /* ---------- đồng bộ giao diện với S ---------- */
 const btns = [...document.querySelectorAll('[data-mode],[data-sub],[data-env],[data-tab]')];
@@ -18,20 +19,21 @@ function ui() {
   btns.forEach(b => { const k = b.dataset; b.setAttribute('aria-pressed', k.mode ? +k.mode === S.mode : k.sub ? k.sub === S.sub : k.env ? k.env === S.env : k.tab === S.tab); });
   $('segSub').classList.toggle('hid', S.mode !== 1); $('segEnv').classList.toggle('hid', S.mode !== 2); $('pairRow').classList.toggle('hid', S.mode !== 2);
   $('xM').classList.toggle('hid', S.mode !== 1); $('xS').classList.toggle('hid', S.mode !== 1); $('xH').classList.toggle('hid', S.mode !== 1 || S.sub !== 'split');
-  const play = S.running ? '⏸ Tạm dừng' : S.done ? '▶ Thả lại' : S.started ? '▶ Tiếp tục' : '▶ Thả';
-  $('btnPlay').textContent = play; $('mPlay').textContent = play;
+  const play = (S.running ? ic('pause') : ic('play')) + '<span>' + (S.running ? 'Tạm dừng' : S.done ? 'Thả lại' : S.started ? 'Tiếp tục' : 'Thả') + '</span>';
+  $('btnPlay').innerHTML = play; $('mPlay').innerHTML = play;
   $('btnStep').classList.toggle('hid', !(S.started && !S.running && !S.done));
   $('btnChute').classList.toggle('hid', S.mode !== 1); $('mChute').classList.toggle('hid', !(S.mode === 1 && S.sub === 'single'));
   $('btnChute').disabled = $('mChute').disabled = !canChute();
-  $('btnChute').textContent = S.sub === 'split' ? 'Tự bung dù ở ' + fmt(Math.min(S.autoH, S.h1 - 50), 0) + ' m' : S.lanes[0]?.deployT != null ? 'ĐÃ BUNG DÙ' : 'BUNG DÙ';
+  $('btnChute').textContent = S.sub === 'split' ? 'Tự bung dù ở ' + fmt(Math.min(S.autoH, S.h1 - 50), 0) + '\u00a0m' : S.lanes[0]?.deployT != null ? 'ĐÃ BUNG DÙ' : 'BUNG DÙ';
   for (const [id, k] of [['swVec', 'vec'], ['swGraph', 'graph'], ['swSlow', 'slow'], ['swFhl', 'fhl'], ['swSfx', 'sfx']]) $(id).setAttribute('aria-checked', S[k]);
   body.classList.toggle('noGraph', !S.graph); pad();
   const hs = $('hSl'), m1 = S.mode === 1;
   Object.assign(hs, m1 ? { min: S.h1Min, max: S.h1Max, step: S.h1Step } : { min: S.h2Min, max: S.h2Max, step: S.h2Step }); hs.value = m1 ? S.h1 : S.h2;
-  $('hOut').textContent = fmt(m1 ? S.h1 : S.h2, 0) + ' m';
-  $('mSl').value = S.m; $('mOut').textContent = fmt(S.m, 0) + ' kg';
-  $('sSl').value = S.area; $('sOut').textContent = fmt(S.area, 1) + ' m²';
-  $('aSl').value = S.autoH; $('aOut').textContent = fmt(S.autoH, 0) + ' m';
+  $('hOut').textContent = fmt(m1 ? S.h1 : S.h2, 0) + '\u00a0m';
+  $('mSl').value = S.m; $('mOut').textContent = fmt(S.m, 0) + '\u00a0kg';
+  $('sSl').value = S.area; $('sOut').textContent = fmt(S.area, 1) + '\u00a0m²';
+  const aMax = Math.max(200, S.h1 - 50); S.autoH = clamp(S.autoH, 200, aMax);
+  Object.assign($('aSl'), { min: 200, max: aMax, step: 50 }); $('aSl').value = S.autoH; $('aOut').textContent = fmt(S.autoH, 0) + '\u00a0m';
   $('hint').innerHTML = m1 ? `v<sub>gh1</sub> = ${fmtV(vghOf(S.m, CDA_CRATE))} m/s (chưa mở dù)<br>v<sub>gh2</sub> = ${fmtV(vghOf(S.m, CD_CANOPY * S.area))} m/s (đã mở dù)`
     : S.env === 'vac' ? 'Chân không: mọi vật rơi với a = g = 9,8 m/s²'
     : `v<sub>gh</sub>: A = ${fmtV(vghOf(OBJ[S.A].m, OBJ[S.A].cda))} m/s · B = ${fmtV(vghOf(OBJ[S.B].m, OBJ[S.B].cda))} m/s`;
@@ -88,7 +90,7 @@ $('bigBtn').onclick = () => setBig(!$('gcard').classList.contains('big'));
 $('sbClose').onclick = () => setSb(false); $('sbOpen').onclick = () => setSb(true);
 $('stage').addEventListener('pointerdown', () => { if (isShort() && !body.classList.contains('sbClosed')) setSb(false); });
 addEventListener('keydown', e => {
-  if (['INPUT', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.repeat || !$('dlg').classList.contains('hid') || e.target.closest?.('input,select,textarea,[contenteditable]')) return;
   if (e.code === 'Space') { e.preventDefault(); play(); } else if (e.key === 'b' || e.key === 'B') chute(); else if (e.key === 'Escape') setBig(false);
 });
 
@@ -120,7 +122,8 @@ function frame(nowMs) {
 }
 const ro = new ResizeObserver(() => { S.dirty = true; });
 ro.observe($('stage')); ro.observe($('gwrap'));
-addEventListener('resize', () => { if (isShort()) setSb(false); S.dirty = true; });
+addEventListener('resize', () => { hb(); if (isShort()) setSb(false); S.dirty = true; });
+hb();
 setSb(!isShort());
 document.fonts?.ready.then(() => { S.dirty = true; });
 reset(); raf = requestAnimationFrame(frame);

@@ -3,6 +3,7 @@ import { G, C, FF, clamp, fmt, fmtV, fmtF, vghOf } from './config.js';
 import { S } from './main.js';
 import { fit, rich } from './renderer.js';
 
+export const ic = (n, c = '') => `<svg class="ic${c ? ' ' + c : ''}" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-${n}"/></svg>`;
 const gc = document.getElementById('gc'), gx = gc.getContext('2d');
 const nice = raw => { const p = 10 ** Math.floor(Math.log10(raw || 1)), m = raw / p; return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p; };
 const tickFmt = (v, st) => fmt(v, st >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(st))));
@@ -39,11 +40,11 @@ export function drawGraph() {
     for (const l of S.lanes) {
       const vs = [[vghOf(l.m, l.cda1), l.cda2 != null ? '#vgh1' : '#vgh']];
       if (l.cda2 != null) vs.push([vghOf(l.m, l.cda2), '#vgh2']);
-      for (const [v, n] of vs) { const key = v.toFixed(3); if (seen[key] || v > yMax * 1.02) continue; seen[key] = 1; refs.push({ y: v, lab: n + ' = ' + fmtV(v) + ' m/s', col: l.color }); }
+      for (const [v, n] of vs) { const key = v.toFixed(3); if (seen[key] || v > yMax * 1.02) continue; seen[key] = 1; refs.push({ y: v, lab: n + ' = ' + fmtV(v) + '\u00a0m/s', col: l.color }); }
     }
   }
-  if (ch === 'f') for (const l of S.lanes) refs.push({ y: l.m * G, lab: 'P = ' + fmtF(l.m * G) + ' N', col: l.color });
-  if (ch === 'a') refs.push({ y: G, lab: 'g = 9,8 m/s²', col: C.ink2 });
+  if (ch === 'f') for (const l of S.lanes) refs.push({ y: l.m * G, lab: 'P = ' + fmtF(l.m * G) + '\u00a0N', col: l.color });
+  if (ch === 'a') refs.push({ y: G, lab: 'g = 9,8\u00a0m/s²', col: C.ink2 });
   const xs = nice(tMax / 5); tMax = Math.ceil(tMax * 1.04 / xs) * xs;
   const ys = nice(((yMax - yMin) || 1) / 5); yMax = Math.ceil(yMax / ys - 1e-9) * ys; yMin = yMin < 0 ? Math.floor(yMin * 1.03 / ys) * ys : 0;
   const X = t => x0 + t / tMax * (x1 - x0), Y = v => y1 - (v - yMin) / (yMax - yMin) * (y1 - y0);
@@ -92,6 +93,6 @@ export function pin() {
 /** Bật/tắt phóng to đồ thị toàn vùng. */
 export function setBig(on) {
   document.getElementById('gcard').classList.toggle('big', on);
-  const b = document.getElementById('bigBtn'); b.textContent = on ? '⤡' : '⤢'; b.setAttribute('aria-label', on ? 'Thu nhỏ đồ thị' : 'Phóng to đồ thị');
+  const b = document.getElementById('bigBtn'); b.innerHTML = ic(on ? 'collapse' : 'expand'); b.setAttribute('aria-label', on ? 'Thu nhỏ đồ thị' : 'Phóng to đồ thị');
   S.dirty = true;
 }

@@ -15,7 +15,7 @@
 <header><h1>THÍ NGHIỆM MÔ PHỎNG LỰC CẢN KHÔNG KHÍ</h1><div class="school">TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)</div></header>
 <main>
 <aside id="sb" class="card" aria-label="Bảng điều khiển">
- <div class="sbhead"><span>Điều khiển</span><button class="icon" id="sbClose" aria-label="Thu gọn bảng điều khiển" title="Thu gọn">&lt;</button></div>
+ <div class="sbhead"><span>Điều khiển</span><button class="icon" id="sbClose" aria-label="Thu gọn bảng điều khiển" title="Thu gọn"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-collapse"/></svg></button></div>
  <section class="grp">
   <div class="tabs"><button data-mode="1">1. Thả dù</button><button data-mode="2">2. So sánh vật rơi</button></div>
   <div class="seg" id="segSub"><button data-sub="single">Thả đơn</button><button data-sub="split">Song song</button></div>
@@ -23,10 +23,10 @@
   <div class="pair hid" id="pairRow"><label>Vật A<select id="selA"></select></label><label>Vật B<select id="selB"></select></label></div>
  </section>
  <section class="grp">
-  <button class="big primary" id="btnPlay">▶ Thả</button>
-  <button class="big hid" id="btnStep">&gt;| +0,1 s</button>
+  <button class="big primary" id="btnPlay"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-play"/></svg><span>Thả</span></button>
+  <button class="big hid" id="btnStep"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-step-forward"/></svg><span>+0,1 s</span></button>
   <button class="big chute" id="btnChute">BUNG DÙ</button>
-  <button class="big" id="btnReset">↺ Đặt lại</button>
+  <button class="big" id="btnReset"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-reset"/></svg><span>Đặt lại</span></button>
  </section>
  <section class="grp">
   <button class="sw" role="switch" id="swVec" aria-checked="true">Vector lực<i></i></button>
@@ -38,7 +38,7 @@
   <input type="range" id="hSl">
   <div class="hint" id="hint"></div>
  </section>
- <details id="more"><summary>Mở rộng ▾</summary>
+ <details id="more"><summary>Mở rộng <svg class="ic chev" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-chevron-down"/></svg></summary>
   <div class="grp">
    <div id="xM"><label class="sl" for="mSl"><span>Khối lượng m</span><output id="mOut"></output></label><input type="range" id="mSl" min="20" max="100" step="1"></div>
    <div id="xS"><label class="sl" for="sSl"><span>Diện tích tán dù S</span><output id="sOut"></output></label><input type="range" id="sSl" min="8" max="30" step="0.2"><div class="hint">C<sub>D</sub> = 1,4 ⇒ C<sub>D</sub>A = 1,4·S</div></div>
@@ -51,20 +51,20 @@
 
 <section id="stage">
  <canvas id="cv" aria-label="Vùng mô phỏng"></canvas>
- <button id="sbOpen" class="floating" aria-label="Mở bảng điều khiển">☰ Điều khiển</button>
+ <button id="sbOpen" class="floating" aria-label="Mở bảng điều khiển"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-menu"/></svg><span>Điều khiển</span></button>
  <div id="pill" class="floating"></div>
- <button id="gOpen" aria-label="Mở đồ thị">Đồ thị &lt;</button>
- <div id="mini" class="floating"><button class="big primary" id="mPlay">▶ Thả</button><button class="big chute" id="mChute">BUNG DÙ</button><button class="big" id="mReset" aria-label="Đặt lại">↺</button></div>
+ <button id="gOpen" aria-label="Mở đồ thị"><span>Đồ thị</span><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-expand"/></svg></button>
+ <div id="mini" class="floating"><button class="big primary" id="mPlay"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-play"/></svg><span>Thả</span></button><button class="big chute" id="mChute">BUNG DÙ</button><button class="big" id="mReset" aria-label="Đặt lại"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-reset"/></svg></button></div>
 </section>
 
 <aside id="gcard" class="card" aria-label="Đồ thị">
- <div class="gbar"><button id="gClose" aria-label="Thu gọn đồ thị" title="Thu gọn">&gt;</button><button data-tab="v">v(t)</button><button data-tab="f">F(t)</button><button data-tab="a">a(t)</button><span class="sp"></span><button id="pinBtn" title="Ghim đường hiện tại để so sánh">Ghim</button><button id="pinClr" class="hid" aria-label="Xóa ghim">✕</button><button id="bigBtn" aria-label="Phóng to đồ thị" title="Phóng to">⤢</button></div>
+ <div class="gbar"><button id="gClose" aria-label="Thu gọn đồ thị" title="Thu gọn"><svg class="ic flip" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-sidebar-collapse"/></svg></button><button data-tab="v">v(t)</button><button data-tab="f">F(t)</button><button data-tab="a">a(t)</button><span class="sp"></span><button id="pinBtn" title="Ghim đường hiện tại để so sánh">Ghim</button><button id="pinClr" class="hid" aria-label="Xóa ghim"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-close"/></svg></button><button id="bigBtn" aria-label="Phóng to đồ thị" title="Phóng to"><svg class="ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-expand"/></svg></button></div>
  <div id="gwrap"><canvas id="gc" aria-label="Đồ thị theo thời gian"></canvas></div>
  <div id="legend"></div>
 </aside>
 </main>
 </div>
-<button id="fsBtn" aria-label="Toàn màn hình" title="Toàn màn hình"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<button id="fsBtn" aria-label="Toàn màn hình" title="Toàn màn hình"><svg class="ic lg" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-fullscreen"/></svg></button>
 <div id="dlg" class="hid"><div class="card"><div>Xem toàn màn hình?</div><div class="row2"><button class="big primary" id="dYes">Có</button><button class="big" id="dNo">Không</button></div></div></div>
 <script type="module" src="./js/main.js"></script>
 </body>

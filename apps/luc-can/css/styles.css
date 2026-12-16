@@ -12,6 +12,17 @@ button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .hid{display:none!important}
+/* icon (sprite assets/svg_ui) */
+.ic{width:1.35em;height:1.35em;flex:none;display:inline-block;vertical-align:-.28em;overflow:visible}
+.ic.lg{width:30px;height:30px}
+.ic.flip{transform:scaleX(-1)}
+.ic.chev{width:1.1em;height:1.1em;margin-left:4px;transition:transform .2s}
+details[open] .ic.chev{transform:rotate(180deg)}
+.big,#sbOpen,#gOpen{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.big{white-space:nowrap}
+.big.primary .ic,.big.chute .ic{background:#fff;border-radius:8px;padding:2px;box-sizing:content-box}
+output,#hint,.hint,#pill,#legend span{white-space:nowrap}
+.hint{white-space:normal}
 sub{font-size:.68em;vertical-align:-.25em;line-height:0}
 .vec{position:relative;display:inline-block;padding-top:.28em;line-height:1}
 .vec::before{content:"";position:absolute;left:.02em;right:.02em;top:.02em;height:2px;background:currentColor}
@@ -32,7 +43,7 @@ main{display:grid;grid-template-columns:var(--sbw) minmax(0,1fr) var(--gw);gap:v
 /* sidebar */
 #sb{grid-column:1;grid-row:1;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px 14px;display:flex;flex-direction:column;gap:12px}
 .sbhead{display:flex;align-items:center;justify-content:space-between;font-weight:700;color:var(--ink2)}
-.icon{width:44px;height:44px;border:0;border-radius:12px;background:rgba(15,34,51,.06);font-size:22px;font-weight:700;display:grid;place-items:center}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:rgba(15,34,51,.06);display:grid;place-items:center}
 .grp{display:flex;flex-direction:column;gap:8px}
 .grp+.grp{border-top:1px solid var(--line);padding-top:12px}
 .tabs,.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:rgba(15,34,51,.07)}
@@ -79,9 +90,9 @@ details .grp{padding:2px 0 4px}
 
 /* đồ thị */
 #gcard{grid-column:3;grid-row:1;display:flex;flex-direction:column;padding:10px 10px 62px;min-height:0;gap:6px}
-#gcard.big{position:fixed;z-index:30;inset:calc(var(--st) + 12px) calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px);display:flex!important}
-.gbar{display:flex;gap:3px;align-items:center;flex-wrap:nowrap}
-.gbar button{flex:none;min-height:44px;min-width:40px;padding:0 8px;border:0;border-radius:10px;background:rgba(15,34,51,.07);font-weight:700;white-space:nowrap}
+#gcard.big{position:fixed;z-index:30;inset:calc(var(--st) + var(--hb,0px) + 8px) calc(var(--sr) + 12px) calc(var(--sb) + 12px) calc(var(--sl) + 12px);display:flex!important}
+.gbar{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.gbar button{flex:none;min-height:44px;min-width:40px;padding:0 8px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:rgba(15,34,51,.07);font-weight:700;white-space:nowrap}
 .gbar button[aria-pressed=true]{background:var(--ink);color:#fff}
 .gbar .sp{flex:1}
 #gwrap{position:relative;flex:1;min-height:0}
@@ -102,9 +113,22 @@ details .grp{padding:2px 0 4px}
  .noGraph main{grid-template-columns:0 minmax(0,1fr) 0!important}
  #sb{display:flex!important;position:fixed;z-index:35;left:0;top:0;bottom:0;width:min(330px,86vw);border-radius:0 16px 16px 0;padding-left:calc(12px + var(--sl));padding-top:calc(8px + var(--st));transition:transform .25s;background:rgba(255,255,255,.95)}
  .sbClosed #sb{transform:translateX(-105%)}
- #gcard{padding-bottom:10px}
- .gbar button{padding:0 6px;min-width:38px}
+ .gbar{gap:2px}
+ .gbar button{padding:0 4px;min-width:34px}
  header{padding-right:80px}
+}
+
+/* màn hẹp / dọc (360×640): một cột, sidebar thành ngăn kéo, đồ thị dưới sân khấu */
+@media (max-width:700px) and (orientation:portrait){
+ main,.sbClosed main,.noGraph main,.sbClosed.noGraph main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,42%)}
+ .noGraph main,.sbClosed.noGraph main{grid-template-rows:minmax(0,1fr)!important}
+ #stage{grid-column:1;grid-row:1}
+ #gcard{grid-column:1;grid-row:2}
+ #sb{display:flex!important;position:fixed;z-index:35;left:0;top:0;bottom:0;width:min(330px,88vw);border-radius:0 16px 16px 0;padding-left:calc(12px + var(--sl));padding-top:calc(8px + var(--st));transition:transform .25s;background:rgba(255,255,255,.96)}
+ .sbClosed #sb{transform:translateX(-105%)}
+ header{flex-direction:column;align-items:flex-start;gap:0}
+ #pill{top:60px;max-width:calc(100% - 16px);font-size:.9em}
+ #mini{flex-wrap:wrap}
 }
 
 /* nhúng trong shell (?embed=1): shell giữ tiêu đề, trường, toàn màn hình */
