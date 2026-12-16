@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 11:55Z 2026-12-16
 Needs: P01
 Touches: apps/khi-dong/src/render/modelview.js, apps/khi-dong/src/render/glb.js (new), apps/khi-dong/src/render/scene.js (camera/env only), apps/khi-dong/build.mjs, tools/release.mjs (copy draco + glb), apps/khi-dong/test/glb.test.mjs (new)
 Model: Opus 5.5 · medium — the one novel piece: fitting a display mesh onto the procedural physics geometry and transferring heatmaps
