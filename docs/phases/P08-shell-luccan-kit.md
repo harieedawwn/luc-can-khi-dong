@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-16T17:30Z
 Needs: —
 Touches: index.html, shell/**, apps/luc-can/index.html, apps/luc-can/css/**, apps/luc-can/js/main.js, apps/luc-can/js/graph.js, apps/luc-can/js/renderer.js (ruler marker + hit-test only), test/**
 Model: Sonnet 5.5 · high — full re-layout of a live app onto the kit + a canvas drag interaction
