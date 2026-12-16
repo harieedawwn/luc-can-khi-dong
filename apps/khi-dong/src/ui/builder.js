@@ -2,50 +2,11 @@
 // Gắn vào #modelPanel khi state.mode === 'builder'. Ghi state.builder (trễ 150 ms). Thanh trượt sinh từ catalog.SLOTS.
 const TAB_LABEL = { nose: 'Mũi', body: 'Thân', tail: 'Đuôi', wing: 'Cánh', fins: 'Đuôi lái' };
 const SI = 'viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
-const TPL_ICON = {
-  rocket: `<svg ${SI}><path d="M12 2.5c3 2.4 4.5 5.6 4.5 9.5v4.5h-9V12c0-3.900 1.500-7.100 4.500-9.500z"/><circle cx="12" cy="10" r="1.600"/><path d="M7.500 13.500 4.500 17v3l3-1.500M16.500 13.500l3 3.500v3l-3-1.500M10 19.500h4l-2 2.500z"/></svg>`,
-  plane: `<svg ${SI}><path d="M12 2.500c.9 0 1.500.9 1.500 2V9l8 4.500v2L13.500 13v4.500l2.500 1.800V21l-4-1-4 1v-1.700l2.500-1.800V13L2.500 15.500v-2L10.500 9V4.500c0-1.100.6-2 1.500-2z"/></svg>`,
-  teardrop: `<svg ${SI}><path d="M12 3C8 8.500 5.500 12 5.500 15a6.500 6.500 0 0 0 13 0C18.500 12 16 8.500 12 3z"/></svg>`,
-  car: `<svg ${SI}><path d="M3 16v-3.500l2-4.500c.3-.7 1-1 1.700-1h10.600c.7 0 1.400.4 1.700 1l2 4.500V16h-2M3 16h2m14 0H9"/><circle cx="7" cy="16.500" r="2"/><circle cx="17" cy="16.500" r="2"/><path d="M5 12h14"/></svg>`,
-  reset: `<svg ${SI}><path d="M4 12a8 8 0 1 0 2.600-5.900M4 4v4.500h4.500"/></svg>`,
-};
 const TEMPLATE_ORDER = ['rocket', 'plane', 'teardrop', 'car'];
-const CSS = `
-.bld{display:flex;flex-direction:column;gap:8px;min-height:0;height:100%}
-.bld[hidden]{display:none}
-.bld-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex:0 0 auto}
-.bld .chip,.bld .btn{min-height:36px;padding:0 9px;font-size:12.5px;line-height:1.4;cursor:pointer;touch-action:manipulation;justify-content:center}
-.bld .btn{display:inline-flex;align-items:center;border:1px solid var(--line,rgba(27,29,33,.14));border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:13px}
-.bld-top{gap:4px 6px}.bld-top .bld-lbl{flex:0 0 100%;font-size:11px}
-.bld .bld-tpl{width:36px;min-width:36px;padding:0;display:inline-grid;place-items:center}
-.bld .seg button{color:var(--ink,#1B1D21)}.bld .seg button[aria-pressed="true"]{color:var(--paper,#F4F1EA)}
-.bld-lbl{flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted,#5E636B)}
-.bld-top .chip{font-weight:600;border-color:var(--red,#C8102E);color:var(--red,#C8102E)}
-.bld-tabs{display:flex;gap:4px;flex:0 0 auto;border-bottom:1px solid var(--line,rgba(27,29,33,.14))}
-.bld-tabs button{flex:1 1 0;min-width:0;min-height:40px;padding:0 4px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted,#5E636B);font:inherit;font-size:13px;font-weight:600;line-height:1.4;cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere}
-.bld-tabs button[aria-selected="true"]{color:var(--ink,#1B1D21);border-bottom-color:var(--red,#C8102E)}
-.bld-body{display:flex;flex-direction:column;gap:6px;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 1px}
-.bld-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px}
-.bld-opt{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;min-height:56px;padding:5px 4px;font:inherit;font-size:12px;line-height:1.3;text-align:center;color:inherit;cursor:pointer;touch-action:manipulation;background:var(--paper,#F4F1EA);border:1px solid var(--line,rgba(27,29,33,.14));border-radius:6px;transition:border-color 160ms cubic-bezier(.2,.7,.2,1)}
-.bld-opt svg{width:40px;height:22px;flex:0 0 auto;color:var(--ink,#1B1D21)}
-.bld-opt[aria-pressed="true"]{border-color:var(--red,#C8102E);box-shadow:inset 0 0 0 1px var(--red,#C8102E)}
-.bld-opt span{overflow-wrap:anywhere}
-.bld-row{display:flex;flex-direction:column;gap:2px}
-.bld-row label{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;line-height:1.4}
-.bld-row output{font-family:var(--mono,"JetBrains Mono",ui-monospace,Menlo,monospace);font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
-.bld-row input[type=range]{width:100%;min-height:32px;margin:0;accent-color:var(--red,#C8102E);touch-action:pan-y}
-.bld-row .seg{align-self:flex-start}
-.bld-row.inline{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
-.bld-row.inline label{flex:1 1 auto;min-width:0}
-.bld-row .seg button{min-height:36px;padding:0 10px;font:inherit;font-size:13px;cursor:pointer}
-.bld-sum{flex:0 0 auto;font-size:12.5px;line-height:1.4;padding-top:6px;border-top:1px solid var(--line,rgba(27,29,33,.14));font-variant-numeric:tabular-nums}
-.bld-sum b{font-weight:600}
-@media (pointer:coarse){.bld .bld-tpl{width:44px;min-width:44px}.bld-row input[type=range]{min-height:40px}.bld .chip,.bld .btn,.bld-row .seg button{min-height:44px}.bld-tabs button{min-height:44px}}
-`;
 const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '—');
 const decimals = step => (step >= 1 ? 0 : step >= 0.1 ? 1 : 2);
 const shortLabel = s => s.replace(/\s*\(.*\)\s*/, '');
-const syncSeg = seg => { const bs = [...seg.children].filter(x => x.tagName === 'BUTTON'); seg.style.setProperty('--n', bs.length); seg.style.setProperty('--i', Math.max(0, bs.findIndex(x => x.getAttribute('aria-pressed') === 'true'))); };
+const syncSeg = () => {};
 const clone = b => ({ ...b, p: { ...(b.p || {}) } });
 
 // hình bóng nhỏ cho từng lựa chọn (viewBox 40x22); mũi hướng về bên trái, cánh nhìn từ trên, đuôi lái nhìn từ phía sau
@@ -62,27 +23,25 @@ const icon = (slot, id) => `<svg viewBox="0 0 40 22" aria-hidden="true" focusabl
 export function init(ctx) {
   const { state, catalog } = ctx, host = document.getElementById('modelPanel');
   if (!host || !catalog || !catalog.SLOTS) return;
-  if (!document.getElementById('p4-bld-css')) { const st = document.createElement('style'); st.id = 'p4-bld-css'; st.textContent = CSS; document.head.appendChild(st); }
   const SLOTS = catalog.SLOTS;
   let local = clone(state.get().builder || {}), slot = SLOTS[0].key, timer = 0, selfSet = false;
 
-  const root = document.createElement('section'); root.className = 'tool bld'; root.setAttribute('aria-label', 'Tự lắp ghép');
-  root.innerHTML = '<div class="bld-top" role="group" aria-label="Mẫu có sẵn"></div><div class="bld-tabs" role="tablist" aria-label="Bộ phận"></div><div class="bld-body" role="tabpanel"></div><div class="bld-sum" aria-live="polite"></div>';
+  const root = document.createElement('section'); root.className = 'bld'; root.setAttribute('aria-label', 'Tự lắp ghép');
+  root.innerHTML = '<div class="kit-sec"><span class="kit-sec__label">Dựng từ mẫu</span><div class="kit-chips bld-top" role="group" aria-label="Mẫu có sẵn"></div></div><div class="kit-seg bld-tabs" role="tablist" aria-label="Bộ phận"></div><div class="kit-sec bld-body" role="tabpanel"></div><div class="bld-sum" aria-live="polite"></div>';
   host.appendChild(root);
   const top = root.querySelector('.bld-top'), tabs = root.querySelector('.bld-tabs'), body = root.querySelector('.bld-body'), sum = root.querySelector('.bld-sum');
 
   // ---- dựng từ mẫu (bấm là có hình đẹp, rồi chỉnh tham số) + đặt lại
-  const lbl = document.createElement('div'); lbl.className = 'bld-lbl'; lbl.textContent = 'Dựng từ mẫu'; top.appendChild(lbl);
-  for (const k of TEMPLATE_ORDER.filter(k => catalog.TEMPLATES && catalog.TEMPLATES[k])) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip bld-tpl'; b.innerHTML = TPL_ICON[k] || ''; if (!TPL_ICON[k]) b.textContent = catalog.TEMPLATES[k].label; b.setAttribute('aria-label', catalog.TEMPLATES[k].label); b.title = catalog.TEMPLATES[k].label;
+    for (const k of TEMPLATE_ORDER.filter(k => catalog.TEMPLATES && catalog.TEMPLATES[k])) {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kit-chip'; b.textContent = catalog.TEMPLATES[k].label; b.setAttribute('aria-label', catalog.TEMPLATES[k].label); b.title = catalog.TEMPLATES[k].label;
     b.addEventListener('click', () => { ctx.sfx && ctx.sfx.play('tap'); setAll(clone(catalog.TEMPLATES[k].builder)); }); top.appendChild(b);
   }
-  const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'btn bld-tpl'; reset.innerHTML = TPL_ICON.reset; reset.setAttribute('aria-label', 'Đặt lại'); reset.title = 'Đặt lại';
+  const reset = document.createElement('button'); reset.type = 'button'; reset.className = 'kit-chip'; reset.textContent = 'Đặt lại';
   reset.addEventListener('click', () => { ctx.sfx && ctx.sfx.play('tap'); setAll({ ...catalog.DEFAULT_BUILDER, p: catalog.defaultParams() }); }); top.appendChild(reset);
 
   // ---- tab bộ phận
   for (const s of SLOTS) {
-    const t = document.createElement('button'); t.type = 'button'; t.setAttribute('role', 'tab'); t.dataset.k = s.key; t.textContent = TAB_LABEL[s.key] || s.label;
+    const t = document.createElement('button'); t.type = 'button'; t.setAttribute('role', 'tab'); t.setAttribute('aria-pressed', 'false'); t.dataset.k = s.key; t.textContent = TAB_LABEL[s.key] || s.label;
     t.addEventListener('click', () => { if (slot === s.key) return; ctx.sfx && ctx.sfx.play('tick'); slot = s.key; renderSlot(); }); tabs.appendChild(t);
   }
 
@@ -104,12 +63,12 @@ export function init(ctx) {
   }
   function renderSlot() {
     const S = SLOTS.find(x => x.key === slot) || SLOTS[0];
-    tabs.querySelectorAll('button').forEach(t => { const on = t.dataset.k === S.key; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
+    tabs.querySelectorAll('button').forEach(t => { const on = t.dataset.k === S.key; t.setAttribute('aria-selected', String(on)); t.setAttribute('aria-pressed', String(on)); });
     body.textContent = '';
-    const opts = document.createElement('div'); opts.className = 'bld-opts'; opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', TAB_LABEL[S.key] || S.label);
+    const opts = document.createElement('div'); opts.className = 'kit-tiles bld-opts'; opts.setAttribute('role', 'group'); opts.setAttribute('aria-label', TAB_LABEL[S.key] || S.label);
     for (const o of S.options) {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'bld-opt'; b.title = o.label; b.setAttribute('aria-pressed', String(local[S.key] === o.id));
-      b.innerHTML = icon(S.key, o.id) + '<span></span>'; b.querySelector('span').textContent = shortLabel(o.label);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'kit-tile'; b.title = o.label; b.setAttribute('aria-pressed', String(local[S.key] === o.id));
+      b.innerHTML = icon(S.key, o.id) + '<span class="kit-tile__name"></span>'; b.querySelector('span').textContent = shortLabel(o.label);
       b.addEventListener('click', () => { if (local[S.key] === o.id) return; ctx.sfx && ctx.sfx.play('toggle'); local[S.key] = o.id; renderSlot(); commit(false); });
       opts.appendChild(b);
     }
@@ -118,26 +77,27 @@ export function init(ctx) {
     summary();
   }
   function paramRow(q) {
-    const row = document.createElement('div'); row.className = 'bld-row';
+    const row = document.createElement('div'); row.className = 'kit-sec';
     let cur = local.p[q.id] ?? q.default; if (q.type !== 'choice' && cur > q.max) { cur = q.max; local.p[q.id] = cur; }
     if (q.type === 'choice') { // biên dạng cánh
-      row.innerHTML = '<label><span></span></label><div class="seg" role="group"></div>'; row.querySelector('label span').textContent = q.label; const seg = row.querySelector('.seg');
+      row.innerHTML = '<span class="kit-sec__label"></span><div class="kit-seg" role="group"></div>'; row.querySelector('.kit-sec__label').textContent = q.label; const seg = row.querySelector('.kit-seg');
       for (const o of q.options) { const b = document.createElement('button'); b.type = 'button'; b.textContent = shortLabel(o.label); b.setAttribute('aria-pressed', String(cur === o.id)); b.title = o.label;
         b.addEventListener('click', () => { local.p[q.id] = o.id; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); syncSeg(seg); ctx.sfx && ctx.sfx.play('tick'); summary(); commit(false); }); seg.appendChild(b); }
       syncSeg(seg); return row;
     }
     if (q.max - q.min <= 1 && q.step >= 1) { // công tắc 0/1 (bánh xe)
-      row.classList.add('inline'); row.innerHTML = '<label><span></span></label><div class="seg" role="group"></div>'; row.querySelector('label span').textContent = q.label.replace(/\s*\(.*\)/, ''); const seg = row.querySelector('.seg');
+      row.innerHTML = '<span class="kit-sec__label"></span><div class="kit-seg" role="group"></div>'; row.querySelector('.kit-sec__label').textContent = q.label.replace(/\s*\(.*\)/, ''); const seg = row.querySelector('.kit-seg');
       for (const [v, t] of [[0, 'Không'], [1, 'Có']]) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', String(Math.round(cur) === v));
         b.addEventListener('click', () => { local.p[q.id] = v; seg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); syncSeg(seg); ctx.sfx && ctx.sfx.play('toggle'); renderSlot(); commit(false); }); seg.appendChild(b); }
       syncSeg(seg); return row;
     }
     const id = 'bld-' + q.id, d = decimals(q.step), unit = q.unit ? ' ' + q.unit : '';
-    row.classList.add('slider');
-    row.innerHTML = `<label for="${id}"><span></span><output class="num"></output></label><input id="${id}" class="range" type="range" min="${q.min}" max="${q.max}" step="${q.step}">`;
-    const inp = row.querySelector('input'), out = row.querySelector('output'); row.querySelector('label span').textContent = q.label;
-    inp.value = cur; out.textContent = fmt(+cur, d) + unit;
-    inp.addEventListener('input', () => { const v = +inp.value; local.p[q.id] = v; out.textContent = fmt(v, d) + unit; summary(); commit(false); });
+    row.className = '';
+    row.innerHTML = `<label class="kit-slider"><span class="kit-slider__label"></span><span class="kit-slider__value"></span><input class="range" type="range" min="${q.min}" max="${q.max}" step="${q.step}"></label>`;
+    const inp = row.querySelector('input'), out = row.querySelector('.kit-slider__value'); row.querySelector('.kit-slider__label').textContent = q.label; inp.setAttribute('aria-label', q.label);
+    const paint = () => { out.textContent = fmt(+inp.value, d) + unit; inp.style.setProperty('--p', (((+inp.value - q.min) / (q.max - q.min)) * 100).toFixed(2) + '%'); };
+    inp.value = cur; paint();
+    inp.addEventListener('input', () => { const v = +inp.value; local.p[q.id] = v; paint(); summary(); commit(false); });
     return row;
   }
   function summary() { // một dòng: L, D, độ thuôn L/D (theo kích thước thực sau khi bị giới hạn vào ống)

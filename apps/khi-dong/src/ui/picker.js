@@ -1,50 +1,28 @@
-import { catIcon } from './shell.js';
-// src/ui/picker.js  (P4)  Công cụ 1 "Thư viện mẫu": chọn một mô hình có sẵn.
-// Gắn vào #modelPanel khi state.mode === 'library'. Đặt state.modelId. Ảnh nhỏ dựng lười, lưu cache; huy hiệu C_D tính ở 20 m/s, ISA mực nước biển.
+// src/ui/picker.js — «Thư viện 3D»: chip nhóm + ô mô hình (kit-chip, kit-tiles). Gắn vào #modelPanel khi state.mode === 'library'.
+// Ảnh nhỏ dựng sẵn lúc đóng gói (window.__THUMBS), nếu thiếu thì dựng lười từng mô hình một.
 const GROUP_LABEL = { rocket: 'Tên lửa', plane: 'Máy bay', heli: 'Trực thăng', wing: 'Cánh', race: 'Xe đua', car: 'Xe con', truck: 'Xe tải', shape: 'Hình học' };
-const HIDDEN = new Set(['teardrop', 'capsule']);   // docs/spec/notes.md decision 2: hidden in the picker only
-const GROUP_ORDER = ['rocket', 'plane', 'heli', 'wing', 'race', 'car', 'truck', 'shape'];
-const CSS = `
-.pk{display:flex;flex-direction:column;gap:6px;min-height:0;height:100%}
-.pk[hidden]{display:none}
-.pk-groups{display:flex;flex-wrap:wrap;gap:6px;flex:0 0 auto}
-.pk-groups .chip{min-height:36px;padding:0 10px 0 7px;cursor:pointer;font-size:13px;line-height:1.4;justify-content:center;touch-action:manipulation}
-.pk-groups .chip svg{width:20px;height:20px}
-.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;align-content:start;flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:1px}
-.pk-card{display:flex;flex-direction:column;gap:4px;min-width:0;padding:4px;text-align:left;cursor:pointer;touch-action:manipulation;font:inherit;color:inherit;background:var(--paper,#F4F1EA);border:1px solid var(--line,rgba(27,29,33,.14));border-radius:6px;transition:border-color 160ms cubic-bezier(.2,.7,.2,1),box-shadow 160ms cubic-bezier(.2,.7,.2,1)}
-.pk-card:hover{border-color:var(--muted,#5E636B)}
-.pk-card[aria-pressed="true"]{border-color:var(--red,#C8102E);box-shadow:inset 0 0 0 1px var(--red,#C8102E)}
-.pk-thumb{position:relative;aspect-ratio:16/10;border-radius:4px;overflow:hidden;background:var(--bg-2,#E3ECF5)}
-.pk-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 200ms cubic-bezier(.2,.7,.2,1)}
-.pk-thumb img.ok{opacity:1}
-.pk-name{font-size:12.5px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
-.pk-card .badge{align-self:flex-start;font-size:11.5px;line-height:1.4;padding:0 6px;border-radius:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.pk-note{flex:0 0 auto;font-size:12px;line-height:1.4;color:var(--muted,#5E636B);min-height:1.4em}
-@media (pointer:coarse){.pk-groups .chip{min-height:44px}}
-`;
+const HIDDEN = new Set(['teardrop', 'capsule', 'plane_glider']);   // docs/spec/notes.md quyết định 3: chỉ ẩn khỏi bộ chọn
+const GROUP_ORDER = ['car', 'race', 'truck', 'plane', 'wing', 'rocket', 'heli', 'shape'];
 const STATIC = (typeof window !== 'undefined' && window.__THUMBS) || {};
-const fmt = (v, d = 2) => (Number.isFinite(v) ? v.toFixed(d).replace('.', ',') : '—');
 
 export function init(ctx) {
   const { state, library } = ctx, host = document.getElementById('modelPanel');
   if (!host || !library || !library.LIBRARY) return;
-  if (!document.getElementById('p4-pk-css')) { const st = document.createElement('style'); st.id = 'p4-pk-css'; st.textContent = CSS; document.head.appendChild(st); }
   const entries = library.LIBRARY.filter(e => !HIDDEN.has(e.id)), cache = new Map(); // id -> {cd, url} (không giữ mô hình)
   for (const e of entries) { const st = STATIC[e.id]; if (st && st.url) cache.set(e.id, { cd: st.cd == null ? NaN : st.cd, url: st.url }); }
   const groups = GROUP_ORDER.filter(g => entries.some(e => e.group === g));
   const entryOf = id => entries.find(e => e.id === id);
   let group = (entryOf(state.get().modelId) || entries[0]).group, token = 0, observer = null;
 
-  const root = document.createElement('section'); root.className = 'tool pk'; root.setAttribute('aria-label', 'Thư viện mẫu');
-  const chipBox = document.createElement('div'); chipBox.className = 'pk-groups'; chipBox.setAttribute('role', 'group'); chipBox.setAttribute('aria-label', 'Nhóm mô hình');
-  const grid = document.createElement('div'); grid.className = 'pk-grid';
-  const note = document.createElement('div'); note.className = 'pk-note'; note.setAttribute('aria-live', 'polite');
-  root.append(chipBox, grid, note); host.appendChild(root);
+  const root = document.createElement('section'); root.className = 'pk kit-sec'; root.setAttribute('aria-label', 'Thư viện mẫu');
+  const chipBox = document.createElement('div'); chipBox.className = 'kit-chips'; chipBox.setAttribute('role', 'group'); chipBox.setAttribute('aria-label', 'Nhóm mô hình');
+  const grid = document.createElement('div'); grid.className = 'kit-tiles';
+  root.append(chipBox, grid); host.appendChild(root);
 
   const chips = {};
   for (const g of groups) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.dataset.g = g;
-    const lab = document.createElement('span'); lab.textContent = GROUP_LABEL[g] || g; b.append(catIcon(g), lab);
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'kit-chip'; b.dataset.g = g;
+    const lab = document.createElement('span'); lab.textContent = GROUP_LABEL[g] || g; b.append(lab);
     b.addEventListener('click', () => { if (group === g) return; ctx.sfx && ctx.sfx.play('tick'); group = g; renderGrid(); syncChips(); });
     chipBox.appendChild(b); chips[g] = b;
   }
@@ -74,15 +52,10 @@ export function init(ctx) {
   }
   function paint(card, id) {
     const c = cache.get(id); if (!c || !card.isConnected) return;
-    const img = card.querySelector('img'), bd = card.querySelector('.badge');
+    const img = card.querySelector('img');
     if (c.url) {
-      img.onload = () => img.classList.add('ok');
-      img.onerror = () => img.classList.remove('ok');
       img.src = c.url;
-      if (img.complete && img.naturalWidth > 0) img.classList.add('ok');
     }
-    bd.innerHTML = Number.isFinite(c.cd) ? `C<sub>D</sub> ${fmt(c.cd)}` : 'C<sub>D</sub> —';
-    bd.title = 'Hệ số cản ở 20 m/s, góc tới 0 độ, khí quyển chuẩn mực nước biển';
   }
   const request = card => { const e = entryOf(card.dataset.id); if (card.dataset.q) return; card.dataset.q = '1'; queue.push({ e, card, tk: token }); work(); };
 
@@ -90,23 +63,21 @@ export function init(ctx) {
     token++; queue.length = 0; if (observer) observer.disconnect(); grid.textContent = ''; grid.scrollTop = 0;
     const sel = state.get().modelId, pending = [];
     for (const e of entries.filter(x => x.group === group)) {
-      const card = document.createElement('button'); card.type = 'button'; card.className = 'pk-card'; card.dataset.id = e.id; card.title = e.note || e.name;
+      const card = document.createElement('button'); card.type = 'button'; card.className = 'kit-tile'; card.dataset.id = e.id; card.title = e.note || e.name;
       card.setAttribute('aria-pressed', String(e.id === sel));
-      card.innerHTML = '<span class="pk-thumb"><img alt="" decoding="async"></span><span class="pk-name"></span><span class="badge">C<sub>D</sub> …</span>';
-      card.querySelector('.pk-name').textContent = e.name; card.querySelector('img').alt = e.name;
+      card.innerHTML = '<img alt="" decoding="async"><span class="kit-tile__name"></span>';
+      card.querySelector('.kit-tile__name').textContent = e.name; card.querySelector('img').alt = e.name;
       card.addEventListener('click', () => choose(e.id));
       grid.appendChild(card);
       if (cache.has(e.id)) paint(card, e.id);
       else pending.push(card);
     }
-    if (!pending.length) { showNote(); return; }
+    if (!pending.length) return;
     if ('IntersectionObserver' in window) {
       observer = new IntersectionObserver(list => { for (const it of list) if (it.isIntersecting) { request(it.target); observer.unobserve(it.target); } }, { root: grid, rootMargin: '80px' });
       pending.forEach(c => observer.observe(c));
     } else pending.forEach(request);
-    showNote();
   }
-  function showNote() { const e = entryOf(state.get().modelId); note.textContent = e ? `${e.name}. ${e.note || ''}` : ''; }
   function choose(id) {
     if (state.get().modelId === id && state.get().mode === 'library') return;
     ctx.sfx && ctx.sfx.play('swap'); state.set({ modelId: id, mode: 'library' });
@@ -114,7 +85,7 @@ export function init(ctx) {
   function syncSelection() {
     const id = state.get().modelId, e = entryOf(id);
     if (e && e.group !== group) { group = e.group; renderGrid(); syncChips(); return; }
-    grid.querySelectorAll('.pk-card').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === id))); showNote();
+    grid.querySelectorAll('.kit-tile').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === id))); 
   }
   const syncMode = () => { root.hidden = state.get().mode !== 'library'; };
 

@@ -11,7 +11,7 @@ export const IMPORT_MAP = {
   '/src/flow/flowfield.js': 'flow', '/src/flow/surface.js': 'surface', '/src/geom/assemble.js': 'assemble', '/src/geom/catalog.js': 'catalog',
   '/src/geom/library.js': 'library', '/src/ui/shell.js': 'shell', '/src/ui/picker.js': 'picker', '/src/ui/builder.js': 'builder',
   '/src/ui/controls.js': 'controls', '/src/ui/readouts.js': 'readouts', '/src/ui/charts.js': 'charts', '/src/render/smoke.js': 'smoke',
-  '/src/render/particles.js': 'particles', '/src/render/vectors.js': 'vectors', '/src/audio/sfx.js': 'sfx',
+  '/src/render/vectors.js': 'vectors', '/src/audio/sfx.js': 'sfx',
 };
 export function importMap(base = '') {
   const imports = {};

@@ -1,17 +1,17 @@
 // charts.js (P8): #charts with three canvas charts (time, compare, F(v)) and the pin list.
 import {
   TIME_WINDOW, MAX_PINS, PIN_COLORS, CURRENT_COLOR, C, WORD_FLOW,
-  fmtNum, fmtFixed, fmtVal, makePin, makeSnapshot, pinLabel, h, setShown, setText, ensureStyles, clamp, NB
+  fmtNum, fmtFixed, makePin, makeSnapshot, pinLabel, h, setShown, setText, clamp
 } from '../config.js';
 import { icon } from './shell.js';
 
-const TABS = [['time', 'Theo thời gian'], ['compare', 'So sánh'], ['curve', 'F theo v']];
+const TABS = [['time', 'F theo thời gian'], ['curve', 'F theo v']];   // «So sánh» (cột) bỏ: ghim được vẽ thành đường trên đồ thị F theo v
 const METRICS = {
   FD: { label: 'F cản', unit: 'N', key: 'FD' },
   CD: { label: 'C_D', unit: '', key: 'CD' },
   FL: { label: 'F nâng', unit: 'N', key: 'FL' }
 };
-const COL_DRAG = '#F59E0B', COL_LIFT = '#38BDF8';   // cùng màu với thẻ F cản / F nâng
+const COL_DRAG = '#D97706', COL_LIFT = '#1E9E74';   // --f-drag / --f-lift của kit (cùng màu thẻ F cản / F nâng)
 const FONT_UI = '12px "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 const FONT_NUM = '12px "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
 
@@ -30,7 +30,6 @@ const sameSnap = (a, b) => a && b && a.mode === b.mode && a.modelId === b.modelI
   (a.mode !== 'builder' || JSON.stringify(a.builder) === JSON.stringify(b.builder));
 
 export function init(ctx) {
-  ensureStyles();
   const { state, atmo, flow, aero } = ctx;
   const mount = document.getElementById('charts');
 
@@ -42,51 +41,31 @@ export function init(ctx) {
 
   /* ---------- DOM ---------- */
   const tabBtns = new Map();
-  const tabbar = h('div', { class: 'tabbar', role: 'tablist', 'aria-label': 'Biểu đồ' },
+  const tabbar = h('div', { class: 'kit-seg', role: 'tablist', 'aria-label': 'Biểu đồ' },
     TABS.map(([id, name]) => {
-      const b = h('button', { type: 'button', class: 'btn', role: 'tab', 'aria-selected': 'false', onClick: () => setTab(id) }, name);
+      const b = h('button', { type: 'button', role: 'tab', 'aria-pressed': 'false', onClick: () => setTab(id) }, name);
       tabBtns.set(id, b); return b;
     }));
-  const metricBtns = new Map();
-  const metricBox = h('div', { class: 'seg p8-seg', role: 'radiogroup', 'aria-label': 'Đại lượng' });
-  for (const k of ['FD', 'CD', 'FL']) {
-    const b = h('button', { type: 'button', class: 'btn', role: 'radio', 'aria-pressed': 'false', 'data-m': k, onClick: () => setMetric(k) },
-      k === 'CD' ? h('span', null, 'C', h('span', { class: 'p8-s' }, 'D')) : METRICS[k].label);
-    metricBtns.set(k, b); metricBox.appendChild(b);
-  }
-  const pauseBtn = h('button', { type: 'button', class: 'btn', onClick: () => setPaused(!paused) }, 'Dừng đồ thị');
-  const clearBtn = h('button', { type: 'button', class: 'btn', onClick: () => clearTime() }, 'Xóa');
-  const timeTools = h('div', { class: 'p8-row' }, pauseBtn, clearBtn);
-  
-  // huy hiệu chế độ dòng chảy hiện tại (HANDOFF-flow 3): khủng hoảng lực cản, thất tốc, sau tới hạn
-  const BADGES = [
-    ['dragCrisis', 'Khủng hoảng lực cản', 'Lớp biên chuyển sang rối: vệt hẹp lại, C_D tụt mạnh nên F không còn tỉ lệ với v².'],
-    ['stalled', 'Thất tốc', 'Dòng khí tách khỏi mặt trên: lực nâng tụt, lực cản tăng.'],
-    ['postCritical', 'Sau tới hạn', 'Lớp biên rối bám lâu hơn: vệt sau vật hẹp, C_D thấp.']
-  ];
+  const metricBtns = new Map(), metricBox = h('span', { hidden: true });
+  const pauseBtn = h('button', { type: 'button', class: 'kit-btn', hidden: true, onClick: () => setPaused(!paused) }, 'Dừng đồ thị');
+  const clearBtn = pauseBtn, timeTools = pauseBtn;   // đồ thị thời gian chạy liên tục; không còn nút dừng/xóa riêng
   const badgeEls = new Map();
-  const badgeRow = h('div', { class: 'p8-badges', 'aria-live': 'polite' }, BADGES.map(([k, label, tip]) => { const b = h('span', { class: 'badge badge--warn', title: tip, hidden: true }, label); badgeEls.set(k, b); return b; }));
-  let badgeSig = '';
-  function paintBadges(a) {
-    const sig = BADGES.map(([k]) => (a && a[k] ? 1 : 0)).join('');
-    if (sig === badgeSig) return; badgeSig = sig;
-    for (const [k] of BADGES) setShown(badgeEls.get(k), !!(a && a[k]));
-  }
+  function paintBadges() { /* huy hiệu chế độ dòng chảy đã bỏ khỏi giao diện */ }
   const cv = h('canvas', { role: 'img', 'aria-label': 'Biểu đồ lực' });
-  const cvWrap = h('div', { class: 'p8-ch-cv' }, cv, badgeRow);
-  const pinBtn = h('button', { type: 'button', class: 'btn btn-primary', onClick: () => addPin() }, 'Ghim cấu hình');
-  const pinList = h('div', { class: 'p8-pins', 'aria-label': 'Cấu hình đã ghim' });
-  const bar = h('div', { class: 'p8-ch-bar' }, pinBtn, h('span', { class: 'p8-sp' }), metricBox, timeTools);
+  const cvWrap = h('div', { class: 'kd-chart' }, cv);
+  const pinBtn = h('button', { type: 'button', class: 'kit-btn kit-btn--grow', onClick: () => addPin() }, [icon('pin'), h('span', { text: 'Ghim để so sánh' })]);
+  const clearPins = h('button', { type: 'button', class: 'kit-icon-btn', title: 'Xóa ghim', 'aria-label': 'Xóa ghim', onClick: () => state.set({ pins: [] }) }, icon('trash'));
+  const pinList = h('div', { class: 'kd-pins', 'aria-label': 'Cấu hình đã ghim' });
   if (mount) {
     mount.textContent = '';
-    mount.appendChild(h('div', { class: 'p8-ch' }, tabbar, cvWrap, bar, pinList));
+    mount.append(tabbar, cvWrap, h('div', { class: 'kit-row' }, [pinBtn, clearPins]), pinList);
   }
 
   /* ---------- theme + canvas ---------- */
   let th = null;
   function theme() {
     const cs = mount ? getComputedStyle(mount) : null, v = n => (cs && cs.getPropertyValue(n).trim()) || '';
-    th = { ink: v('--ink') || C.ink, muted: v('--muted') || C.muted, line: v('--line') || C.line, paper: v('--paper') || C.paper, red: v('--red') || C.red };
+    th = { ink: v('--ink') || C.ink, muted: v('--ink-3') || C.muted, line: v('--line') || C.line, paper: v('--card-solid') || C.paper, red: v('--accent') || C.red };
   }
   let dpr = 1, W = 0, H = 0, g = null;
   function fit() {
@@ -329,17 +308,12 @@ export function init(ctx) {
 
   /* ---------- tabs, pins ---------- */
   function setTab(id, m) {
+    if (id === 'compare') id = 'curve';
     if (!TABS.some(t => t[0] === id)) return;
     tab = id;
     if (m && METRICS[m]) metric = m;
     if (tab === 'curve' && metric === 'CD') metric = 'FD';
-    for (const [k, b] of tabBtns) { b.setAttribute('aria-selected', k === id ? 'true' : 'false'); b.classList.toggle('is-active', k === id); }
-    for (const [k, b] of metricBtns) {
-      const on = k === metric; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.classList.toggle('is-active', on);
-      b.style.display = tab === 'curve' && k === 'CD' ? 'none' : '';
-    }
-    metricBox.style.display = tab === 'time' ? 'none' : '';
-    timeTools.style.display = tab === 'time' ? '' : 'none';
+    for (const [k, b] of tabBtns) { b.setAttribute('aria-selected', k === id ? 'true' : 'false'); b.setAttribute('aria-pressed', k === id ? 'true' : 'false'); }
     sig = ''; entries = [];
     draw();
   }
@@ -357,14 +331,15 @@ export function init(ctx) {
     const st = state.get(), pins = st.pins || [], list = buildEntries();
     pinList.textContent = '';
     for (const en of list) {
-      const chip = h('span', { class: 'p8-pin' }, h('b', { style: 'background:' + en.color }), h('span', { title: en.label }, en.label));
-      if (en.pinId) chip.appendChild(h('button', { type: 'button', 'aria-label': 'Gỡ ' + en.label, onClick: () => removePin(en.pinId) }, icon('x')));
-      else chip.style.paddingRight = '8px';
+      const chip = h('span', { class: 'kd-pin' }, h('b', { style: 'background:' + en.color }), h('span', { title: en.label }, en.label));
+      if (en.pinId) chip.appendChild(h('button', { type: 'button', class: 'kit-icon-btn', style: 'width:28px;height:28px;min-width:28px;min-height:28px', 'aria-label': 'Gỡ ' + en.label, onClick: () => removePin(en.pinId) }, icon('x')));
+      else chip.style.paddingRight = '10px';
       pinList.appendChild(chip);
     }
     const full = pins.length >= MAX_PINS;
     pinBtn.disabled = full;
-    setText(pinBtn, full ? 'Đã đủ ' + MAX_PINS + ' cấu hình' : 'Ghim cấu hình (' + pins.length + '/' + MAX_PINS + ')');
+    clearPins.hidden = !pins.length;
+    pinList.hidden = list.length < 2;
   }
   const scheduleChips = () => { if (!chipTimer) chipTimer = setTimeout(renderChips, 90); };
 
