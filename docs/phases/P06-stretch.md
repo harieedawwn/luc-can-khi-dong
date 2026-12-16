@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 12:15Z 2026-12-16
 Needs: P04, P05
 Touches: apps/khi-dong/src/ui/** (size controls), apps/khi-dong/src/render/glb.js, apps/khi-dong/src/render/modelview.js, apps/khi-dong/src/main.js (model build hook only)
 Model: Sonnet 5.5 · high — couples display, flow bake and aero numbers; precise spec below
