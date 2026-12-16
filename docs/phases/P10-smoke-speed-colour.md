@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-16T22:02Z
 Needs: —
 Touches: apps/khi-dong/src/render/smoke.js, apps/khi-dong/src/render/flowcolor.js (new), apps/khi-dong/test/flowcolor.test.mjs (new)
 Model: Sonnet 5.5 · high — recipe below removes the design ambiguity; high for shader debugging
