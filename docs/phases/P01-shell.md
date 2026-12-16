@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 11:32Z 2026-12-16
 Needs: —
 Touches: index.html, shell/**, tools/release.mjs, test/**, package.json, apps/luc-can/index.html, apps/luc-can/css/styles.css (embed block only), apps/luc-can/js/main.js (embed + message hook only), apps/khi-dong/index.html, apps/khi-dong/src/ui/shell.js (embed hook only), apps/khi-dong/src/main.js (message hook only), apps/khi-dong/src/styles.css (embed block only)
 Model: Sonnet 5.5 · high — many edge cases (iOS fullscreen, key focus across iframes, cache/version) on a clear spec
