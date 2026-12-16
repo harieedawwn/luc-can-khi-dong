@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 11:50Z 2026-12-16
 Needs: P01
 Touches: apps/luc-can/index.html, apps/luc-can/css/**, apps/luc-can/js/main.js, apps/luc-can/js/graph.js
 Model: Sonnet 5.5 · medium — 8 precise fixes with clear pass criteria
