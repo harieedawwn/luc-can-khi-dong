@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 22:52Z
 Needs: P09, P10
 Touches: apps/khi-dong/src/ui/controls.js, apps/khi-dong/src/ui/shell.js (left-card layout only), apps/khi-dong/src/state.js (new view.arrowScale default only), apps/khi-dong/src/render/modelview.js (arrow scale only), apps/khi-dong/src/render/vectors.js (only if flow 'vectors' needs re-enabling), apps/khi-dong/test/khidong-kit.spec.mjs
 Model: Sonnet 5.5 · medium — all state keys and renderers already exist; this is UI wiring against a precise list
