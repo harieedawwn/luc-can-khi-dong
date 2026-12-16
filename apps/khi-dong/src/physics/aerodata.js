@@ -42,19 +42,19 @@ export const AERO = {
   wing_wedge: mk({ Lref: 'chord', Aref: 'planform', sep: ANG(160, 170, -0.1, -0.1, 5e5), nose: 'sharp', lifting: [wingEntry(0, 1, 0.05, true)], mach: { mdd: 0.9, kpeak: 1, kinf: 1 },
     source: 'Cánh nêm mỏng t/c 0.05 mép nhọn; siêu âm theo lý thuyết Ackeret (CL = 4 alpha / sqrt(M^2-1)).' }),
   /* xe đua */
-  race_f1: mk({ cdRef: 0.9, reRef: 1.5e6, clRef: -3.0, sep: ANG(115, 125, -0.25, -0.2), mach: { mdd: 0.6, kpeak: 2.0, kinf: 1.8 },
+  race_f1: mk({ cdRef: 0.9, reRef: 1.5e6, clRef: -3.0, movingGround: true, sep: ANG(115, 125, -0.25, -0.2), mach: { mdd: 0.6, kpeak: 2.0, kinf: 1.8 },
     source: 'CD 0.9, CL -3.0 theo diện tích chính diện (xe đua bánh hở, Katz); lực ép thay đổi 0.04 mỗi độ.' }),
-  race_proto: mk({ cdRef: 0.45, reRef: 1.5e6, clRef: -1.5, sep: ANG(115, 125, -0.25, -0.2), mach: { mdd: 0.6, kpeak: 2.0, kinf: 1.8 },
+  race_proto: mk({ cdRef: 0.45, reRef: 1.5e6, clRef: -1.5, movingGround: true, sep: ANG(115, 125, -0.25, -0.2), mach: { mdd: 0.6, kpeak: 2.0, kinf: 1.8 },
     source: 'CD 0.45, CL -1.5 theo diện tích chính diện (xe thể thao kiểu nguyên mẫu, Katz).' }),
   /* ô tô */
-  car_sedan: mk({ cdRef: 0.29, reRef: 1.5e6, sep: ANG(115, 125, -0.25, -0.2), mach: { mdd: 0.6, kpeak: 2.0, kinf: 1.8 },
+  car_sedan: mk({ cdRef: 0.29, reRef: 1.5e6, movingGround: true, sep: ANG(115, 125, -0.25, -0.2), mach: { mdd: 0.6, kpeak: 2.0, kinf: 1.8 },
     source: 'CD 0.29 theo diện tích chính diện (sedan hiện đại, Hucho).' }),
-  car_suv: mk({ cdRef: 0.38, reRef: 1.5e6, sep: ANG(115, 125, -0.25, -0.2), mach: { mdd: 0.6, kpeak: 2.0, kinf: 1.8 },
+  car_suv: mk({ cdRef: 0.38, reRef: 1.5e6, movingGround: true, sep: ANG(115, 125, -0.25, -0.2), mach: { mdd: 0.6, kpeak: 2.0, kinf: 1.8 },
     source: 'CD 0.38 theo diện tích chính diện (SUV, Hucho).' }),
   /* xe tải */
-  truck_box: mk({ cdRef: 0.75, reRef: 1.5e6, nose: 'blunt', sep: EDGE(-0.25), st: 0.12, wakeMinRe: 1e4, clAmp: 0.1, mach: BLUNT_MACH,
+  truck_box: mk({ cdRef: 0.75, reRef: 1.5e6, movingGround: true, nose: 'blunt', sep: EDGE(-0.25), st: 0.12, wakeMinRe: 1e4, clAmp: 0.1, mach: BLUNT_MACH,
     source: 'CD 0.75 theo diện tích chính diện (xe tải thùng vuông, Hucho).' }),
-  truck_fairing: mk({ cdRef: 0.6, reRef: 1.5e6, nose: 'round', sep: EDGE(-0.25), st: 0.1, wakeMinRe: 1e4, clAmp: 0.05, mach: BLUNT_MACH,
+  truck_fairing: mk({ cdRef: 0.6, reRef: 1.5e6, movingGround: true, nose: 'round', sep: EDGE(-0.25), st: 0.1, wakeMinRe: 1e4, clAmp: 0.05, mach: BLUNT_MACH,
     source: 'CD 0.60 theo diện tích chính diện (xe tải có ốp gió giảm cản, Hucho).' }),
   /* hình khối cơ bản */
   sphere: mk({ kind: 'sphere', Lref: 'D', sep: ANG(82, 120, -0.4, -0.15, 3e5), st: 0.18, wakeMinRe: 280, clAmp: 0.06, mach: BLUNT_MACH,

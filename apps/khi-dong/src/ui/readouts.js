@@ -72,9 +72,12 @@ export function init(ctx) {
     tile('CL', h('span', null, 'Hệ số nâng ', badge('CL')), 'p8-w6'),
     tile('LD', h('span', null, 'F nâng / F cản'), 'p8-w12')));
   /* số đo nâng cao (Re, áp suất hãm, tần số tách xoáy) nằm trong "Thêm số đo" */
+  const fShedTile = tile('fShed', h('span', null, 'Tần số tách xoáy f (Strouhal)'), 'p8-w12');
+  const fShedNote = h('span', { class: 'p8-tile-note', id: 'fShedSlowNote' }, 'Khói hiển thị làm chậm để dễ quan sát so với f thực tế.');
+  fShedTile.appendChild(fShedNote);
   const advGroup = group('Đặc trưng dòng', h('div', { class: 'p8-grid' },
     tile('front', h('span', null, 'Áp suất hãm dư p', h('span', { class: 'p8-s' }, '0'), ' − p', h('span', { class: 'p8-s' }, '∞')), 'p8-w12'),
-    tile('fShed', h('span', null, 'Tần số tách xoáy f (Strouhal)'), 'p8-w12')));
+    fShedTile));
 
   const probeGroup = group('Đầu dò', h('div', { class: 'p8-kvs' },
     kvRow('pSpeed', 'v cục bộ'), kvRow('pP', 'p cục bộ'), kvRow('pCp', h('span', null, 'C', h('span', { class: 'p8-s' }, 'p'))),
@@ -225,6 +228,8 @@ export function init(ctx) {
     const street = isFinite(c.fShed);
     const projNote = street && isFinite(c.Dshed) && (rg.wake === 'irregular' || a.stalled || (a.regime && a.regime.wake !== 'street')) ? 'theo chiều cao chiếu ' + fmtNum(c.Dshed * 100) + NB + 'cm' : '';
     setTile('fShed', D('fShed', street ? fmtNum(c.fShed) : DASH), 'Hz', street ? (projNote || WORD_WAKE[rg.wake] || '') : (WORD_WAKE[rg.wake] || ''));
+    const slowTxt = isFinite(c.slow) && c.slow > 1.05 ? ' ×' + fmtNum(c.slow, { sig: 2 }) : '';
+    setText(fShedNote, 'Khói hiển thị làm chậm' + slowTxt + ' để dễ quan sát so với f thực tế.');
     setKv('vel', D('vel', fmtVal(c.U, 'm/s') + ' · ' + fmtVal(c.kmh, 'km/h')));
     setKv('M', D('M', fmtNum(c.M)), WORD_FLOW[rg.flow] || '');
     setKv('Re', D('Re', fmtRe(c.Re)), WORD_BL[rg.bl] || '');

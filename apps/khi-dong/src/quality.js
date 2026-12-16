@@ -7,18 +7,17 @@ import { MAX_LEVEL } from './flow/plane.js';
 
 export const LADDER = [
   { name: 'full' },
-  { name: 'dpr 0.8', p: { dpr: 0.8 } },
-  { name: 'dpr 0.65', p: { dpr: 0.65 } },
-  { name: 'no antialias', p: { aa: false } },
   { name: 'no shadows', p: { shadows: false } },
-  { name: 'no environment', p: { env: false } },
+  { name: 'msaa 2x', p: { aa: 2 } },
+  { name: 'no antialias', p: { aa: 0 } },
   { name: 'no glass', p: { glass: false } },
   { name: 'solver 1', p: { solver: 1 } },
   { name: 'solver 2', p: { solver: 2 } },
-  { name: 'dpr 0.5', p: { dpr: 0.5 } },
+  { name: 'no environment', p: { env: false } },
   { name: 'solver 3', p: { solver: 3 } },
   { name: 'counts 0.6', p: { scale: 0.6 } },
-  { name: 'solver 4, counts 0.35, dpr 0.4', p: { solver: Math.min(4, MAX_LEVEL), scale: 0.35, dpr: 0.4 } },
+  { name: 'dpr 0.95', p: { dpr: 0.95 } },
+  { name: 'solver 4, counts 0.35, dpr 0.95', p: { solver: Math.min(4, MAX_LEVEL), scale: 0.35, dpr: 0.95 } },
 ];
 const SLOW_S = 1 / 22, FAST_S = 1 / 48;       // frame time above / below which we step down / up
 const SLOW_HOLD = 0.6, FAST_HOLD = 6, SETTLE = 0.7, LOCK_S = 60;
@@ -33,13 +32,14 @@ function software(scene) {
 }
 
 // Pixel-ratio cap per user tier (docs/spec/notes.md): low 1,25 · medium 1,5 · high 2. The scene's own cap is 1,5 (state tier low) or 2 (high);
-// the governor's `dpr` factor scales it, so each tier is reached by one extra factor here (scene.js stays untouched).
+// the governor's `dpr` factor scales it, so each tier is reached by one extra factor here.
 export const DPR_TIER = { low: 1.25, medium: 1.5, high: 2 };
 
 export function createQuality({ scene, flow, state, tier, userTier }) {
   const plane = flow && flow.plane;
   let ut = DPR_TIER[userTier] ? userTier : (tier === 'high' ? 'high' : 'low');
   const sceneHigh = () => (state && state.get ? state.get().tier : tier) === 'high';
+  const baseAA = () => (sceneHigh() ? 4 : ut === 'medium' ? 2 : 0);
   const mark = () => { try { document.documentElement.dataset.ut = ut; } catch (e) { /* no DOM */ } };   // CSS: low tier uses solid cards
   mark();
   const capFactor = () => {
@@ -47,15 +47,19 @@ export function createQuality({ scene, flow, state, tier, userTier }) {
     const base = Math.min(dev, sceneHigh() ? 2 : 1.5), want = Math.min(dev, DPR_TIER[ut]);
     return base > 0 ? Math.min(1, want / base) : 1;
   };
-  const full = { dpr: 1, aa: tier === 'high', shadows: tier === 'high', env: true, glass: true, solver: 0, scale: 1 };
+  const full = { dpr: 1, aa: baseAA(), shadows: tier === 'high', env: true, glass: true, solver: 0, scale: 1 };
   const cur = Object.assign({}, full);
   const q = { scale: 1, step: 0, auto: true, lite: false, ema: 1 / 60, fps: 60 };
   let slowT = 0, fastT = 0, settle = 1.5, lockT = 0, lastUp = -1e9, clock = 0;
 
   function configAt(step) {                        // cumulative settings of a step
-    const c = Object.assign({}, full, { aa: sceneHigh(), shadows: sceneHigh() });
-    for (let i = 1; i <= step; i++) Object.assign(c, LADDER[i].p);
-    if (!sceneHigh()) { c.aa = false; c.shadows = false; }
+    const c = Object.assign({}, full, { aa: baseAA(), shadows: sceneHigh() });
+    for (let i = 1; i <= step; i++) {
+      const p = LADDER[i].p;
+      if (p.aa != null) c.aa = Math.min(c.aa, p.aa);
+      for (const k of Object.keys(p)) if (k !== 'aa') c[k] = p[k];
+    }
+    if (!sceneHigh()) c.shadows = false;
     return c;
   }
   function apply(step) {

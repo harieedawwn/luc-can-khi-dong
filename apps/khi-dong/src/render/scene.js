@@ -27,7 +27,7 @@ const TUN_CX = (TUN_X0 + TUN_X1) / 2, TUN_HW = (TUN_X1 - TUN_X0) / 2 + 0.15, TUN
 const FLOOR_Y = -YH;            // top of the floor panel
 const HALL_Y = -2.0;            // hall floor
 const CAM_MIN_Y = FLOOR_Y + 0.06; // camera never goes below the tunnel floor
-const HALL = 0x16181B;
+const HALL = 0x0E1621;
 const BALANCE_TOP = -1.05;      // top of the force-balance box
 const DPR_CAP = { low: 1.5, high: 2 };
 
@@ -83,7 +83,8 @@ export function createScene(opts = {}) {
 
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
   renderer.setClearColor(HALL, 1);
-  renderer.toneMapping = THREE.NoToneMapping;          // exact palette (SPEC §8)
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const canvas = renderer.domElement;
@@ -100,22 +101,23 @@ export function createScene(opts = {}) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  const Q = { dpr: 1, aa: false, shadows: false, env: true, glass: true, pace: false }, _sz = new THREE.Vector2();
+  const aaSamples = (v) => (typeof v === 'number' ? Math.max(0, v | 0) : (v ? 4 : 0));
+  const Q = { dpr: 1, aa: 0, shadows: false, env: true, glass: true, pace: false }, _sz = new THREE.Vector2();
   let aaRT = null;
-  // full-screen copy of the multisampled target to the canvas (three encodes sRGB on screen output)
+  // full-screen copy of the multisampled target to the canvas (applies tone mapping + sRGB on screen output)
   const blitCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), blitScene = new THREE.Scene();
   const blitMat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { tMap: { value: null } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: 'uniform sampler2D tMap; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tMap, vUv);\n#include <colorspace_fragment>\n}' });
+    fragmentShader: 'uniform sampler2D tMap; varying vec2 vUv; void main(){ gl_FragColor = texture2D(tMap, vUv);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
   { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); const m = new THREE.Mesh(g, blitMat); m.frustumCulled = false; blitScene.add(m); }
-  scene.environmentIntensity = 0.3;
+  scene.environmentIntensity = 0.48;
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 200);
   const root = new THREE.Group(); root.name = 'modelRoot';   // modelview adds model + arrows here
   scene.add(root);
 
   /* ---------------------------------------------------------------- lights */
-  const hemi = new THREE.HemisphereLight(0xB4C6D8, 0x2A2E34, 0.95);
+  const hemi = new THREE.HemisphereLight(0xB4C6D8, 0x38404A, 0.95);
   const key = new THREE.DirectionalLight(0xFFF3E4, 2.4);
   key.position.set(-2.5, 5.5, 4.2);
   key.target.position.set(0, -0.3, 0);
@@ -329,11 +331,12 @@ export function createScene(opts = {}) {
     new THREE.MeshStandardMaterial({ color: 0x2F343B, metalness: 0.3, roughness: 0.6 }));
   const fg = new THREE.PlaneGeometry(6, 2 * ZH); fg.rotateX(-Math.PI / 2); fg.translate(0, FLOOR_Y, 0);
   { const p = fg.attributes.position, uv = fg.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), p.getZ(i)); } // 1 tile = 1 m, origin at world origin
-  const floorTop = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: gridTexture(), metalness: 0.1, roughness: 0.75 }));
+  const floorTex = gridTexture();
+  const floorTop = new THREE.Mesh(fg, new THREE.MeshStandardMaterial({ map: floorTex, metalness: 0.1, roughness: 0.75 }));
   floorTop.receiveShadow = true;
   scene.add(floorBody, floorTop);
   const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(500, 500).rotateX(-Math.PI / 2).translate(0, HALL_Y, 0),
-    new THREE.MeshStandardMaterial({ color: 0x1C1F24, metalness: 0, roughness: 0.95 }));
+    new THREE.MeshStandardMaterial({ color: 0x141D29, metalness: 0, roughness: 0.95 }));
   scene.add(hallFloor);
 
   /* -------------------------------------------------------------- camera */
@@ -477,7 +480,7 @@ export function createScene(opts = {}) {
     th.cam.position.set(th.ctr.x + dv[0] * dist, th.ctr.y + dv[1] * dist, th.ctr.z + dv[2] * dist).sub(th.ctr).setLength(dist).add(th.ctr);
     th.cam.lookAt(th.ctr); th.cam.updateMatrixWorld();
     th.mesh.geometry = g;
-    const ms = Q.aa ? 4 : 0, rkey = px + ':' + ms;
+    const ms = aaSamples(Q.aa), rkey = px + ':' + ms;
     let rt = thumbRT.get(rkey);
     if (!rt) { rt = new THREE.WebGLRenderTarget(px, px, { samples: ms, type: THREE.UnsignedByteType }); rt.texture.colorSpace = THREE.SRGBColorSpace; thumbRT.set(rkey, rt); }
     const oc = new THREE.Color(), oa = renderer.getClearAlpha(); renderer.getClearColor(oc);
@@ -494,7 +497,7 @@ export function createScene(opts = {}) {
   }
 
   /* ------------------------------------------------------------ loop etc. */
-  const frameCbs = []; let fanVis = 0, raf = 0, last = 0, running = false;
+  const frameCbs = []; let fanVis = 0, beltVis = 0, movingGround = false, raf = 0, last = 0, running = false;
   function onFrame(fn) { frameCbs.push(fn); return () => { const i = frameCbs.indexOf(fn); if (i >= 0) frameCbs.splice(i, 1); }; }
   // Software GL has no vsync and no back pressure: the CPU runs many frames ahead of the GPU and every later synchronous call (read-backs)
   // then waits for the whole backlog (hundreds of ms in one task). One tiny blocking read at the start of the frame keeps the backlog at
@@ -524,6 +527,7 @@ export function createScene(opts = {}) {
     }
     try {
       fan.rotation.x += Math.min(fanVis * 3, 12) * dt;
+      if (movingGround && beltVis > 0) floorTex.offset.x = (floorTex.offset.x - beltVis * dt) % 1;
       stepCamera(dt);
     if (glassFront) { const dz = Math.abs(camera.position.z - controls.target.z) / Math.max(0.01, camera.position.distanceTo(controls.target)); glassFront.material.opacity = 0.03 * (1 - 0.8 * Math.min(1, dz * dz)); }
       if (aaRT) {
@@ -539,7 +543,7 @@ export function createScene(opts = {}) {
 
   function resize() {
     const w = Math.max(1, parent.clientWidth), h = Math.max(1, parent.clientHeight);
-    renderer.setPixelRatio(Math.max(0.35, Math.min(window.devicePixelRatio || 1, DPR_CAP[tier]) * Q.dpr));
+    renderer.setPixelRatio(Math.max(0.95, Math.min(window.devicePixelRatio || 1, DPR_CAP[tier]) * Q.dpr));
     renderer.setSize(w, h, false);
     if (aaRT) { const v = renderer.getDrawingBufferSize(_sz); aaRT.setSize(v.x, v.y); }
     const portrait = h > w; aspect = w / h;
@@ -565,13 +569,13 @@ export function createScene(opts = {}) {
 
   function setTier(t) {
     tier = t === 'high' ? 'high' : 'low';
-    Q.shadows = tier === 'high'; Q.aa = tier === 'high';
+    Q.shadows = tier === 'high'; Q.aa = tier === 'high' ? 4 : 0;
     applyShadows(); applyAA();
     resize();
   }
 
   /* ---------------------------------------------------- quality (governor) */
-  // dpr: scale on the tier's pixel-ratio cap; aa: 4x multisampled render target + blit; shadows; env: image based light; glass: the two glass passes
+  // dpr: scale on the tier's pixel-ratio cap; aa: 2x or 4x multisampled render target + blit; shadows; env: image based light; glass: the two glass passes
   function applyShadows() {
     const on = Q.shadows && tier === 'high';
     if (renderer.shadowMap.enabled === on && key.castShadow === on) return;
@@ -580,17 +584,21 @@ export function createScene(opts = {}) {
     scene.traverse((o) => { if (o.material) { for (const m of [].concat(o.material)) m.needsUpdate = true; } });
   }
   function applyAA() {
-    if (Q.aa && !aaRT) {
-      aaRT = new THREE.WebGLRenderTarget(4, 4, { samples: 4, type: THREE.UnsignedByteType, depthBuffer: true, stencilBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-      aaRT.texture.colorSpace = THREE.SRGBColorSpace;
-      const v = renderer.getDrawingBufferSize(_sz); aaRT.setSize(v.x, v.y);
-    } else if (!Q.aa && aaRT) { aaRT.dispose(); aaRT = null; }
+    const n = aaSamples(Q.aa);
+    if (n > 0) {
+      if (aaRT && aaRT.samples !== n) { aaRT.dispose(); aaRT = null; }
+      if (!aaRT) {
+        const rtType = (renderer.capabilities.isWebGL2 && renderer.extensions.has('EXT_color_buffer_float')) ? THREE.HalfFloatType : THREE.UnsignedByteType;
+        aaRT = new THREE.WebGLRenderTarget(4, 4, { samples: n, type: rtType, depthBuffer: true, stencilBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+        const v = renderer.getDrawingBufferSize(_sz); aaRT.setSize(v.x, v.y);
+      }
+    } else if (aaRT) { aaRT.dispose(); aaRT = null; }
   }
   function setQuality(p) {
     const o = Object.assign({}, p);
     let rs = false;
     if (o.dpr != null && Math.abs(o.dpr - Q.dpr) > 1e-3) { Q.dpr = o.dpr; rs = true; }
-    if (o.aa != null && o.aa !== Q.aa) { Q.aa = !!o.aa; applyAA(); }
+    if (o.aa != null && aaSamples(o.aa) !== aaSamples(Q.aa)) { Q.aa = aaSamples(o.aa); applyAA(); }
     if (o.shadows != null && o.shadows !== Q.shadows) { Q.shadows = !!o.shadows; applyShadows(); }
     if (o.env != null && o.env !== Q.env) { Q.env = !!o.env; scene.environment = Q.env ? envTex : null; }
     if (o.glass != null && o.glass !== Q.glass) { Q.glass = !!o.glass; for (const g of glassMeshes) g.visible = Q.glass && tunnelOn; }
@@ -607,7 +615,8 @@ export function createScene(opts = {}) {
   return {
     three: THREE, renderer, scene, camera, root, controls, canvas,
     setCamera, thumbnail, thumbnailNow: renderThumb, raycastMidplane, onFrame, setTier, refocus, setQuality, quality: () => Object.assign({}, Q),
-    setWind(uvis) { fanVis = uvis; },
+    setWind(uvis, belt) { fanVis = uvis; beltVis = belt != null ? belt : uvis; },
+    setMovingGround(on) { movingGround = !!on; if (!movingGround) floorTex.offset.x = 0; },
     setFocusRadius(r) { const n = Math.max(0.1, r), ch = Math.abs(n - focusR) > 1e-4; focusR = n; if (ch && !userMoved && ready0) { preset(currentPreset, P); startAnim(P); } },
     setSafeArea(a) { const n = { l: a.insetL || 0, r: a.insetR || 0, t: a.insetT || 0, b: a.insetB || 0 }; if (n.l === safe.l && n.r === safe.r && n.t === safe.t && n.b === safe.b) return; safe = n; applyOffset(); if (!userMoved) { preset(currentPreset, P); startAnim(P); } },
     setTunnel(on) { tunnelOn = on !== false; for (const m of tunnelHide) m.visible = tunnelOn; for (const g of glassMeshes) g.visible = tunnelOn && Q.glass; },

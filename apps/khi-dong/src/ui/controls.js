@@ -105,7 +105,7 @@ export function init(ctx) {
   const STORE_KEY = 'khidong.settings.v1';
   const SAVED_VIEW = ['smokeColor', 'smokeQ', 'density', 'smokeSpread', 'smokeWisp', 'lines', 'rake', 'heatmap', 'forces', 'shock', 'tunnel'];
   const GFX = [['auto', 'Tự động'], ['high', 'Cao'], ['mid', 'Vừa'], ['low', 'Thấp']];
-  const GFX_STEP = { high: 0, mid: 6, low: 12 };
+  const GFX_STEP = { high: 0, mid: 6, low: 11 };
   let gfx = 'auto';
   function saveSettings() {
     try {
@@ -193,6 +193,8 @@ export function init(ctx) {
   const taskBox = h('div', { class: 'p8-task', role: 'note', hidden: true, style: 'display:none' },
     taskText,
     h('button', { type: 'button', class: 'btn', onClick: () => { stopSweep(); setShown(taskBox, false); play('tap'); } }, 'Xong'));
+  const transonicBadge = h('div', { id: 'transonicWarn', class: 'badge badge--warn p8-mach-warn', role: 'status', 'aria-live': 'polite', hidden: true, style: 'display:none' },
+    'Vùng cận âm — dòng chảy mang tính gần đúng');
 
   const playBtns = RATES.map(r => h('button', { type: 'button', class: 'chip', 'data-rate': String(r), 'aria-pressed': 'false', title: 'Tốc độ phát dòng khí', onClick: () => { play('tap'); setView({ rate: r, paused: false }); } }, fmtNum(r, { sig: 2 }) + '×'));
   pauseBtn = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', 'aria-label': 'Tạm dừng dòng khí', onClick: () => { play('toggle'); setView({ paused: !state.get().view.paused }); } }, 'Tạm dừng');
@@ -217,6 +219,7 @@ export function init(ctx) {
     // dock gọn: hai thanh trượt song song; hàng nút (mức gió, phát lại, thí nghiệm); phần còn lại nằm sau "Thêm"
     dock.appendChild(h('div', { class: 'p8-stack dock-stack' },
       taskBox,
+      transonicBadge,
       h('div', { class: 'dock-bar', 'data-guide': 'speed' },
         h('div', { class: 'dock-ctl dock-u' }, h('span', { class: 'p8-lab dock-lab' }, 'Tốc độ gió'),
           h('div', { class: 'p8-sw' }, machTickL, machTick, uRange), uNum, h('span', { class: 'p8-lab' }, 'm/s')),
@@ -417,8 +420,12 @@ export function init(ctx) {
   /* ---------- sync UI from state ---------- */
   let self = false, selfView = false, selfEnv = null;
   function syncWind(fromSlider) {
-    const st = state.get(), U = st.U, a = air().a;
-    setText(uVal, fmtVal(U, 'm/s') + ' · ' + fmtVal(msToKmh(U), 'km/h') + ' · M' + NB + fmtNum(U / a));
+    const st = state.get(), U = st.U, a = air().a, M = a > 0 ? U / a : 0;
+    setText(uVal, fmtVal(U, 'm/s') + ' · ' + fmtVal(msToKmh(U), 'km/h') + ' · M' + NB + fmtNum(M));
+    if (M >= 0.7) {
+      setText(transonicBadge, M <= 1.2 ? 'Vùng cận âm — dòng chảy mang tính gần đúng' : 'Vùng siêu âm — dòng chảy mang tính gần đúng');
+      setShown(transonicBadge, true);
+    } else setShown(transonicBadge, false);
     if (!fromSlider && !self) uRange.value = String(uToSlider(U));
     if (document.activeElement !== uNum) uNum.value = fmtNum(U).replace(/ /g, '');
     const f = uToSlider(a);

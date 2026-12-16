@@ -115,3 +115,24 @@ test('shock: nothing upstream, Rankine-Hugoniot jump right behind it', () => {
   assert.ok(Math.abs(un - Math.sin(th) / r) < 2e-3, 'normal velocity / density ratio'); assert.ok(Math.abs(ut - Math.cos(th)) < 2e-3, 'tangential velocity kept');
   assert.ok(j[1] > 0, 'flow turns away from the axis');
 });
+
+test('moving-ground BC: 6 ground vehicles apply u_floor = u_inlet on bottom row; non-ground models do not', async () => {
+  const groundIds = ['car_sedan', 'car_suv', 'race_f1', 'race_proto', 'truck_box', 'truck_fairing'];
+  for (const id of groundIds) assert.equal(AERO[id].movingGround, true, id + ' should enable movingGround');
+  assert.ok(!AERO.sphere.movingGround && !AERO.wing_2412.movingGround);
+
+  const model = build('car_sedan'), res = aero.evaluate({ aeroDef: AERO.car_sedan, info: model.info, air: AIR, U: 20, alphaDeg: 0 });
+  const flow = createFlow({ worker: false, sliceMs: 1e9, planeGovernor: false });
+  assert.equal(await flow.setModel(model, AERO.car_sedan), true);
+  const Uvis = Math.min(4, 0.55 * Math.pow(20, 0.45));
+  for (let f = 0; f < 5; f++) flow.update(res, 0, Uvis * flow.visScale(), 1 / 60);
+  const st = flow.plane.stats(), L = flow.plane.backend().lbm();
+  assert.equal(st.movingGround, true);
+  assert.ok(L.params.uFloor > 0);
+  for (let x = 0; x < L.nx; x++) {
+    assert.ok(Math.abs(L.ux[x] - L.params.uFloor) < 1e-6, 'floor ux matches u_inlet at x=' + x);
+    assert.ok(Math.abs(L.uy[x]) < 1e-6, 'floor uy is 0 at x=' + x);
+  }
+  assert.ok(L.finite());
+});
+

@@ -670,3 +670,15 @@ html[data-layout^="phone"] #dock .p8-extra:not(.p8-collapsed) { flex-direction: 
 .p8-tile { position: relative; }
 .p8-tile-l { white-space: nowrap; }
 .p8-tile .p8-badge { position: absolute; top: 5px; right: 6px; }
+.p8-tile-note { display: block; margin-top: 2px; font-size: 11px; line-height: 1.35; color: var(--muted); }
+.p8-note--ground { border-left-color: var(--c-drag); }
+
+/* v3c: cảnh báo vùng cận âm / nhãn cảnh báo trên kính tối */
+.panel .badge--warn, .popover .badge--warn, .sheet .badge--warn {
+  background: rgba(245, 158, 11, .16); border-color: rgba(245, 158, 11, .55); color: #FDE68A;
+}
+.p8-mach-warn {
+  align-self: flex-start; margin-bottom: 4px; padding: 2px 8px; border-radius: 6px;
+  font-size: 11px; line-height: 1.4; font-weight: 500;
+}
+

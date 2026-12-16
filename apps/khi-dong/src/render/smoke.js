@@ -65,7 +65,8 @@ void main(){
   }
   if (t1 - t0 <= 1e-4) discard;
   // adaptive march: about 10 samples across the local Gaussian slab whatever its thickness, jump over empty space
-  float az0 = max(abs(rd.z), 0.12), jit = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  // Interleaved Gradient Noise (Jimenez 2014): smooth screen-space dithering without trig precision banding on weak GPUs
+  float az0 = max(abs(rd.z), 0.12), jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
   float t = t0, first = 1.0;
   vec3 acc = vec3(0.0); float T = 1.0;
   float sx = 1.0 / (uTun.y - uTun.x), sy = 1.0 / (uTun.w - uTun.z);
@@ -360,7 +361,7 @@ export function init(ctx) {
     u.uBMin.value.set(TUN.x0 + 0.02, yLo, -zb); u.uBMax.value.set(TUN.x1 - 0.02, yHi, zb);
     sheet.scale.set(u.uBMax.value.x - u.uBMin.value.x, yHi - yLo, 2 * zb);
     sheet.position.set(0.5 * (u.uBMin.value.x + u.uBMax.value.x), 0.5 * (yLo + yHi), 0);
-    const base = mode === 'high' ? 56 : mode === 'mid' ? 30 : 18;
+    const base = mode === 'high' ? 56 : mode === 'mid' ? 30 : 24;
     u.uSteps.value = cfg.steps > 0 ? Math.min(96, cfg.steps) : Math.round(Math.max(12, base * Math.min(1, 0.4 + 0.6 * qs)));
     sc.camera.getWorldPosition(camPos);
     col.set(HEX[view.smokeColor] || HEX.white); u.uTint.value.set(col.r, col.g, col.b);

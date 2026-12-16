@@ -284,7 +284,7 @@ test('Worker source is self-contained and reproduces the main-thread bake', () =
 
 test('determinism: same inputs give the same picture', async () => {
   const run = async () => {
-    const f = await bakeModel(ellipsoid(0.15, 0.15, 400));
+    const f = await bakeModel(ellipsoid(0.15, 0.15, 400), AD, { sliceMs: 1e9, worker: false, planeGovernor: false });
     const res = mkRes({ St: 0.2, Dshed: 0.3, regime: { flow: 'subsonic', bl: 'laminar', wake: 'irregular' }, sepDeg: 100 });
     for (let i = 0; i < 400; i++) f.update(res, 3, 2, 1 / 60);
     const out = new Float64Array(3), acc = [];

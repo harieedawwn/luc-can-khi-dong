@@ -140,7 +140,7 @@ html:not(.embed) #gcard{padding-bottom:62px}
 @media (max-width:700px) and (orientation:portrait){
  main,.sbClosed main,.noGraph main{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) minmax(0,42%)}
  .noGraph main{grid-template-rows:minmax(0,1fr)!important}
- #sbOpen{grid-column:1;grid-row:1;position:absolute;z-index:6;left:14px;top:14px;width:auto;flex-direction:row;padding:0 12px;min-height:var(--ctl)}
+ #sbOpen{grid-column:1;grid-row:1;position:absolute;z-index:6;right:16px;bottom:58px;left:auto;top:auto;width:auto;flex-direction:row;padding:0 12px;min-height:var(--ctl)}
  #sbOpen span{writing-mode:horizontal-tb}
  #gOpen{grid-column:1;grid-row:2;flex-direction:row;min-height:var(--ctl);padding:0 12px;justify-content:center}
  #gOpen span{writing-mode:horizontal-tb}

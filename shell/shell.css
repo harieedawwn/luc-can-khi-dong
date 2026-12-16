@@ -25,11 +25,11 @@ svg { display: block; flex: none; }
 }
 .title {
   grid-area: title; margin: 0; font-weight: 700; font-size: clamp(11px, 1.9vw, var(--fs-title)); line-height: 1.2; letter-spacing: .01em;
-  white-space: nowrap; color: var(--ink); min-width: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); min-width: 0;
 }
 .school {
   grid-area: school; font-weight: 600; font-size: clamp(9.5px, 1.5vw, var(--fs-school)); line-height: 1.2; color: var(--ink-2);
-  white-space: nowrap; flex-shrink: 0; min-width: 0; letter-spacing: .01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0; min-width: 0; letter-spacing: .01em;
 }
 
 /* pill 2 tab: chỉ báo trượt bằng transform; icon nét đơn theo currentColor */

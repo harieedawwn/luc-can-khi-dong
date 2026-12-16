@@ -34,7 +34,7 @@ let userTier = 'auto';          // low | medium | high | auto: what the URL / sh
 function guessTier() {
   const q = new URLSearchParams(location.search).get('tier');
   if (q === 'low' || q === 'high') { userTier = q; return q; }
-  if (q === 'medium') { userTier = 'medium'; return 'low'; }       // medium: scene pixel cap 1,5, no AA / shadows
+  if (q === 'medium') { userTier = 'medium'; return 'low'; }       // medium: DPR <= 1,5, MSAA 2x, không bóng đổ
   const mobile = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
   const t = (mobile || (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 4) <= 4) ? 'low' : 'high';
   userTier = t; return t;
@@ -42,7 +42,7 @@ function guessTier() {
 
 function fatal(msg) {
   const d = document.createElement('div');
-  d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#16181B;color:#F4F1EA;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;z-index:9999';
+  d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0E1621;color:#F4F1EA;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;z-index:9999';
   d.textContent = msg; document.body.appendChild(d);
 }
 
@@ -57,9 +57,9 @@ function embedHooks(scene, quality) {
     const tier = t === 'low' ? 'low' : t === 'high' ? 'high' : t === 'medium' ? 'low' : guessTier();
     if (t === 'low' || t === 'medium' || t === 'high') userTier = t; else guessTier();
     state.set({ tier });
-    quality.setUserTier(userTier);                          // trần DPR: thấp 1,25 · trung bình 1,5 · cao 2
-    if (t === 'low') quality.pin(4);                       // không bóng đổ, không khử răng cưa, DPR 0,65
-    else { quality.setLite(false); quality.set(0); }       // trung bình / cao / tự động: bộ điều chỉnh FPS chạy lại từ bậc đầu
+    quality.setUserTier(userTier);                          // trần DPR: thấp 1,25 · trung bình 1,5 (MSAA 2x) · cao 2 (MSAA 4x)
+    quality.setLite(false);
+    quality.set(0);                                         // giữ DPR >= 0,95; bộ điều chỉnh FPS chạy lại từ bậc đầu
   };
   addEventListener('message', (e) => {
     if (e.origin !== location.origin || e.source !== parent) return;
@@ -123,6 +123,7 @@ async function boot() {
     try { e = entryFor(snap); } catch (err) { console.error('[model]', err); return; }
     activeKey = key; active = e; surfFields = null; surfDirty = true; evalDirty = true; flowReady = false;
     modelview.setModel(e.model);
+    if (scene.setMovingGround) scene.setMovingGround(!!(e.aeroDef && e.aeroDef.movingGround));
     const tk = ++bakeToken;
     Promise.resolve(flow.setModel(e.model, e.aeroDef)).then(() => { if (tk === bakeToken) { flowReady = true; surfDirty = true; } }).catch((err) => console.error('[flow bake]', err));
     state.emit('model:ready', { key, model: e.model });
@@ -224,7 +225,7 @@ async function boot() {
 
     modelview.setForces(res);
     modelview.update(dt);
-    scene.setWind(Uvis);
+    scene.setWind(Uvis, vw.paused ? 0 : Uvis * rateN);
     for (let i = 0; i < renderMods.length; i++) renderMods[i].update(pdt);
     if (U !== lastWindU || s.sound !== lastSound) { lastWindU = U; lastSound = s.sound; sfx.setWind(s.sound === false ? 0 : U); }
 

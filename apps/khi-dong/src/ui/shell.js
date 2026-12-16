@@ -21,11 +21,13 @@ const SCHOOL = 'TRƯỜNG THPT TRẦN QUỐC TOẢN (ĐỒNG THÁP)';
 const TITLE = 'THÍ NGHIỆM ỐNG KHÍ ĐỘNG: LỰC CẢN VÀ LỰC NÂNG';
 const GUIDE_KEY = 'phieu-ongkhidong-guide-v1';
 const MODEL_NOTE = 'Dòng khí mô phỏng trên lát cắt 2D qua tâm; lực tính từ tương quan thực nghiệm (hiển thị làm chậm để quan sát).';
+const GROUND_MODELS = new Set(['car_sedan', 'car_suv', 'race_f1', 'race_proto', 'truck_box', 'truck_fairing']);
+const GROUND_NOTE = 'Mặt đường chuyển động cùng tốc độ gió (mô phỏng băng chuyền hầm gió ô tô).';
 
 const ASSUMPTIONS = [
   'Khói ở mặt phẳng giữa là lời giải 2D (lattice-Boltzmann) quanh thiết diện mô hình, ở số Reynolds thu nhỏ theo chế độ dòng; ngoài mặt phẳng dùng dòng thế và vệt hậu theo kinh nghiệm.',
   'Số đo (C_D, C_L, lực) lấy từ số liệu thực nghiệm đã công bố, không tính từ lời giải 2D.',
-  'Mô hình thu nhỏ trong buồng thử kín; bỏ qua ảnh hưởng của vách và mặt đất.',
+  'Mô hình thu nhỏ trong buồng thử kín; nhóm xe mặt đất áp dụng biên mặt đường chuyển động cùng tốc độ gió.',
   'Dòng siêu âm chỉ là mô phỏng; ống khí động siêu âm thật cần vòi phun đặc biệt.',
   'Lực nâng không phải lực đẩy Archimedes: nó đến từ chênh lệch áp suất quanh vật.',
   'Hoạt hình chạy chậm cho dễ quan sát; mọi số hiển thị dùng tốc độ thật.'
@@ -215,9 +217,18 @@ export function createShell(state) {
 
   const viewPanel = el('div', { id: 'viewPanel', class: 'panel popover', role: 'dialog', 'aria-label': 'Hiển thị' });
   const envPanel = el('div', { id: 'envPanel', class: 'panel popover', role: 'dialog', 'aria-label': 'Môi trường' });
+  const groundNote = el('p', { class: 'p8-note p8-note--ground', id: 'groundNote', text: GROUND_NOTE, hidden: true });
+  const syncGroundNote = () => {
+    const st = state.get();
+    groundNote.hidden = !(st.mode === 'library' && GROUND_MODELS.has(st.modelId));
+  };
+  syncGroundNote();
+  state.on('change:modelId', syncGroundNote);
+  state.on('change:mode', syncGroundNote);
   const assume = el('div', { id: 'assumptions', class: 'panel popover popover--float', role: 'dialog', 'aria-label': 'Giả thiết mô hình' }, [
     el('div', { class: 'panel-h', text: 'Thông tin' }),
     el('p', { class: 'p8-note', text: MODEL_NOTE }),
+    groundNote,
     el('div', { class: 'panel-h', text: 'Giả thiết mô hình' }),
     el('ol', null, ASSUMPTIONS.map(t => el('li', { text: t })))
   ]);
