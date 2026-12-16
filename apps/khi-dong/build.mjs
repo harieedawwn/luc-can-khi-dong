@@ -14,6 +14,11 @@ await build({
   minify: true, legalComments: 'none', outfile: path.join(dist, 'app.js'),
 });
 
+// Draco decoder for the GLB display layer (src/render/glb.js loads draco/ next to index.html; no CDN)
+const dracoSrc = path.join(root, 'node_modules/three/examples/jsm/libs/draco/gltf');
+fs.mkdirSync(path.join(dist, 'draco'), { recursive: true });
+for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm', 'draco_decoder.js']) fs.copyFileSync(path.join(dracoSrc, f), path.join(dist, 'draco', f));
+
 const mime = { '.woff2': ['font/woff2', 'woff2'], '.woff': ['font/woff', 'woff'] };
 let css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
 css = css.replace(/url\(["']?fonts\/([^"')]+)["']?\)(\s*format\(["'][a-z0-9]+["']\))?/g, (m, f) => {

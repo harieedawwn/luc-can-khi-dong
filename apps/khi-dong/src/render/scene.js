@@ -465,7 +465,7 @@ export function createScene(opts = {}) {
       s.environment = envTex; s.environmentIntensity = 0.55;
       const tm = makeModelMaterial({ value: 0 }); tm.transparent = false;
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), tm);
-      s.add(mesh); th = { s, mesh, cam: new THREE.PerspectiveCamera(28, 1, 0.02, 30), box: new THREE.Box3(), ctr: new THREE.Vector3(), sz: new THREE.Vector3() };
+      s.add(mesh); th = { s, mesh, cam: new THREE.PerspectiveCamera(28, 1, 0.05, 30), box: new THREE.Box3(), ctr: new THREE.Vector3(), sz: new THREE.Vector3() };
     }
     const src = model.geometry, g = new THREE.BufferGeometry();
     for (const n of ['position', 'normal', 'color']) if (src.attributes[n]) g.setAttribute(n, src.attributes[n]);
