@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 22:58Z
 Needs: P12
 Touches: apps/khi-dong/src/render/hstream.js (new), apps/khi-dong/src/main.js (init + update call only), apps/khi-dong/src/state.js (view.hStream default false), apps/khi-dong/src/ui/controls.js (one chip + auto-on for camera 'top'), docs/spec/copy.md (one line), apps/khi-dong/test/khidong-kit.spec.mjs
 Model: Sonnet 5.5 · medium — new but small (~120 lines), recipe fixed below; reads the frozen solver through its public `flow.sample` only
