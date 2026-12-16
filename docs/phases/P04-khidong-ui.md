@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 11:53Z 2026-12-16
 Needs: P01
 Touches: apps/khi-dong/src/styles.css, apps/khi-dong/src/ui/**, apps/khi-dong/src/quality.js, apps/khi-dong/src/main.js (guessTier only), apps/khi-dong/index.html
 Model: Sonnet 5.5 · medium — reskin with pre-written tokens + small logic changes
