@@ -23,7 +23,7 @@ const MULTI = [[0.78, 0.35, 0.29], [0.3, 0.5, 0.75], [0.85, 0.61, 0.29], [0.36, 
 export const TUNE = {
   reBubble: 28, reStreet: 190, reSharp: 800, reIrregular: 600, reNone: 300,    // solver Reynolds numbers on the projected height
   slipTurb: 0.85, slipNone: 0.6,                                // wall-model slip: turbulent layer / attached streamlined flow
-  cs: 0.16, tauMin: 0.512, kick: 0.02,
+  cs: 0.22, tauMin: 0.512, kick: 0.02,
 };
 const DEG = Math.PI / 180;
 const K_TAU = 0.9;                    // s: time constant of the visual time scale k
@@ -164,7 +164,7 @@ function createCpuBackend() {
       nozCol = Math.round((TUN.noz - TUN.x0) / dh);
     },
     init(kick) { L.init(kick); },
-    step(n, P) { L.params.tau = P.tau; L.params.cs2 = P.cs * P.cs; L.params.slip = P.slip; L.params.uFloor = P.uFloor || 0; for (let i = 0; i < n; i++) L.step(); },
+    step(n, P) { L.params.tau = P.tau; L.params.cs2 = P.cs * P.cs; L.params.slip = P.slip; for (let i = 0; i < n; i++) L.step(); },
     // disp: free-stream displacement in dye cells for this frame; lbmOn: use the lattice inside the window
     advectDye(disp, nsub, lbmOn, ulb) {
       const dnx = D.nx, dny = D.ny, dh = (TUN.x1 - TUN.x0) / dnx, k = disp / nsub;
@@ -225,8 +225,8 @@ export function createPlane(opts) {
   // governor state
   let emaDt = 1 / 60, slowT = 0, fastT = 0, lockT = 0, lastUp = -1e9, cpuMs = 0;
   const S = { win, ca: 1, sa: 0, gnd: 0, invb: 1, M: 0, pad: 0, ulb: 0.15, dipK: 1, gridK: 1, shock: null };
-  const P = { tau: 0.56, cs: TUNE.cs, slip: 0, uFloor: 0 };
-  const stat = { backend: 'none', tier: tierName, level: 0, nx: 0, ny: 0, dnx: 0, dny: 0, h: 0, cellsAcross: 0, stepsPerFrame: 0, stepsPerSec: 0, visScale: 1, reSolver: 0, tau: 0, slip: 0, movingGround: false, gpuMs: 0, cpuMs: 0, emaDt: 0, lbmOn: false };
+  const P = { tau: 0.56, cs: TUNE.cs, slip: 0 };
+  const stat = { backend: 'none', tier: tierName, level: 0, nx: 0, ny: 0, dnx: 0, dny: 0, h: 0, cellsAcross: 0, stepsPerFrame: 0, stepsPerSec: 0, visScale: 1, reSolver: 0, tau: 0, slip: 0, gpuMs: 0, cpuMs: 0, emaDt: 0, lbmOn: false };
   const nozBuf = { a: null };
   let govOn = opts.governor !== false;
   const viewCfg = { lines: 24, density: 0.7 };
@@ -350,11 +350,8 @@ export function createPlane(opts) {
     }
     else if (p.wake === 3) { re = TUNE.reIrregular; slip = TUNE.slipTurb * p.turb; }
     else if (p.Re < 40) { re = Math.max(p.Re, 5); slip = 0; }
-    const csEff = level === 0 ? TUNE.cs : TUNE.cs + (0.22 - TUNE.cs) * Math.min(1, level / 2);
-    const tauFloor = level >= 3 ? Math.max(TUNE.tauMin, 0.525) : TUNE.tauMin;
-    P.tau = Math.max(tauFloor, 0.5 + 3 * tier.ulb * hp / re); P.slip = slip; P.cs = csEff;
-    P.uFloor = p.movingGround ? tier.ulb : 0;
-    stat.reSolver = re; stat.tau = P.tau; stat.slip = slip; stat.movingGround = !!p.movingGround;
+    P.tau = Math.max(TUNE.tauMin, 0.5 + 3 * tier.ulb * hp / re); P.slip = slip; P.cs = TUNE.cs;
+    stat.reSolver = re; stat.tau = P.tau; stat.slip = slip;
 
     // time: lattice steps per second needed for U_vis, clipped by the budget -> visual scale k
     const lv = LEVELS[level];

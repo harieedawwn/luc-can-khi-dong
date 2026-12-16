@@ -127,7 +127,6 @@ async function boot() {
     try { e = entryFor(snap); } catch (err) { console.error('[model]', err); return; }
     activeKey = key; active = e; surfFields = null; surfDirty = true; evalDirty = true; flowReady = false;
     modelview.setModel(e.model);
-    if (scene.setMovingGround) scene.setMovingGround(!!(e.aeroDef && e.aeroDef.movingGround));
     const tk = ++bakeToken;
     Promise.resolve(flow.setModel(e.model, e.aeroDef)).then(() => { if (tk === bakeToken) { flowReady = true; surfDirty = true; } }).catch((err) => console.error('[flow bake]', err));
     state.emit('model:ready', { key, model: e.model });

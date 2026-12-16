@@ -345,7 +345,7 @@ export function createFlow(opts) {
     shockOn: false, turb: 0, kRet: 1, wz0: 0, wz1: 0
   };
   const plane = opts.plane === false ? null : createPlane({ cpu: opts.planeCpu, governor: opts.planeGovernor });
-  const PP = { alphaDeg: 0, ca: 1, sa: 0, gnd: 0, invb: 1, M: 0, wake: 0, Re: 1e5, turb: 0, shock: null, movingGround: false };
+  const PP = { alphaDeg: 0, ca: 1, sa: 0, gnd: 0, invb: 1, M: 0, wake: 0, Re: 1e5, turb: 0, shock: null };
   const pl2 = new Float64Array(2), j3 = new Float64Array(3);
   let planeSeq = 0;
   const W = {
@@ -986,7 +986,6 @@ export function createFlow(opts) {
     const m = cur;
     PP.alphaDeg = alphaDeg; PP.ca = R.ca; PP.sa = R.sa; PP.gnd = m && m.needG ? R.gnd : 0; PP.invb = R.invb; PP.M = R.M;
     PP.wake = R.wake; PP.Re = R.Re; PP.turb = R.turb; PP.shock = R.shockOn ? SH : null;
-    PP.movingGround = !!(m && m.aeroDef && m.aeroDef.movingGround);
     plane.update(PP, Unom, dt);
   }
 

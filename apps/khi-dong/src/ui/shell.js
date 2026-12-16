@@ -220,7 +220,7 @@ export function createShell(state) {
   const groundNote = el('p', { class: 'p8-note p8-note--ground', id: 'groundNote', text: GROUND_NOTE, hidden: true });
   const syncGroundNote = () => {
     const st = state.get();
-    groundNote.hidden = !(st.mode === 'library' && GROUND_MODELS.has(st.modelId));
+    groundNote.hidden = true; // moving ground removed (floor is static)
   };
   syncGroundNote();
   state.on('change:modelId', syncGroundNote);

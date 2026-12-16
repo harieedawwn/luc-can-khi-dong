@@ -98,11 +98,10 @@ void main(){
 }`;
 const FS_STEP = HEAD + EQ + `
 uniform sampler2D tA, tB, tC, tS;
-uniform ivec2 uN; uniform vec4 uP;                // tau0, 18*sqrt2*cs^2, slip, uFloor
+uniform ivec2 uN; uniform vec4 uP;                // tau0, 18*sqrt2*cs^2, slip, -
 layout(location=0) out vec4 oA; layout(location=1) out vec4 oB; layout(location=2) out vec4 oC;
 void main(){
   ivec2 p = ivec2(gl_FragCoord.xy); vec4 st = texelFetch(tS, p, 0);
-  if (p.y == 0 && uP.w > 0.0) { eqOut(vec2(uP.w, 0.0), oA, oB, oC); return; }
   if (p.x == 0 || p.y == 0 || p.y == uN.y - 1) { eqOut(st.zw, oA, oB, oC); return; }
   if (p.x == uN.x - 1) {
     ivec2 q = p - ivec2(1, 0); vec4 a = texelFetch(tA, q, 0), b = texelFetch(tB, q, 0), c = texelFetch(tC, q, 0);
@@ -280,7 +279,7 @@ export function createGpuBackend(renderer) {
     },
     init(kick) { mInit.uniforms.tS.value = sRT.texture; mInit.uniforms.uKick.value = kick; pass(mInit, pa); },
     step(n, P) {
-      const u = mStep.uniforms; u.tS.value = sRT.texture; u.uN.value.set(nx, ny); u.uP.value.set(P.tau, 18 * Math.SQRT2 * P.cs * P.cs, P.slip, P.uFloor || 0);
+      const u = mStep.uniforms; u.tS.value = sRT.texture; u.uN.value.set(nx, ny); u.uP.value.set(P.tau, 18 * Math.SQRT2 * P.cs * P.cs, P.slip, 0);
       for (let i = 0; i < n; i++) {
         u.tA.value = pa.textures[0]; u.tB.value = pa.textures[1]; u.tC.value = pa.textures[2];
         pass(mStep, pb_); const t = pa; pa = pb_; pb_ = t;

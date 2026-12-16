@@ -24,7 +24,7 @@ export function createLBM(nx, ny) {
   const rho = new Float32Array(n).fill(1), ux = new Float32Array(n), uy = new Float32Array(n);
   const spg = new Float32Array(nx);
   for (let x = 0; x < nx; x++) { const t = (x - (1 - SPONGE_FRAC) * (nx - 1)) / (SPONGE_FRAC * (nx - 1)); spg[x] = t > 0 ? SPONGE_TAU * t * t : 0; }
-  const P = { tau: 0.56, cs2: 0.16 * 0.16, slip: 0, uFloor: 0, steps: 0 };
+  const P = { tau: 0.56, cs2: 0.16 * 0.16, slip: 0, steps: 0 };
 
   function eqCell(i, vx, vy, bufs) {
     const uu = 1.5 * (vx * vx + vy * vy);
@@ -39,14 +39,8 @@ export function createLBM(nx, ny) {
   // disturbance so a symmetric body does not need thousands of steps of round-off to start shedding.
   function init(kick) {
     let a = 12345;
-    const uFloor = P.uFloor || 0;
     for (let i = 0; i < n; i++) {
       const f = 1 - eps[i];
-      if (i < nx && uFloor > 0) {
-        eqCell(i, uFloor, 0, A);
-        rho[i] = 1; ux[i] = uFloor; uy[i] = 0;
-        continue;
-      }
       let vy = ufy[i] * f;
       if (kick) { a = (Math.imul(a, 1664525) + 1013904223) | 0; vy += kick * f * ((a >>> 8) / 8388608 - 1); }
       eqCell(i, ufx[i] * f, vy, A);
@@ -58,7 +52,7 @@ export function createLBM(nx, ny) {
   function step() {
     const a0 = A[0], a1 = A[1], a2 = A[2], a3 = A[3], a4 = A[4], a5 = A[5], a6 = A[6], a7 = A[7], a8 = A[8];
     const b0 = B[0], b1 = B[1], b2 = B[2], b3 = B[3], b4 = B[4], b5 = B[5], b6 = B[6], b7 = B[7], b8 = B[8];
-    const tau0 = P.tau, smag = SMAG_K * P.cs2, slip = P.slip, uFloor = P.uFloor || 0;
+    const tau0 = P.tau, smag = SMAG_K * P.cs2, slip = P.slip;
     for (let y = 1; y < ny - 1; y++) {
       const row = y * nx;
       for (let x = 1; x < nx - 1; x++) {
@@ -111,11 +105,9 @@ export function createLBM(nx, ny) {
         b0[i] = o0; b1[i] = o1; b2[i] = o2; b3[i] = o3; b4[i] = o4; b5[i] = o5; b6[i] = o6; b7[i] = o7; b8[i] = o8;
       }
     }
-    // far field: inflow column, top and bottom rows (bottom row = moving road belt u_floor = u_inlet for ground vehicles)
+    // far field: inflow column, top and bottom rows
     for (let x = 0; x < nx; x++) {
-      let i = x;
-      if (uFloor > 0) { eqCell(i, uFloor, 0, B); rho[i] = 1; ux[i] = uFloor; uy[i] = 0; }
-      else { eqCell(i, ufx[i], ufy[i], B); rho[i] = 1; ux[i] = ufx[i]; uy[i] = ufy[i]; }
+      let i = x; eqCell(i, ufx[i], ufy[i], B); rho[i] = 1; ux[i] = ufx[i]; uy[i] = ufy[i];
       i = (ny - 1) * nx + x; eqCell(i, ufx[i], ufy[i], B); rho[i] = 1; ux[i] = ufx[i]; uy[i] = ufy[i];
     }
     for (let y = 1; y < ny - 1; y++) {
