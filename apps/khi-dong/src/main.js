@@ -14,6 +14,7 @@ import * as catalogM from './geom/catalog.js';
 import * as libraryM from './geom/library.js';
 import * as shellM from './ui/shell.js';
 import * as pickerM from './ui/picker.js';
+import * as stretchM from './ui/stretch.js';
 import * as builderM from './ui/builder.js';
 import * as controlsM from './ui/controls.js';
 import * as readoutsM from './ui/readouts.js';
@@ -92,20 +93,27 @@ async function boot() {
   const cache = new Map();             // key -> {model, aeroDef}; insertion order = LRU order
   let active = null, activeKey = '', bakeToken = 0, flowReady = false;
 
-  const snapshotOf = (s) => ({ mode: s.mode, modelId: s.modelId, builder: s.builder, alphaDeg: s.alphaDeg });
-  const keyOf = (snap) => (snap.mode === 'builder' ? 'B:' + JSON.stringify(snap.builder) : 'L:' + snap.modelId);
+  // P06: body stretch of the car models (library mode only; builder never stretches)
+  const stretchOf = (s) => (s.mode === 'library' && stretchM.isStretchable(s.modelId) ? stretchM.normalize(s.stretch) : null);
+  const snapshotOf = (s) => ({ mode: s.mode, modelId: s.modelId, builder: s.builder, alphaDeg: s.alphaDeg, stretch: stretchOf(s) });
+  const keyOf = (snap) => (snap.mode === 'builder' ? 'B:' + JSON.stringify(snap.builder) : 'L:' + snap.modelId + stretchM.stretchKey(snap.stretch));
 
   function buildEntry(snap) {
-    let parts, aeroDef;
+    let parts, aeroDef, base = null;
     if (snap.mode === 'builder') parts = catalogM.buildFromBuilder(snap.builder);
     else {
       const L = libraryM.LIBRARY, item = L.find((e) => e.id === snap.modelId) || L[0];
       parts = item.build();
     }
-    const model = assembleFn(parts);
+    let model = assembleFn(parts);
+    if (snap.stretch && !stretchM.isIdentity(snap.stretch)) {   // P06: stretched copy feeds area + flow bake; C_D, C_L stay those of `base`
+      base = { model };
+      model = assembleFn(stretchM.scaleParts(parts, snap.stretch));
+      model.stretchBase = base.model; model.stretch = snap.stretch;
+    }
     if (snap.mode === 'builder') aeroDef = aerodataM.builderAero(snap.builder, model.info);
     else aeroDef = aerodataM.AERO[snap.modelId] || aerodataM.AERO[libraryM.LIBRARY[0].id];
-    return { model, aeroDef };
+    return { model, aeroDef, base };
   }
   function entryFor(snap) {
     const k = keyOf(snap); let e = cache.get(k);
@@ -116,14 +124,18 @@ async function boot() {
   }
 
   let surfFields = null, surfDirty = true, evalDirty = true;
+  let activeId = '';
   function loadModel(force) {
     const snap = snapshotOf(state.get()), key = keyOf(snap);
     if (!force && key === activeKey) return;
     let e;
     try { e = entryFor(snap); } catch (err) { console.error('[model]', err); return; }
-    activeKey = key; active = e;
-    surfFields = null; flowReady = false; surfDirty = true; evalDirty = true;
-    modelview.setModel(e.model);
+    // same car, only the stretch changed: keep the old flow until the new bake is ready, swap the mesh without the grow/fade animation
+    const inPlace = !force && snap.mode === 'library' && !!active && activeId === snap.modelId && flowReady;
+    activeKey = key; active = e; activeId = snap.mode === 'library' ? snap.modelId : '';
+    if (!inPlace) { surfFields = null; flowReady = false; }
+    surfDirty = true; evalDirty = true;
+    modelview.setModel(e.model, inPlace);
     const tk = ++bakeToken;
     Promise.resolve(flow.setModel(e.model, e.aeroDef)).then(() => { if (tk === bakeToken) { flowReady = true; surfDirty = true; } }).catch((err) => console.error('[flow bake]', err));
     state.emit('model:ready', { key, model: e.model });
@@ -131,7 +143,7 @@ async function boot() {
   let builderTimer = 0;
   function scheduleLoad(debounce) {
     clearTimeout(builderTimer);
-    if (debounce) builderTimer = setTimeout(() => loadModel(false), BUILDER_DEBOUNCE_MS); else loadModel(false);
+    if (debounce) builderTimer = setTimeout(() => loadModel(false), typeof debounce === 'number' ? debounce : BUILDER_DEBOUNCE_MS); else loadModel(false);
   }
 
   const ctx = {
@@ -140,11 +152,11 @@ async function boot() {
     getModel: () => (active ? active.model : null),
     evaluateSnapshot(snapshot, U, air) {
       const e = entryFor(snapshot);
-      return aeroM.evaluate({ aeroDef: e.aeroDef, info: e.model.info, air, U, alphaDeg: snapshot.alphaDeg });
+      return stretchM.evaluateStretched(aeroM, e, air, U, snapshot.alphaDeg);
     },
     curveFor(snapshot, air, Umax, n) {
       const e = entryFor(snapshot);
-      return aeroM.curve(e.aeroDef, e.model.info, air, snapshot.alphaDeg, Umax, n);
+      return e.base ? stretchM.curveStretched(aeroM, e, air, snapshot.alphaDeg, Umax, n) : aeroM.curve(e.aeroDef, e.model.info, air, snapshot.alphaDeg, Umax, n);
     },
   };
 
@@ -162,6 +174,7 @@ async function boot() {
   await initMod('readouts', readoutsM);
   await initMod('charts', chartsM);
   await initMod('picker', pickerM);
+  await initMod('stretch', stretchM);
   await initMod('builder', builderM);
   const renderMods = [];
   for (const [n, m] of [['smoke', smokeM], ['particles', particlesM], ['vectors', vectorsM]]) { const h = await initMod(n, m); if (h && typeof h.update === 'function') renderMods.push(h); }
@@ -169,6 +182,7 @@ async function boot() {
   state.on('change:mode', () => scheduleLoad(false));
   state.on('change:modelId', () => scheduleLoad(false));
   state.on('change:builder', () => scheduleLoad(true));
+  state.on('change:stretch', () => scheduleLoad(250));   // debounce >= 250 ms after the last change
   state.on('change:camera', () => scene.setCamera(state.get().camera));
   state.on('layout', (e) => scene.setSafeArea(e));
   const syncTunnel = () => scene.setTunnel(state.get().view.tunnel !== false);
@@ -198,8 +212,7 @@ async function boot() {
 
     let inputsChanged = false;
     if (evalDirty || U !== lastU || alpha !== lastAlpha || air !== lastAir || active !== lastActive) {
-      evalArgs.aeroDef = active.aeroDef; evalArgs.info = active.model.info; evalArgs.air = air; evalArgs.U = U; evalArgs.alphaDeg = alpha;
-      res = aeroM.evaluate(evalArgs);
+      res = stretchM.evaluateStretched(aeroM, active, air, U, alpha);
       lastU = U; lastAlpha = alpha; lastAir = air; lastActive = active; evalDirty = false; inputsChanged = true;
     }
 

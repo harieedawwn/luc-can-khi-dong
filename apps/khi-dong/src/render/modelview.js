@@ -58,8 +58,9 @@ export function init(ctx) {
   /* ------------------------------------------------------------ GLB display layer (P05) */
   const glbLoader = createGLB(), glbPrep = new WeakMap();   // model -> prepared GLB (fit + vertex maps), reused on re-select
   function attachGLB(v, scn) {
-    let prep = glbPrep.get(v.model);
-    if (!prep) { prep = prepare(scn, v.model, v.spinners); prep.heat = { value: 0 }; prep.mats = []; glbPrep.set(v.model, prep); }
+    const gm = v.model.stretchBase || v.model;   // P06: the GLB is fitted once on the unstretched model, then stretched by setStretch
+    let prep = glbPrep.get(gm);
+    if (!prep) { prep = prepare(scn, gm, v.spinners); prep.heat = { value: 0 }; prep.mats = []; glbPrep.set(gm, prep); }
     if (prep.owner && prep.owner !== v) detachGLB(prep.owner);
     const procMesh = v.rot.children.find((o) => o.isMesh);
     if (!prep.colored) {
@@ -77,6 +78,7 @@ export function init(ctx) {
     prep.heat.value = v.mat.userData.heat.value; v.mat.userData.heat = prep.heat;
     for (const mv of prep.movers) { mv.node.quaternion.copy(mv.q0); mv.ang = 0; }
     prep.owner = v; v.glb = prep;
+    const st = v.model.stretch; setStretch(prep, st ? st.sx : 1, st ? st.sy : 1, st ? st.sz : 1);
     v.rot.add(prep.root);
     for (const o of v.rot.children) if (o.isMesh) o.visible = false;
     fillGLB(v);
@@ -192,12 +194,14 @@ export function init(ctx) {
     ext.xmin = xn; ext.xmax = xm; ext.ymax = ym; ext.ymin = yn; extAlpha = alphaDeg;
   }
 
-  function setModel(model) {
+  // inPlace (P06 stretch): swap the stretched copy in without the slide/fade/grow animation
+  function setModel(model, inPlace) {
     if (!model || !model.geometry) return;
     const v = buildView(model);
-    if (cur) { cur.phase = 'out'; cur.t = 0; leaving.push(cur); }
-    cur = v; cur.phase = 'in'; cur.t = 0;
-    cur.group.scale.setScalar(0.001);
+    if (inPlace && cur) { const old = cur; dispose(old); }
+    else if (cur) { cur.phase = 'out'; cur.t = 0; leaving.push(cur); }
+    cur = v; cur.phase = inPlace ? 'idle' : 'in'; cur.t = 0;
+    if (!inPlace) cur.group.scale.setScalar(0.001);
     root.add(cur.group);
     cur.rot.rotation.z = -state.get().alphaDeg * DEG;
     extAlpha = 1e9; computeExtents(state.get().alphaDeg);
