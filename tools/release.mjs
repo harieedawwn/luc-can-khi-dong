@@ -19,7 +19,8 @@ cp('apps/luc-can/css', 'apps/luc-can/css');
 cp('apps/luc-can/index.html', 'apps/luc-can/index.html');
 cp('index.html', 'index.html');
 cp('shell', 'shell');
-cp('assets', 'assets');
+cp('assets/svg_ui/sprite.svg', 'assets/svg_ui/sprite.svg');
+cp('assets/svg_models/sprite.svg', 'assets/svg_models/sprite.svg');
 
 // luc-can: one bundle (esbuild comes from apps/khi-dong's devDependencies)
 const { build } = createRequire(path.join(root, 'apps/khi-dong/package.json'))('esbuild');

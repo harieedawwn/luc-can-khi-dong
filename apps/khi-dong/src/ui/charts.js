@@ -3,7 +3,6 @@ import {
   TIME_WINDOW, MAX_PINS, PIN_COLORS, CURRENT_COLOR, C, WORD_FLOW,
   fmtNum, fmtFixed, fmtVal, makePin, makeSnapshot, pinLabel, h, setShown, setText, ensureStyles, clamp, NB
 } from '../config.js';
-import { withStretch } from './stretch.js';
 import { icon } from './shell.js';
 
 const TABS = [['time', 'Theo thời gian'], ['compare', 'So sánh'], ['curve', 'F theo v']];
@@ -27,7 +26,7 @@ function tickText(v, step) {
   return fmtFixed(v, Math.max(0, Math.min(4, -Math.floor(Math.log10(step) + 1e-9))));
 }
 const sameSnap = (a, b) => a && b && a.mode === b.mode && a.modelId === b.modelId && Math.abs(a.alphaDeg - b.alphaDeg) < 1e-6 &&
-  (a.mode !== 'builder' || JSON.stringify(a.builder) === JSON.stringify(b.builder)) && JSON.stringify(a.stretch || null) === JSON.stringify(b.stretch || null);
+  (a.mode !== 'builder' || JSON.stringify(a.builder) === JSON.stringify(b.builder));
 
 export function init(ctx) {
   ensureStyles();
@@ -193,7 +192,7 @@ export function init(ctx) {
   }
 
   /* ---------- compare / curve data ---------- */
-  function currentSnap() { return withStretch(makeSnapshot(state.get()), state.get()); }
+  function currentSnap() { return makeSnapshot(state.get()); }
   function buildEntries() {
     const st = state.get(), cs = currentSnap(), pins = st.pins || [];
     let matched = -1;
@@ -208,7 +207,7 @@ export function init(ctx) {
   }
   function signature() {
     const st = state.get(), e = st.env;
-    return [st.U, e.mode, e.h, e.T, e.p, st.alphaDeg, st.modelId, st.mode, st.mode === 'builder' ? JSON.stringify(st.builder) : '', JSON.stringify(st.stretch || null),
+    return [st.U, e.mode, e.h, e.T, e.p, st.alphaDeg, st.modelId, st.mode, st.mode === 'builder' ? JSON.stringify(st.builder) : '',
       (st.pins || []).map(p => p.id + p.snapshot.modelId + p.snapshot.alphaDeg + p.snapshot.mode).join(',')].join('|');
   }
   function recompute() {
@@ -348,7 +347,7 @@ export function init(ctx) {
   function addPin() {
     const st = state.get(), pins = st.pins || [];
     if (pins.length >= MAX_PINS) return;
-    state.set({ pins: [...pins, makePin(ctx, withStretch(makeSnapshot(st), st))] });
+    state.set({ pins: [...pins, makePin(ctx, makeSnapshot(st))] });
   }
   function removePin(id) { state.set({ pins: (state.get().pins || []).filter(p => p.id !== id) }); }
   let chipTimer = 0;
@@ -389,7 +388,7 @@ export function init(ctx) {
     state.on('chart:clear', () => clearTime()),
     state.on('change:pins', () => { scheduleChips(); sig = ''; }),
     state.on('change:modelId', () => { scheduleChips(); clearTime(); }), state.on('change:mode', () => { scheduleChips(); clearTime(); }), state.on('model:ready', () => clearTime()),
-    state.on('change:alphaDeg', scheduleChips), state.on('change:stretch', scheduleChips), state.on('change:builder', scheduleChips)
+    state.on('change:alphaDeg', scheduleChips), state.on('change:builder', scheduleChips)
   ];
   let ro = null;
   if (typeof ResizeObserver === 'function') { ro = new ResizeObserver(() => { theme(); draw(); }); ro.observe(cvWrap); }

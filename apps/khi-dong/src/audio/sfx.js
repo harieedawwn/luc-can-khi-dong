@@ -106,12 +106,51 @@ function applyWind(now) {
   const s = Math.pow(Math.min(1, Math.max(0, windU) / 120), 0.6);
   const t = ac.currentTime, tc = now ? 0.02 : 0.35;
   const set = (p, v) => p.setTargetAtTime(v, t, tc);
-  set(fan.out.gain, enabled ? 1 : 0);
+  set(fan.out.gain, enabled && windU > 0.01 ? 1 : 0);
   set(fan.ng.gain, 0.045 + 0.10 * s);
   set(fan.tg.gain, 0.020 + 0.030 * s);
   set(fan.lp.frequency, 170 + 1900 * Math.pow(s, 1.2));
   const f0 = 46 + 62 * s;
   set(fan.o1.frequency, f0); set(fan.o2.frequency, f0 * 2.01);
+}
+
+function isHidden() { return typeof document !== 'undefined' && document.hidden; }
+let visBound = false, visTimer = 0;
+
+function onVisibility() {
+  clearTimeout(visTimer); visTimer = 0;
+  if (!ac || !master) return;
+  const t = ac.currentTime;
+  if (isHidden()) {
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(0, t + 0.04);
+    visTimer = setTimeout(() => {
+      visTimer = 0;
+      if (isHidden() && ac && ac.state === 'running') ac.suspend().catch(() => {});
+    }, 60);
+  } else if (enabled) {
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(0.8, t + 0.04);
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    applyWind(false);
+  }
+}
+
+function bindVisibility() {
+  if (visBound || typeof document === 'undefined') return;
+  visBound = true;
+  document.addEventListener('visibilitychange', onVisibility);
+  if (typeof window !== 'undefined') window.addEventListener('pagehide', () => {
+    clearTimeout(visTimer); visTimer = 0;
+    if (!ac || !master) return;
+    const t = ac.currentTime;
+    master.gain.cancelScheduledValues(t);
+    master.gain.setValueAtTime(master.gain.value, t);
+    master.gain.linearRampToValueAtTime(0, t + 0.04);
+    visTimer = setTimeout(() => { visTimer = 0; if (ac && ac.state === 'running') ac.suspend().catch(() => {}); }, 60);
+  });
 }
 
 function ensure() {
@@ -128,6 +167,7 @@ function ensure() {
 }
 
 export function unlock() {
+  if (isHidden()) return;
   if (!ensure()) return;
   if (enabled && ac.state !== 'running') ac.resume().catch(() => {});
 }
@@ -136,6 +176,7 @@ function bindGesture() {
   gestureBound = true;
   const ev = ['pointerdown', 'touchstart', 'touchend', 'mousedown', 'keydown', 'click'];
   const h = () => {
+    if (isHidden()) return;
     unlock();
     if (ac && ac.state === 'running') ev.forEach((e) => window.removeEventListener(e, h, true));
   };
@@ -146,10 +187,10 @@ export function setEnabled(on) {
   enabled = !!on;
   if (!ac) return;
   const t = ac.currentTime;
-  master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(enabled ? 0.8 : 0, t, 0.05);
+  master.gain.cancelScheduledValues(t); master.gain.setTargetAtTime(enabled && !isHidden() ? 0.8 : 0, t, 0.05);
   applyWind(false);
-  if (enabled) ac.resume().catch(() => {});
-  else setTimeout(() => { if (!enabled && ac && ac.state === 'running') ac.suspend().catch(() => {}); }, 400);
+  if (enabled && !isHidden()) ac.resume().catch(() => {});
+  else setTimeout(() => { if ((!enabled || isHidden()) && ac && ac.state === 'running') ac.suspend().catch(() => {}); }, 400);
 }
 
 export function setWind(U) {
@@ -158,7 +199,7 @@ export function setWind(U) {
 }
 
 export function play(name, opts) {
-  if (!enabled || !ac || ac.state !== 'running' || !RECIPES[name]) return;
+  if (!enabled || isHidden() || !ac || ac.state !== 'running' || !RECIPES[name]) return;
   const t = ac.currentTime;
   if (lastT[name] !== undefined && t - lastT[name] < (MIN_GAP[name] || 0.03)) return;
   lastT[name] = t;
@@ -167,6 +208,7 @@ export function play(name, opts) {
 
 export function init(ctx) {
   bindGesture();
+  bindVisibility();
   if (ctx && ctx.state) {
     const st = ctx.state.get();
     enabled = st.sound !== false; windU = st.U || windU;
@@ -178,6 +220,7 @@ export function init(ctx) {
 
 export const sfx = { play, setWind, setEnabled, unlock, init };
 bindGesture();
+bindVisibility();
 export default sfx;
 
 // offline rendering of a recipe (used by the checker): returns an AudioBuffer-like channel after run

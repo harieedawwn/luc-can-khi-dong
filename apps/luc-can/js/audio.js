@@ -1,9 +1,10 @@
 // Hiệu ứng âm thanh (mặc định tắt): tiếng gió theo v và tiếng bung dù. Không có nhạc nền.
 import { S } from './main.js';
 
-let AC = null, wG = null, wF = null, NB = null;
+let AC = null, wG = null, wF = null, NB = null, hidden = false, hideTimer = 0;
 
 export function sfxInit() {
+  if (hidden || (typeof document !== 'undefined' && document.hidden)) return;
   if (AC) { AC.resume?.(); return; }
   try {
     AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -16,15 +17,35 @@ export function sfxInit() {
   } catch (e) { AC = null; }
 }
 
+export function sfxSetHidden(hide) {
+  hidden = !!hide;
+  clearTimeout(hideTimer); hideTimer = 0;
+  if (!AC) return;
+  const t = AC.currentTime;
+  if (hidden) {
+    if (wG) {
+      wG.gain.cancelScheduledValues(t);
+      wG.gain.setValueAtTime(wG.gain.value, t);
+      wG.gain.linearRampToValueAtTime(0, t + 0.04);
+    }
+    hideTimer = setTimeout(() => {
+      hideTimer = 0;
+      if (hidden && AC && AC.state === 'running') AC.suspend?.().catch?.(() => {});
+    }, 60);
+  } else if (S.sfx && !(typeof document !== 'undefined' && document.hidden)) {
+    if (AC.state !== 'running') AC.resume?.().catch?.(() => {});
+  }
+}
+
 export function sfxWind(v) {
   if (!AC || !wG) return;
-  const on = S.sfx && S.running, t = AC.currentTime;
+  const on = S.sfx && S.running && !hidden && !(typeof document !== 'undefined' && document.hidden), t = AC.currentTime;
   wG.gain.setTargetAtTime(on ? Math.min(0.22, v / 50 * 0.22) : 0, t, 0.15);
   wF.frequency.setTargetAtTime(250 + v * 18, t, 0.2);
 }
 
 export function sfxPop() {
-  if (!S.sfx || !AC) return;
+  if (!S.sfx || !AC || hidden || (typeof document !== 'undefined' && document.hidden)) return;
   const t = AC.currentTime;
   const s = AC.createBufferSource(); s.buffer = NB;
   const f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900;

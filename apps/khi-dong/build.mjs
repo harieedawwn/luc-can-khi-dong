@@ -14,11 +14,6 @@ await build({
   minify: true, legalComments: 'none', outfile: path.join(dist, 'app.js'),
 });
 
-// Draco decoder for the GLB display layer (src/render/glb.js loads draco/ next to index.html; no CDN)
-const dracoSrc = path.join(root, 'node_modules/three/examples/jsm/libs/draco/gltf');
-fs.mkdirSync(path.join(dist, 'draco'), { recursive: true });
-for (const f of ['draco_wasm_wrapper.js', 'draco_decoder.wasm', 'draco_decoder.js']) fs.copyFileSync(path.join(dracoSrc, f), path.join(dist, 'draco', f));
-
 const mime = { '.woff2': ['font/woff2', 'woff2'], '.woff': ['font/woff', 'woff'] };
 let css = fs.readFileSync(path.join(root, 'src/styles.css'), 'utf8');
 css = css.replace(/url\(["']?fonts\/([^"')]+)["']?\)(\s*format\(["'][a-z0-9]+["']\))?/g, (m, f) => {
@@ -33,11 +28,12 @@ const link = /<link rel="stylesheet" href="src\/styles\.css[^"]*">/;
 if (!link.test(html)) throw new Error('index.html không có thẻ link styles.css');
 html = html.replace(link, () => `<style>\n${css}\n</style>`);
 html = html.replace(/<script src="app\.js[^"]*" defer><\/script>/, `<script src="app.js?v=${stamp}" defer></script>`);
-// ảnh thu nhỏ tĩnh (assets/thumbs/*.webp) + C_D@20 m/s nhúng thành window.__THUMBS = {id: {url, cd}}
+// ảnh thu nhỏ tĩnh (assets/thumbs/*.webp) + C_D@20 m/s nhúng thành window.__THUMBS = {id: {url, cd}} (ẩn capsule, teardrop)
+const SKIP_THUMBS = new Set(['capsule.webp', 'teardrop.webp']);
 const td = path.join(root, 'assets/thumbs'), thumbs = {};
 if (fs.existsSync(td)) {
   const cdj = fs.existsSync(path.join(td, 'cd.json')) ? JSON.parse(fs.readFileSync(path.join(td, 'cd.json'), 'utf8')) : {};
-  for (const f of fs.readdirSync(td).filter((n) => n.endsWith('.webp'))) { const id = f.slice(0, -5); thumbs[id] = { url: 'data:image/webp;base64,' + fs.readFileSync(path.join(td, f)).toString('base64'), cd: cdj[id] ?? null }; }
+  for (const f of fs.readdirSync(td).filter((n) => n.endsWith('.webp') && !SKIP_THUMBS.has(n))) { const id = f.slice(0, -5); thumbs[id] = { url: 'data:image/webp;base64,' + fs.readFileSync(path.join(td, f)).toString('base64'), cd: cdj[id] ?? null }; }
 }
 if (!html.includes('</head>')) throw new Error('index.html không có </head>');
 html = html.replace('</head>', () => `<script>window.__THUMBS=${JSON.stringify(thumbs)};</script>\n</head>`);

@@ -38,7 +38,7 @@ export function detectTier() {
 function defaults() {
   return {
     mode: 'library',
-    modelId: 'sphere',
+    modelId: 'car_sedan',
     builder: { nose: 'ogive', body: 'round', tail: 'point', wing: 'none', fins: 'cross', p: {} },
     U: 20,
     alphaDeg: 0,

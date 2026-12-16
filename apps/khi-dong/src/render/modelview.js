@@ -2,7 +2,6 @@
 // init(ctx) -> { setModel(model), applyHeatmap(mode, fields), setForces(res), update(dt) }
 import * as THREE from 'three';
 import { ease, makeModelMaterial } from './scene.js';
-import { createGLB, prepare, heatMaterial, setStretch } from './glb.js';
 
 const DEG = Math.PI / 180;
 const TONE_HEX = [0xE9E6DF, 0xB9BEC4, 0x2B2F35];           // SPEC §8 model tones
@@ -54,53 +53,6 @@ export function init(ctx) {
   const root = scene.root;
   const tmpRGB = [0, 0, 0];
   const _m = new THREE.Matrix4(), _p = new THREE.Vector3(), _t = new THREE.Vector3(), _c = new THREE.Vector3();
-
-  /* ------------------------------------------------------------ GLB display layer (P05) */
-  const glbLoader = createGLB(), glbPrep = new WeakMap();   // model -> prepared GLB (fit + vertex maps), reused on re-select
-  function attachGLB(v, scn) {
-    const gm = v.model.stretchBase || v.model;   // P06: the GLB is fitted once on the unstretched model, then stretched by setStretch
-    let prep = glbPrep.get(gm);
-    if (!prep) { prep = prepare(scn, gm, v.spinners); prep.heat = { value: 0 }; prep.mats = []; glbPrep.set(gm, prep); }
-    if (prep.owner && prep.owner !== v) detachGLB(prep.owner);
-    const procMesh = v.rot.children.find((o) => o.isMesh);
-    if (!prep.colored) {
-      for (const it of prep.meshes) {
-        const n = it.map.length, a = new THREE.BufferAttribute(new Float32Array(n * 3), 3); a.setUsage(THREE.DynamicDrawUsage);
-        it.mesh.geometry.setAttribute('color', a); it.col = a;
-        const conv = (m) => { const h = heatMaterial(m, prep.heat); prep.mats.push(h); return h; };
-        it.mesh.material = Array.isArray(it.mesh.material) ? it.mesh.material.map(conv) : conv(it.mesh.material);
-        it.mesh.castShadow = true; it.mesh.receiveShadow = false; it.mesh.frustumCulled = false;
-      }
-      prep.colored = true;
-    }
-    for (const it of prep.meshes) it.mesh.layers.mask = procMesh ? procMesh.layers.mask : 3;
-    for (const m of prep.mats) { if (m.transparent) { m.transparent = false; m.needsUpdate = true; } m.opacity = 1; }
-    prep.heat.value = v.mat.userData.heat.value; v.mat.userData.heat = prep.heat;
-    for (const mv of prep.movers) { mv.node.quaternion.copy(mv.q0); mv.ang = 0; }
-    prep.owner = v; v.glb = prep;
-    const st = v.model.stretch; setStretch(prep, st ? st.sx : 1, st ? st.sy : 1, st ? st.sz : 1);
-    v.rot.add(prep.root);
-    for (const o of v.rot.children) if (o.isMesh) o.visible = false;
-    fillGLB(v);
-  }
-  function detachGLB(v) {
-    const p = v.glb; if (!p) return;
-    v.rot.remove(p.root); p.owner = null; v.glb = null;
-    for (const o of v.rot.children) if (o.isMesh) o.visible = true;
-  }
-  function fillGLB(v) {
-    const c = v.col;
-    for (const it of v.glb.meshes) {
-      const a = it.col.array, map = it.map;
-      for (let i = 0, n = map.length; i < n; i++) { const j = 3 * map[i]; a[3 * i] = c[j]; a[3 * i + 1] = c[j + 1]; a[3 * i + 2] = c[j + 2]; }
-      it.col.needsUpdate = true;
-    }
-  }
-  function requestGLB(v) {
-    const s = state.get(); if (s.mode === 'builder') return;
-    const p = glbLoader.load(s.modelId); if (!p) return;
-    p.then((scn) => { if (scn && cur === v) { try { attachGLB(v, scn); } catch (err) { console.warn('[glb]', err); } } });
-  }
 
   /* ------------------------------------------------------------ materials */
   function makeMaterial() { return makeModelMaterial({ value: 0 }); }
@@ -194,29 +146,21 @@ export function init(ctx) {
     ext.xmin = xn; ext.xmax = xm; ext.ymax = ym; ext.ymin = yn; extAlpha = alphaDeg;
   }
 
-  // inPlace (P06 stretch): swap the stretched copy in without the slide/fade/grow animation
-  function setModel(model, inPlace) {
+  function setModel(model) {
     if (!model || !model.geometry) return;
     const v = buildView(model);
-    if (inPlace && cur) { const old = cur; dispose(old); }
-    else if (cur) { cur.phase = 'out'; cur.t = 0; leaving.push(cur); }
-    cur = v; cur.phase = inPlace ? 'idle' : 'in'; cur.t = 0;
-    if (!inPlace) cur.group.scale.setScalar(0.001);
+    if (cur) { cur.phase = 'out'; cur.t = 0; leaving.push(cur); }
+    cur = v; cur.phase = 'in'; cur.t = 0;
+    cur.group.scale.setScalar(0.001);
     root.add(cur.group);
     cur.rot.rotation.z = -state.get().alphaDeg * DEG;
     extAlpha = 1e9; computeExtents(state.get().alphaDeg);
     scene.setFocusRadius(model.spanning ? Math.max(0.6, cur.radius * 1.2) : cur.radius);
     applyHeatmap(heatMode, null);          // new model starts neutral; main supplies fields when baked
     arrowsReset = true;
-    requestGLB(cur);
   }
 
   function dispose(v) {
-    if (v.glb) {   // free GPU buffers; the prepared GLB stays cached per model and re-uploads on reuse
-      const p = v.glb; detachGLB(v);
-      for (const it of p.meshes) it.mesh.geometry.dispose();
-      for (const m of p.mats) m.dispose();
-    }
     root.remove(v.group);
     for (const g of v.geos) g.dispose();
     v.mat.dispose();
@@ -314,7 +258,6 @@ export function init(ctx) {
     for (let i = leaving.length - 1; i >= 0; i--) {
       const v = leaving[i]; v.t += dt; const k = Math.min(1, v.t / SWAP_OUT), e = ease(k);
       v.group.position.x = SLIDE * e; v.mat.opacity = 1 - e;
-      if (v.glb) for (const m of v.glb.mats) { if (!m.transparent) { m.transparent = true; m.needsUpdate = true; } m.opacity = 1 - e; }
       if (k >= 1) { dispose(v); leaving.splice(i, 1); }
     }
 
@@ -324,7 +267,6 @@ export function init(ctx) {
       let maxd = 0;
       for (let i = 0; i < m; i++) { const d = t[i] - c[i]; c[i] += d * k; const ad = d < 0 ? -d : d; if (ad > maxd) maxd = ad; }
       cur.colAttr.needsUpdate = true;
-      if (cur.glb) fillGLB(cur);
       const hv = cur.mat.userData.heat, dh = cur.heatT - hv.value; hv.value += dh * k;
       if (maxd < 0.003 && Math.abs(dh) < 0.01) { c.set(t); hv.value = cur.heatT; cur.active = false; }
     }
@@ -337,10 +279,6 @@ export function init(ctx) {
         _m.makeRotationAxis(sp.axis, sp.ang);
         _p.copy(sp.pivot).applyMatrix4(_m); _t.copy(sp.pivot).sub(_p);
         sp.mesh.matrix.copy(_m).setPosition(_t); sp.mesh.matrixWorldNeedsUpdate = true;
-      }
-      if (cur.glb) for (const mv of cur.glb.movers) {
-        const sp = cur.spinners[mv.spinIdx]; if (sp) mv.ang = sp.ang; else mv.ang += mv.rate * f * dt;
-        mv.node.quaternion.setFromAxisAngle(mv.axis, mv.ang).premultiply(mv.q0);
       }
     }
 
@@ -357,6 +295,5 @@ export function init(ctx) {
     }
   }
 
-  return { setModel, applyHeatmap, setForces, update, get view() { return cur; }, get box() { return { x0: ext.xmin, x1: ext.xmax }; }, get fields() { return lastFields; },
-    get glb() { return cur ? cur.glb || null : null; }, setStretch: (sx, sy, sz) => setStretch(cur && cur.glb, sx, sy, sz) };
+  return { setModel, applyHeatmap, setForces, update, get view() { return cur; }, get box() { return { x0: ext.xmin, x1: ext.xmax }; }, get fields() { return lastFields; } };
 }

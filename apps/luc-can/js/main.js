@@ -3,7 +3,7 @@ import { DEFAULTS, DT, MAX_FRAME_DT, SLOW, SPEED, CD_CANOPY, CDA_CRATE, OBJ, fmt
 import { build, step, forces, deploy } from './physics.js';
 import { drawStage, animating } from './renderer.js';
 import { drawGraph, legendHTML, pin, setBig, ic } from './graph.js';
-import { sfxInit, sfxWind } from './audio.js';
+import { sfxInit, sfxWind, sfxSetHidden } from './audio.js';
 
 export const S = { ...DEFAULTS, running: false, started: false, done: false, t: 0, lanes: [], pins: [], topPad: 0, rate: SPEED, dirty: true };
 
@@ -34,9 +34,9 @@ function ui() {
   $('sSl').value = S.area; $('sOut').textContent = fmt(S.area, 1) + '\u00a0m²';
   const aMax = Math.max(200, S.h1 - 50); S.autoH = clamp(S.autoH, 200, aMax);
   Object.assign($('aSl'), { min: 200, max: aMax, step: 50 }); $('aSl').value = S.autoH; $('aOut').textContent = fmt(S.autoH, 0) + '\u00a0m';
-  $('hint').innerHTML = m1 ? `v<sub>gh1</sub> = ${fmtV(vghOf(S.m, CDA_CRATE))} m/s (chưa mở dù)<br>v<sub>gh2</sub> = ${fmtV(vghOf(S.m, CD_CANOPY * S.area))} m/s (đã mở dù)`
-    : S.env === 'vac' ? 'Chân không: mọi vật rơi với a = g = 9,8 m/s²'
-    : `v<sub>gh</sub>: A = ${fmtV(vghOf(OBJ[S.A].m, OBJ[S.A].cda))} m/s · B = ${fmtV(vghOf(OBJ[S.B].m, OBJ[S.B].cda))} m/s`;
+  $('hint').innerHTML = m1 ? `v<sub>gh1</sub> = ${fmtV(vghOf(S.m, CDA_CRATE))}\u00a0m/s (chưa mở dù)<br>v<sub>gh2</sub> = ${fmtV(vghOf(S.m, CD_CANOPY * S.area))}\u00a0m/s (đã mở dù)`
+    : S.env === 'vac' ? 'Chân không: mọi vật rơi với a = g = 9,8\u00a0m/s²'
+    : `v<sub>gh</sub>: A = ${fmtV(vghOf(OBJ[S.A].m, OBJ[S.A].cda))}\u00a0m/s · B = ${fmtV(vghOf(OBJ[S.B].m, OBJ[S.B].cda))}\u00a0m/s`;
   $('pill').textContent = m1 ? '1. Thả dù · ' + (S.sub === 'split' ? 'Song song' : 'Thả đơn') : '2. So sánh vật rơi · ' + (S.env === 'air' ? 'Không khí' : 'Chân không');
   $('pinBtn').textContent = S.pins.length ? `Ghim ${S.pins.length}/2` : 'Ghim'; $('pinBtn').disabled = !S.started;
   $('pinClr').classList.toggle('hid', !S.pins.length);
@@ -90,8 +90,11 @@ $('bigBtn').onclick = () => setBig(!$('gcard').classList.contains('big'));
 $('sbClose').onclick = () => setSb(false); $('sbOpen').onclick = () => setSb(true);
 $('stage').addEventListener('pointerdown', () => { if (isShort() && !body.classList.contains('sbClosed')) setSb(false); });
 addEventListener('keydown', e => {
-  if (e.repeat || !$('dlg').classList.contains('hid') || e.target.closest?.('input,select,textarea,[contenteditable]')) return;
-  if (e.code === 'Space') { e.preventDefault(); play(); } else if (e.key === 'b' || e.key === 'B') chute(); else if (e.key === 'Escape') setBig(false);
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !$('dlg').classList.contains('hid') || e.target.closest?.('input,select,textarea,[contenteditable]')) return;
+  if (e.code === 'Space') { e.preventDefault(); play(); }
+  else if (e.key === 'b' || e.key === 'B') chute();
+  else if ((e.key === 'f' || e.key === 'F') && parent !== window) { e.preventDefault(); try { parent.postMessage({ lcd: 'key', key: 'f' }, location.origin); } catch (err) {} }
+  else if (e.key === 'Escape') setBig(false);
 });
 
 /* ---------- toàn màn hình: hộp thoại lúc mở + nút góc dưới phải ---------- */
@@ -131,17 +134,20 @@ reset(); raf = requestAnimationFrame(frame);
 /* ---------- nhúng trong shell: giao thức postMessage (docs/spec/notes.md#protocol) ---------- */
 function setHidden(h) {
   hidden = h;
-  if (h) { sfxWind(0); return; }
+  if (h) { sfxWind(0); sfxSetHidden(true); return; }
+  sfxSetHidden(document.hidden);
   last = performance.now(); acc = 0; S.dirty = true;
   if (!raf) raf = requestAnimationFrame(frame);
 }
+document.addEventListener('visibilitychange', () => sfxSetHidden(hidden || document.hidden));
+addEventListener('pagehide', () => sfxSetHidden(true));
 if (parent !== window) {
   addEventListener('message', e => {
     if (e.origin !== location.origin || e.source !== parent) return;
     const d = e.data; if (!d || typeof d.lcd !== 'string') return;
     if (d.lcd === 'hide') setHidden(true);
     else if (d.lcd === 'show') setHidden(false);
-    else if (d.lcd === 'tier') S.tier = d.tier;           // chờ P3 dùng (DPR / số vệt gió)
+    else if (d.lcd === 'tier') { S.tier = d.tier; S.dirty = true; }
   });
   try { parent.postMessage({ lcd: 'ready', app: 'luc-can' }, location.origin); } catch (e) {}
 }

@@ -43,7 +43,15 @@ export function drawGraph() {
       for (const [v, n] of vs) { const key = v.toFixed(3); if (seen[key] || v > yMax * 1.02) continue; seen[key] = 1; refs.push({ y: v, lab: n + ' = ' + fmtV(v) + '\u00a0m/s', col: l.color }); }
     }
   }
-  if (ch === 'f') for (const l of S.lanes) refs.push({ y: l.m * G, lab: 'P = ' + fmtF(l.m * G) + '\u00a0N', col: l.color });
+  if (ch === 'f') {
+    const seen = {};
+    for (const l of S.lanes) {
+      const p = l.m * G, key = p.toFixed(3);
+      if (seen[key]) { seen[key].col = C.ink2; continue; }
+      const r = { y: p, lab: 'P = ' + fmtF(p) + '\u00a0N', col: l.color };
+      seen[key] = r; refs.push(r);
+    }
+  }
   if (ch === 'a') refs.push({ y: G, lab: 'g = 9,8\u00a0m/s²', col: C.ink2 });
   const xs = nice(tMax / 5); tMax = Math.ceil(tMax * 1.04 / xs) * xs;
   const ys = nice(((yMax - yMin) || 1) / 5); yMax = Math.ceil(yMax / ys - 1e-9) * ys; yMin = yMin < 0 ? Math.floor(yMin * 1.03 / ys) * ys : 0;

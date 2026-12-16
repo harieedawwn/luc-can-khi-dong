@@ -193,10 +193,10 @@ export function makePin(ctx, snap) {
 // Declarative. controls.js runs them. U is fixed (U) or a Mach number at the air in use (mach).
 export const SCENARIOS = [
   { id: 'shape', title: 'Hình dạng và lực cản',
-    sub: 'Tấm phẳng, hình cầu, giọt nước ở 20 m/s',
-    task: 'Cùng gió 20 m/s, so sánh lực cản của tấm phẳng, hình cầu và giọt nước trên các thanh ngang. Hình nào cản gió ít nhất, vì sao?',
+    sub: 'Tấm phẳng, hình cầu, xe sedan ở 20 m/s',
+    task: 'Cùng gió 20 m/s, so sánh lực cản của tấm phẳng, hình cầu và xe sedan trên các thanh ngang. Mẫu nào cản gió ít nhất, vì sao?',
     modelId: 'plate', U: 20, alphaDeg: 0, env: 'sea', camera: 'side', flow: 'smoke',
-    pin: ['plate', 'sphere', 'teardrop'], tab: 'compare', metric: 'FD' },
+    pin: ['plate', 'sphere', 'car_sedan'], tab: 'compare', metric: 'FD' },
   { id: 'speed', title: 'Lực cản và tốc độ',
     sub: 'Tấm phẳng, đồ thị F theo v',
     task: 'Kéo thanh tốc độ và đọc F cản trên đồ thị. Gió tăng gấp đôi thì F cản tăng khoảng 4 lần: F tỉ lệ với v² (đường nét đứt).',

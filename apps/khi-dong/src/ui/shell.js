@@ -27,8 +27,7 @@ const ASSUMPTIONS = [
   'Mô hình thu nhỏ trong buồng thử kín; bỏ qua ảnh hưởng của vách và mặt đất.',
   'Dòng siêu âm chỉ là mô phỏng; ống khí động siêu âm thật cần vòi phun đặc biệt.',
   'Lực nâng không phải lực đẩy Archimedes: nó đến từ chênh lệch áp suất quanh vật.',
-  'Hoạt hình chạy chậm cho dễ quan sát; mọi số hiển thị dùng tốc độ thật.',
-  'Kéo giãn thân xe: giữ nguyên C_D của mẫu gốc; diện tích chính diện A và dòng khí tính lại theo kích thước mới.'
+  'Hoạt hình chạy chậm cho dễ quan sát; mọi số hiển thị dùng tốc độ thật.'
 ];
 
 const STEPS = [
@@ -607,7 +606,6 @@ export function init(ctx) {
   if (inited) return sh;
   inited = true;
   sh.setSfx(ctx.sfx);
-  sh.autoGuide();
   return sh;
 }
 

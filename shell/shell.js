@@ -51,7 +51,7 @@
     var panel = doc.createElement('div');
     panel.className = 'panel'; panel.id = 'panel-' + app; panel.setAttribute('role', 'tabpanel'); panel.setAttribute('aria-labelledby', 'tab-' + app);
     var iframe = doc.createElement('iframe');
-    iframe.title = TITLES[app]; iframe.setAttribute('allow', 'fullscreen'); iframe.setAttribute('allowfullscreen', '');
+    iframe.title = TITLES[app]; iframe.setAttribute('allow', 'fullscreen');
     iframe.src = APPS[app] + '?embed=1&v=' + encodeURIComponent(BUILD);
     var loading = doc.createElement('div');
     loading.className = 'loading'; loading.setAttribute('role', 'status'); loading.textContent = 'Đang tải ' + TITLES[app].toLowerCase() + '…';

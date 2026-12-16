@@ -3,8 +3,6 @@
 import { G, C, FF, LAND, WIND, clamp, hash, fmt, fmtV, fmtF, vghOf } from './config.js';
 import { S } from './main.js';
 import { cdaAt } from './physics.js';
-import { SP, loadSky } from './sprites.js';
-SP.onload = () => { S.dirty = true; };
 
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,7 +68,7 @@ function wrapLines(c, s, fs, w, maxW) {
 const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 function rr(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
 
-/* ---------- mây: dải mềm nhiều lớp, vẽ sẵn ---------- */
+/* ---------- mây: dải mềm nhiều lớp bằng code ---------- */
 function cloudSprite(seed, w, h) {
   const o = document.createElement('canvas'); o.width = w; o.height = h; const c = o.getContext('2d');
   c.filter = 'blur(5px)';
@@ -99,7 +97,7 @@ const fsBase = () => clamp(Math.min(W, H) * 0.03, 13, 22);
 const headerH = (fs, r) => S.topPad + 10 + fs * 1.6 + fs * 1.35 * (r.w > 360 ? 1 : 2) + 8;
 const vecL0 = r => clamp(r.h * 0.11, 40, 92);
 function objSize(L, r) {
-  if (L.kind === 'crate') return clamp(r.h * 0.075, 30, 56);
+  if (L.kind === 'crate') return clamp(r.h * 0.095, 48, 56);
   const s = clamp(r.h * 0.03, 10, 20);
   return L.kind === 'ball' ? s * 2.1 : L.kind === 'flat' ? s * 1.2 : s * 2;
 }
@@ -107,7 +105,7 @@ function objSize(L, r) {
 function cam(L, r, fs) {
   const s = objSize(L, r);
   if (S.mode === 1) {
-    const need = Math.max(vecL0(r) + fs * 1.2, S.lanes.some(l => l.cda2 != null) ? s * 3.4 : 0) + s * 0.9;
+    const need = Math.max(vecL0(r) + fs * 1.2, S.lanes.some(l => l.cda2 != null) ? s * 2.9 : 0) + s * 0.9;
     const an = clamp((headerH(fs, r) + need) / r.h, 0.40, 0.62), ppm = r.h * (0.86 - an) / 45;
     const hf = L.h * ppm / r.h, d = (an + hf) - 0.86, w = 0.04, gf = 0.86 + w * Math.log1p(Math.exp(d / w));
     const g = r.y + gf * r.h; return { ppm, y: a => g - a * ppm, ground: g, objY: g - L.h * ppm };
@@ -117,37 +115,23 @@ function cam(L, r, fs) {
 }
 
 /* ---------- cảnh nền ---------- */
-const CLN = { low: 2, medium: 3, high: 4 };
-function skyImage(L, r, cm) {                      // nền dọc 1:4: cuộn theo độ cao, vạch đất vẽ sẵn (0,935) trùng h = 0
-  const im = SP.sky; if (!im) return false;
-  const k = im.width / 1024, gy = 3830 * k, sc = Math.max(r.w / im.width, r.h * 0.86 / gy), g0 = r.y + 0.86 * r.h;
-  let Yg = cm.ground;
-  if (S.mode === 1) { const top = r.y + gy * sc; Yg = Math.max(g0 + (top - g0) * clamp(L.h / L.h0, 0, 1), cm.ground); }
-  const dw = im.width * sc, dx = r.x + (r.w - dw) / 2, dy = Yg - gy * sc;
-  ctx.drawImage(im, dx, dy, dw, im.height * sc);
-  const bot = dy + im.height * sc; if (bot < r.y + r.h) { ctx.fillStyle = C.grass; ctx.fillRect(r.x, bot - 1, r.w, r.y + r.h - bot + 1); }
-  return true;
-}
+const skyLerp = (a, b, t) => `rgb(${Math.round(a[0] + (b[0] - a[0]) * t)},${Math.round(a[1] + (b[1] - a[1]) * t)},${Math.round(a[2] + (b[2] - a[2]) * t)})`;
 function laneScene(L, r, k, fs) {
   const cm = cam(L, r, fs);
-  loadSky(S.tier);
-  const sprites = SP.ok && skyImage(L, r, cm);
-  if (!sprites) { const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h); g.addColorStop(0, C.sky1); g.addColorStop(1, C.sky2); ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h); }
+  const altF = clamp(L.h / 2000, 0, 1);
+  const g = ctx.createLinearGradient(0, r.y, 0, r.y + r.h);
+  g.addColorStop(0, skyLerp([207, 232, 250], [154, 200, 238], altF));
+  g.addColorStop(1, skyLerp([234, 245, 253], [217, 238, 252], altF));
+  ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.w, r.h);
   if (S.mode === 1) {
-    const names = ['cloud-1', 'cloud-2', 'cloud-3', 'cloud-4'].slice(0, CLN[S.tier] || 3);
-    for (const [sp, p, sc, al] of [[150, 0.25, 0.65, .75], [95, 0.55, 1, 1]]) { // 2 tầng mây thị sai (0,25× / 0,55×)
+    for (const [sp, p, sc, al] of [[150, 0.45, 0.65, .7], [95, 1, 1, 1]]) { // 2 tầng mây thị sai
       const hc = L.h * p, top = hc + (cm.objY - r.y) / cm.ppm + 80, bot = hc - (r.y + r.h - cm.objY) / cm.ppm - 80;
       ctx.globalAlpha = al;
       for (let i = Math.floor(bot / sp); i <= Math.ceil(top / sp); i++) {
         const alt = i * sp; if (alt < 110) continue;
-        const s2 = sc * (0.75 + 0.45 * hash(i + 9)), y = cm.objY + (hc - alt) * cm.ppm;
-        if (sprites) {
-          const im = SP.img[names[(i * 7 + (p < .4 ? 1 : 0) + 4 * 8) % names.length]], cw = clamp(r.w * 0.5, 120, 340) * s2, ch = cw * im.height / im.width;
-          ctx.drawImage(im, r.x + hash(i * 3.1 + p * 17 + k * 5) * r.w - cw / 2, y - ch / 2, cw, ch);
-        } else {
-          const spr = CL[(i * 7 + (p < .4 ? 1 : 0)) % 3 | 0];
-          ctx.drawImage(spr, r.x + hash(i * 3.1 + p * 17 + k * 5) * r.w - spr.width * s2 / 2, y - spr.height * s2 / 2, spr.width * s2, spr.height * s2);
-        }
+        const spr = CL[(i * 7 + (p < 1 ? 1 : 0)) % 3 | 0], s2 = sc * (0.75 + 0.45 * hash(i + 9));
+        const y = cm.objY + (hc - alt) * cm.ppm, x = r.x + hash(i * 3.1 + p * 17 + k * 5) * r.w - spr.width * s2 / 2;
+        ctx.drawImage(spr, x, y - spr.height * s2 / 2, spr.width * s2, spr.height * s2);
       }
       ctx.globalAlpha = 1;
     }
@@ -159,10 +143,10 @@ function laneScene(L, r, k, fs) {
     for (let a = Math.ceil(aBot / 10) * 10; a <= Math.min(aTop, L.h0); a += 10) {
       const y = cm.y(a), big = a % 50 === 0;
       ctx.beginPath(); ctx.moveTo(r.x, y); ctx.lineTo(r.x + (big ? 14 : 7), y); ctx.stroke();
-      if (big && a > 0 && y > r.y + hh) ctx.fillText(fmt(a, 0) + ' m', r.x + 18, y);
+      if (big && a > 0 && y > r.y + hh) ctx.fillText(fmt(a, 0) + '\u00a0m', r.x + 18, y);
     }
   }
-  if (!sprites && cm.ground < r.y + r.h) {
+  if (cm.ground < r.y + r.h) {
     ctx.fillStyle = C.grass; ctx.fillRect(r.x, cm.ground, r.w, r.y + r.h - cm.ground);
     ctx.fillStyle = C.grassTop; ctx.fillRect(r.x, cm.ground, r.w, 3);
   }
@@ -207,13 +191,13 @@ function drawCanopy(L, ax, ay, w, s, fx, by) {
   const eo = t => 1 - (1 - t) * (1 - t);
   const p2 = clamp((s - 0.25) / 0.9, 0, 1), q = clamp((s - 0.7) / 2.3, 0, 1);   // 3 pha: hộp bật → dây căng → vòm nở
   const fold = fx ? clamp(fx.s / LAND.canopyFold, 0, 1) : 0, fe = fold * fold * (3 - 2 * fold);
-  const Ll = w * 2 * (0.25 + 0.75 * eo(p2)) * (1 - 0.3 * fe), R = w * 1.75 * (0.16 + 0.84 * eo(q)) * (1 - 0.15 * fe);
+  const Ll = w * 1.45 * (0.25 + 0.75 * eo(p2)) * (1 - 0.3 * fe), R = w * 1.07 * (0.16 + 0.84 * eo(q)) * (1 - 0.15 * fe);
   const ry = R * (1.05 - 0.45 * eo(q)) * (1 - 0.8 * fe);
   const sway = (RM ? 0 : 0.11 * Math.exp(-Math.max(0, s - 1.2) / 2.2) * Math.sin(2.5 * Math.max(0, s - 0.8))) * (1 - fe);
   ctx.save(); ctx.translate(ax, ay); ctx.rotate(sway);
   const cy = -Ll + fe * (by - ay - 2 + Ll), dx = fe * (R * 1.05 + w * 0.15), N = 8;
   ctx.translate(dx, 0); const ox = -dx;
-  ctx.strokeStyle = 'rgba(71,85,105,.85)'; ctx.lineWidth = 0.9; ctx.beginPath();            // dây treo mảnh
+  ctx.strokeStyle = 'rgba(51,65,85,.9)'; ctx.lineWidth = 1.25; ctx.beginPath();           // dây treo rõ nét
   for (let i = 0; i <= N; i++) { const a = Math.PI + i / N * Math.PI; ctx.moveTo(ox, 0); ctx.lineTo(Math.cos(a) * R, cy); }
   ctx.stroke();
   const dome = () => { ctx.beginPath(); ctx.moveTo(-R, cy); ctx.ellipse(0, cy, R, ry, 0, Math.PI, 2 * Math.PI); ctx.lineTo(-R, cy); };
@@ -227,46 +211,16 @@ function drawCanopy(L, ax, ay, w, s, fx, by) {
   sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(.65, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(60,20,5,.18)');
   dome(); ctx.fillStyle = sh; ctx.fill();
   ctx.beginPath(); ctx.ellipse(0, cy, R, Math.max(1.5, ry * 0.16), 0, 0, Math.PI); ctx.fillStyle = 'rgba(124,45,18,.35)'; ctx.fill(); // lòng dù
-  ctx.strokeStyle = 'rgba(154,52,18,.7)'; ctx.lineWidth = 1; dome(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(154,52,18,.7)'; ctx.lineWidth = 1.1; dome(); ctx.stroke();
   ctx.restore();
   return fe > 0 ? null : { x: ax - R - 4, y: ay - Ll - ry - 4, w: 2 * R + 8, h: ry * 1.2 + 8, bottom: ay - Ll + ry * 0.16 };
 }
 
-/* ---------- bản sprite (Gouache): kiện hàng + tán dù theo rig-anchors.json ---------- */
-function spriteCanopy(L, ax, ay, w, s, fx, by) {
-  const A = SP.anchors.parachuteRig.canopy, im = SP.img['canopy-open'], eo = t => 1 - (1 - t) * (1 - t);
-  const p2 = clamp((s - 0.25) / 0.9, 0, 1), u = clamp((s - 0.7) / 2.3, 0, 1), ue = eo(u);
-  const fold = fx ? clamp(fx.s / LAND.canopyFold, 0, 1) : 0, fe = fold * fold * (3 - 2 * fold);
-  const Ll = w * 2 * (0.25 + 0.75 * eo(p2)) * (1 - 0.3 * fe), Rf = w * 1.75;
-  const sx = 0.22 + 0.78 * ue + 0.06 * Math.sin(ue * Math.PI), sy0 = 0.58 + 0.42 * ue, sy = sy0 + (0.28 - sy0) * fe;
-  const cw = Rf * 2 * sx * (1 - 0.15 * fe), ch = Rf * 2 * im.height / im.width * sy;
-  const sway = (RM ? 0 : 0.11 * Math.exp(-Math.max(0, s - 1.2) / 2.2) * Math.sin(2.5 * Math.max(0, s - 0.8))) * (1 - fe);
-  const cy = -Ll + fe * (by - ay - 2 + Ll), dx = fe * (Rf * 1.05 + w * 0.15);
-  ctx.save(); ctx.translate(ax, ay); ctx.rotate(sway);
-  const x0 = dx - cw * A.pivot[0], y0 = cy - ch * A.pivot[1];
-  ctx.strokeStyle = A.cordColor; ctx.lineWidth = A.cordWidthPx; ctx.lineCap = 'round'; ctx.beginPath();   // dây vẽ TRƯỚC tán
-  for (const [qx, qy] of A.skirtAnchors) { ctx.moveTo(0, 0); ctx.lineTo(x0 + qx * cw, y0 + qy * ch); }
-  ctx.stroke();
-  ctx.drawImage(im, x0, y0, cw, ch);
-  ctx.restore();
-  return fe > 0 ? null : { x: ax - cw / 2 - 4, y: ay - Ll - ch * A.pivot[1] - 4, w: cw + 8, h: ch * A.pivot[1] + 8, bottom: ay - Ll + 2 };
-}
-function spriteCrate(L, cx, by, w, fx) {
-  const R = SP.anchors.parachuteRig, im = SP.img.crate, pk = SP.img['canopy-pack'], h = w * im.height / im.width;
-  const x = cx - w / 2, y = by - h * R.crate.groundAnchor[1], hy = y + h * R.crate.hookAnchor[1];
-  const s = L.deployT == null ? -1 : S.t - L.deployT, pw = w * 0.56, ph = pw * pk.height / pk.width, py = hy - ph * 0.8;
-  ctx.save(); ctx.fillStyle = 'rgba(15,34,51,.16)'; ctx.beginPath(); ctx.ellipse(cx, by - 1, w * .46, Math.max(2, w * .05), 0, 0, 7); ctx.fill(); ctx.restore();
-  const canopy = s >= 0 ? spriteCanopy(L, cx, hy, w, s, fx, by) : null;
-  ctx.drawImage(im, x, y, w, h);
-  ctx.drawImage(pk, cx - pw / 2, py, pw, ph);
-  return { h, top: py, canopy };
-}
 function drawCrate(L, cx, by, w, fx) {
-  if (SP.ok) return spriteCrate(L, cx, by, w, fx);
   const h = w * 0.82, x = cx - w / 2, y = by - h;
   const s = L.deployT == null ? -1 : S.t - L.deployT;
   const pw = w * 0.56, ph = h * 0.3, px = cx - pw / 2, py = y - ph - 2;
-  ctx.strokeStyle = 'rgba(51,65,85,.8)'; ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(51,65,85,.85)'; ctx.lineWidth = 1.1;
   ctx.beginPath(); ctx.moveTo(x + 5, y); ctx.lineTo(px + 3, py + ph); ctx.moveTo(x + w - 5, y); ctx.lineTo(px + pw - 3, py + ph); ctx.stroke();
   const canopy = s >= 0 ? drawCanopy(L, cx, py + 2, w, s, fx, by) : null;
   // hộp dù
@@ -296,27 +250,7 @@ function drawCrate(L, cx, by, w, fx) {
 }
 
 /* ---------- 4 vật chế độ 2 ---------- */
-const PP = [0, 1, 2, 1];
-function spriteSmall(L, cx, by, s, k) {
-  const R = s / 2, I = SP.img;
-  if (L.kind === 'steel' || L.kind === 'glass' || L.kind === 'ball') {
-    const im = I[L.kind === 'steel' ? 'steel-ball' : L.kind === 'glass' ? 'glass-ball' : 'paper-ball'], cy = by - R;
-    ctx.save(); ctx.fillStyle = 'rgba(15,34,51,.14)'; ctx.beginPath(); ctx.ellipse(cx, by - 1, R * .8, Math.max(1.5, R * .12), 0, 0, 7); ctx.fill(); ctx.restore();
-    ctx.drawImage(im, cx - R, by - s, s, s); return { cy, half: R, w: s };
-  }
-  const w = s * 4.4, air = !(S.env === 'vac' || L.landed || RM), fl = SP.anchors.dropObjects.psheet.flutter;
-  const phi = S.t * 2 * Math.PI * fl.cycleHz + k, amp = Math.min(1, L.v / 0.8), ph = (phi / (2 * Math.PI) * 4 % 4 + 4) % 4, i0 = Math.floor(ph);
-  const f0 = air ? PP[i0] : 1, f1 = air ? PP[(i0 + 1) % 4] : 1, a1 = air ? ph - i0 : 0;
-  const dx = air ? Math.sin(phi) * fl.swayAmplitudePx * clamp(s / 16, .5, 1.2) * amp : 0, rot = air ? Math.cos(phi) * fl.maxTiltRad * 0.5 * amp : 0;
-  const ims = [I['paper-flutter-' + (f0 + 1)], I['paper-flutter-' + (f1 + 1)]], th = w * ims[0].height / ims[0].width, cy = by - th / 2;
-  ctx.save(); ctx.translate(cx + dx, cy); ctx.rotate(rot);
-  ctx.globalAlpha = 1; ctx.drawImage(ims[0], -w / 2, -th / 2, w, th);
-  if (a1 > 0.02 && f1 !== f0) { ctx.globalAlpha = a1; ctx.drawImage(ims[1], -w / 2, -ims[1].height / ims[1].width * w / 2, w, ims[1].height / ims[1].width * w); }
-  ctx.restore();
-  return { cy, half: th / 2 + 2, w };
-}
 function drawSmall(L, cx, by, s, k) {
-  if (SP.ok) return spriteSmall(L, cx, by, s, k);
   const R = s / 2;
   if (L.kind === 'steel' || L.kind === 'glass') {
     const cy = by - R, steel = L.kind === 'steel';
@@ -395,7 +329,7 @@ function drawVectors(L, cx, o, r, fs, boxes, paused) {
   if (air && L.Fc > P * 0.004) {
     const raw = vlen(L.Fc, P, L0), lf = Math.min(raw, cy - yLim), big = L.Fc > 1.5 * P, tip = cy - lf;
     arrow(cx, cy, tip, C.F, big ? cy - Math.min(L0 * 1.275, lf * .8) : null);
-    const txt = big || paused ? '@Fc = ' + fmtF(L.Fc) + ' N' : '@Fc', cb = o.canopy ? o.canopy.bottom : tip, fw = richW(ctx, txt, fs * .95, 800);
+    const txt = big || paused ? '@Fc = ' + fmtF(L.Fc) + '\u00a0N' : '@Fc', cb = o.canopy ? o.canopy.bottom : tip, fw = richW(ctx, txt, fs * .95, 800);
     labels.push([txt, [[cx + 12, tip + fs * .9], [cx + 12, cb + fs * 1.4], [cx - 14 - fw, cb + fs * 1.4], [cx + 12, (cb + cy) / 2], [cx - 14 - fw, tip + fs * .9]], C.F]);
     top = tip;
   }
@@ -415,15 +349,15 @@ function drawVectors(L, cx, o, r, fs, boxes, paused) {
 
 /* ---------- chú thích khi dừng & nhãn tiếp đất ---------- */
 function notes(L) {
-  if (L.landed) return ['Chạm đất lúc t = ' + fmt(L.tLand, 2) + ' s', 'v chạm đất = ' + fmtV(L.vLand) + ' m/s'];
+  if (L.landed) return ['Chạm đất lúc t = ' + fmt(L.tLand, 2) + '\u00a0s', 'v chạm đất = ' + fmtV(L.vLand) + '\u00a0m/s'];
   const P = L.m * G, q = L.Fc / P, vac = S.mode === 2 && S.env === 'vac', vg = vghOf(L.m, cdaAt(L, S.t) || 1);
   let a;
-  if (vac) a = ['Chân không: chỉ có @P', '⇒ a = g = 9,8 m/s², mọi vật rơi như nhau'];
+  if (vac) a = ['Chân không: chỉ có @P', '⇒ a = g = 9,8\u00a0m/s², mọi vật rơi như nhau'];
   else if (q > 1.03) a = ['#Fc > P ⇒ @a hướng lên', '⇒ rơi chậm dần, không bay lên'];
-  else if (q > 0.97) a = ['#Fc ≈ P ⇒ a ≈ 0', '⇒ rơi đều với #vgh ≈ ' + fmtV(vg) + ' m/s'];
+  else if (q > 0.97) a = ['#Fc ≈ P ⇒ a ≈ 0', '⇒ rơi đều với #vgh ≈ ' + fmtV(vg) + '\u00a0m/s'];
   else a = ['#Fc < P ⇒ @a hướng xuống', '⇒ rơi nhanh dần, #Fc tăng theo v'];
-  a.push('P = ' + fmtF(P) + ' N' + (vac ? '' : ' · #Fc = ' + fmtF(L.Fc) + ' N'));
-  a.push('a = ' + fmt(L.a, 1) + ' m/s²' + (L.a < -0.05 ? ' (hướng lên)' : ''));
+  a.push('P = ' + fmtF(P) + '\u00a0N' + (vac ? '' : ' · #Fc = ' + fmtF(L.Fc) + '\u00a0N'));
+  a.push('a = ' + fmt(L.a, 1) + '\u00a0m/s²' + (L.a < -0.05 ? ' (hướng lên)' : ''));
   return a;
 }
 function drawNotes(L, r, cx, o, fs, boxes) {
@@ -445,7 +379,7 @@ function drawNotes(L, r, cx, o, fs, boxes) {
 }
 function drawLandLabel(L, r, cx, o, fs, boxes) {
   const v = L.vLand, [txt, col] = v < LAND.safe ? ['Hạ cánh an toàn', C.safe] : v > LAND.hard ? ['Va chạm mạnh', C.hard] : ['Chạm đất khá mạnh', '#B45309'];
-  const s = txt + ' (' + fmtV(v) + ' m/s)', f = fs * 1.02, w = richW(ctx, s, f, 800);
+  const s = txt + ' (' + fmtV(v) + '\u00a0m/s)', f = fs * 1.02, w = richW(ctx, s, f, 800);
   const ys = [o.top - f * 1.6, o.top - f * 3.4, r.y + headerH(fs, r) + f * 1.4];
   let b = null;
   for (const y of ys) { const c = { x: clamp(cx - w / 2, r.x + 6, r.x + r.w - w - 6), y: y - f, w, h: f * 1.35 }; if (!boxes.some(k => hit(k, c))) { b = c; break; } }
@@ -458,7 +392,7 @@ function drawHeader(L, r, fs) {
   ctx.fillStyle = L.color; rr(x, y, tw + 18, fs * 1.45, fs * .72); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, tw + 12, fs * 1.45); ctx.clip(); ctx.fillText(L.title, x + 9, y + fs * .75); ctx.restore();
-  const t = L.landed ? L.tLand : S.t, hs = 'h = ' + fmt(L.h, S.mode === 1 ? 0 : 1) + ' m', vs = 'v = ' + fmtV(L.landed ? 0 : L.v) + ' m/s', ts = 't = ' + fmt(t, 1) + ' s';
+  const t = L.landed ? L.tLand : S.t, hs = 'h = ' + fmt(L.h, S.mode === 1 ? 0 : 1) + '\u00a0m', vs = 'v = ' + fmtV(L.landed ? 0 : L.v) + '\u00a0m/s', ts = 't = ' + fmt(t, 1) + '\u00a0s';
   const yy = y + fs * 1.45 + fs * 1.2;
   if (r.w > 360) rich(ctx, hs + '   ' + vs + '   ' + ts, x, yy, C.ink, fs, 800);
   else { rich(ctx, hs + '   ' + ts, x, yy, C.ink, fs * .95, 800); rich(ctx, vs, x, yy + fs * 1.3, C.ink, fs * .95, 800); }
