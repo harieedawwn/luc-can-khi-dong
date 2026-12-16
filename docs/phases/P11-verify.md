@@ -1,5 +1,5 @@
 Status: TODO
-Needs: P08, P09, P10
+Needs: P08, P09, P10, P12
 Touches: only files with confirmed defects
 Model: Sonnet 5.5 · high — independent verify pass (builders don't grade their own work)
 Chain: no
