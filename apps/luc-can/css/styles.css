@@ -1,7 +1,7 @@
 /* luc-can — chỉ phần riêng của app: khung nhúng, sân khấu canvas, vài chi tiết nhỏ. Màu / cỡ chữ / thành phần lấy từ shell/ui-kit.css (kit-*). */
 :root { color-scheme: light only; --lane-a: #0F766E; --lane-b: #C2410C; }
 *, *::before, *::after { min-width: 0; }
-html, body { margin: 0; height: 100dvh; width: 100dvw; overflow: hidden; }
+html, body { margin: 0; height: 100vh; height: 100dvh; width: 100%; overflow: hidden; }
 body { display: flex; flex-direction: column; background: var(--bg); -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); --kit-top: var(--header-h); }
 button, select, input { font: inherit; color: inherit; }

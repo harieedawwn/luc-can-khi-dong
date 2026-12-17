@@ -132,7 +132,7 @@ export function init(ctx) {
   resetBtn.addEventListener('click', () => {
     play('tap');
     state.set({ U: 20, alphaDeg: 0 });
-    setView({ ...TUNE_DEFAULT, hStream: false, colorBy: 'speed', heatmap: 'off', forces: true, paused: false, rate: 1 });
+    setView({ ...TUNE_DEFAULT, hStream: false, colorBy: 'speed', heatmap: 'off', forces: false, paused: false, rate: 1 });
     setCamera('overview');
   });
   foot.append(pauseMain, resetBtn);

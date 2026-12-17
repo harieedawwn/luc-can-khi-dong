@@ -3,7 +3,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body {
-  height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink);
+  height: 100vh; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); color: var(--ink);
   font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
