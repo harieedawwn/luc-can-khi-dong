@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-17T03:25:53Z
 Needs: —
 Touches: index.html, shell/shell.js, shell/shell.css, apps/luc-can/css/styles.css, apps/luc-can/index.html, apps/luc-can/js/main.js (error/heartbeat hook only), apps/khi-dong/index.html, apps/khi-dong/src/main.js (error/heartbeat hook only), apps/khi-dong/src/ui/*.js (replace modern DOM APIs only), apps/khi-dong/build.mjs, tools/release.mjs, test/**
 Model: Sonnet 5.5 · medium — compat + phone UI, both checkable by script
