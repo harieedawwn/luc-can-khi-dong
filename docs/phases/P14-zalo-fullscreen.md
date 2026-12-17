@@ -1,9 +1,9 @@
 Status: TODO
 Needs: —
 Touches: index.html, shell/shell.js, shell/shell.css, apps/luc-can/css/styles.css, apps/luc-can/index.html, apps/luc-can/js/main.js (error/heartbeat hook only), apps/khi-dong/index.html, apps/khi-dong/src/main.js (error/heartbeat hook only), apps/khi-dong/src/ui/*.js (replace modern DOM APIs only), apps/khi-dong/build.mjs, tools/release.mjs, test/**
-Model: Sonnet 5.5 · medium — compatibility audit + small features, verifiable by scripts
+Model: Sonnet 5.5 · medium — compat + phone UI, both checkable by script
 Chain: ok
-Deploy: yes · Screenshots: ≤4, 1 contact sheet
+Deploy: yes · Screenshots: ≤8, 2 contact sheets
 Read: CLAUDE.md, docs/spec/notes.md (protocol), skill web-ui-multidevice (Zalo/Facebook in-app section)
 
 ## Why
@@ -17,9 +17,21 @@ The teacher opens the link inside **Zalo** and the app "stands still". We cannot
 5. **postMessage robustness**: send with targetOrigin `'*'` and validate by `e.source === iframe.contentWindow` (apps: `e.source === parent`) instead of `e.origin` (some in-app browsers report an odd origin); keep payload checks (`typeof d.lcd === 'string'`). Do not send anything sensitive.
 6. **Auto full screen on phones** (browsers require a tap, so make it one big obvious tap): on `(pointer: coarse)` and screen short side < 600 px, not already fullscreen/standalone, show once per session a start card over the shell: app title + big button «Bắt đầu · Toàn màn hình». Tap → Fullscreen API on `documentElement` (webkit prefix too) + `screen.orientation.lock('landscape')` (ignore failures), dismiss card. If no Fullscreen API (iPhone, Zalo): same tap enters the existing focus mode (header collapses to a 28 px bar that still shows the school name on one line; a small button restores it). If the user later exits fullscreen themselves, do not force it again this session. Card text from this phase only; no tutorial.
 7. Zalo/Facebook UA handling: when UA matches /Zalo|FBAN|FBAV|Messenger/ add class `inapp` on `<html>`: skip the Fullscreen API attempt (go straight to focus mode), skip `screen.orientation.lock`, avoid `backdrop-filter` (solid card fallback), and put the version in the hash only (`#v=` not query) when reloading, because Zalo appends `?zarsrc=` and may drop custom queries.
+## Phần 2 — UI điện thoại nhỏ gọn (phones = `(max-height: 500px)`; test at 667×375, 740×360, 844×390, 915×412; also check 360×640 portrait still shows only the rotate overlay)
+1. Smaller tokens in the phone block: `--header-h: 36px`, label 12 px, small 11 px (never below 11), hero numbers 20 px, `--pad: 8px`, `--ctl: 34px` for visual height. Keep a 44 px **hit area** (pseudo-element `::after{inset:-5px}` on buttons, seg buttons, chips, tiles, slider thumbs) — visually smaller, still easy to tap.
+2. Header (36 px): title (font 13 px, one line), the two tabs as icon + short label, tools (reload, quality, fullscreen) as 34 px icon buttons; school name one line, right-most, font 10,5 px; the title may use `clamp` down to 11 px but never ellipsis. Nothing from either app overlaps this strip (the apps get `top: var(--kit-top)`).
+3. Stage first: on phones the stage fills 100 % width and the full height under the header; both cards are drawers, closed by default, width `min(272px, 40vw)`, slide in with transform only; tapping the stage (or opening the other drawer) closes an open drawer; drawers never cover the school name or header.
+4. Always-on mini HUD on the stage so the right drawer is optional: khi-dong shows one small pill top-left «F cản 10,1 N · F nâng 0,0 N» (font 12 px, translucent), luc-can keeps its live h/v labels (shrink to 12 px). Pills for drawers: «Điều khiển» bottom-left, «Số liệu» bottom-right, 30 px tall, font 11 px; «Cách đọc» becomes a 32 px round «?» icon button.
+5. Primary action reachable without a drawer: one 44 px round floating button bottom-centre-right (play/pause for khi-dong, Thả/Tạm dừng for luc-can; «Bung dù ngay» stays amber and sits above it). Reset is inside the drawer.
+6. Inside drawers: sliders and chips are denser (row gap 6 px), model tiles 2 per row with 12 px names, group chips in one horizontally scrollable row with a fade at the edge. No horizontal scroll of the page at any phone size.
+7. Desktop/tablet (min-height > 500 px) must stay exactly as before: imgdiff of the desktop shots before/after = 0 changed px.
+
 ## Done when
 - [ ] `npm test` passes (fingerprints identical) and CI green.
 - [ ] Playwright with Zalo-like UAs (Android `... Chrome/74 ... Zalo` and iPhone `... Mobile/15E148 Zalo`), touch emulation, 667×375 and 844×390: both tabs boot, 0 console errors, `ready` arrives, heartbeat arrives, start card shows and dismisses, focus mode keeps the school name on one line.
 - [ ] Simulate failures: (a) stub `getContext('webgl2')` to null → friendly card, luc-can tab still works; (b) block an iframe's `ready` → watchdog text after 8 s; (c) throw in an app → banner with «Sao chép lỗi».
 - [ ] Grep shows no unguarded `100dvh` and no `replaceChildren/structuredClone/.at(/replaceAll` left in app code; built bundles parse with `node --check` under target es2017.
+- [ ] Playwright at the 4 phone viewports: stage rect ≥ 92 % of viewport width and ≥ (viewport height − 36 px − 4 px) tall; no element rect intersects the header rect except the header's own children; every interactive element's rect ≥ 30×30 and has a ≥ 44×44 hit box (`::after` inset ≥ −5px or rect itself ≥ 44); computed font sizes ≥ 11 px; school name `scrollWidth ≤ clientWidth` and not covered (elementFromPoint at its centre is itself).
+- [ ] Drawers: closed by default; open/close by pill, by tapping the stage and by Esc; width ≤ 42 % of viewport.
+- [ ] Contact sheets: luc-can mode 1 + mode 2, khi-dong library + builder, drawers open/closed, at 667×375 and 844×390; desktop imgdiff = 0.
 ## Log

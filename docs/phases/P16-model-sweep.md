@@ -1,4 +1,4 @@
-Status: TODO
+Status: ON-HOLD (chỉ chạy khi thầy gửi tên/ảnh model lỗi; giới hạn kiểm 3 model đó, không quét cả 21)
 Needs: —
 Touches: apps/khi-dong/src/ui/picker.js (HIDDEN set), apps/khi-dong/src/render/**, apps/khi-dong/test/model-sweep.spec.mjs (new), docs/spec/notes.md (findings)
 Model: Sonnet 5.5 · medium — systematic sweep with objective checks, report-first
