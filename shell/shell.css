@@ -45,6 +45,26 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 @media (max-width: 760px) { .nav .kit-seg > button .kit-ic { display: none; } .nav .kit-seg > button { padding: 0 10px; } }
 
+/* điện thoại ngang (max-height 500): thanh đầu 36 px; tab nhỏ, công cụ 34 px; tên trường luôn một dòng */
+@media (max-height: 500px) {
+  #hdr { padding: 0 6px; column-gap: 8px; }
+  .title { font-size: 13px; }
+  .nav .kit-seg { padding: 2px; }
+  .nav .kit-seg > button { min-height: 30px; padding: 0 10px; font-size: 12px; }
+  .nav .kit-seg > button::after { top: -7px; bottom: -7px; }
+  .nav .kit-seg .kit-ic { width: 14px; height: 14px; }
+  .nav .kit-seg > button .kit-ic { display: inline-block; }
+  .tools .kit-icon-btn { width: 34px; height: 34px; }
+  .menu { top: calc(100% + 2px); }
+}
+/* đủ rộng (≥ 800 px): một hàng, tên trường ngoài cùng bên phải */
+@media (max-height: 500px) and (min-width: 800px) {
+  #hdr { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "title nav tools school"; column-gap: 8px; }
+  .title { align-self: center; font-size: clamp(11px, 1.5vw, 13px); }
+  .school { align-self: center; font-size: 10.5px; line-height: 1; }
+}
+@media (max-height: 500px) and (max-width: 799px) { .nav .kit-seg > button .kit-ic { display: none; } .nav .kit-seg > button { padding: 0 8px; } }
+
 /* ---------- vùng iframe ---------- */
 #host { flex: 1; min-height: 0; position: relative; --kit-top: var(--header-h); }
 .panel { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow: hidden; background: var(--bg); }

@@ -29,7 +29,9 @@ export function init(ctx) {
     );
   }
   const decimals = (v, big) => (big && Math.abs(v) >= 100 ? 0 : big ? 1 : 2);
+  const hudT = document.getElementById('kdHudT');
   function paint() {
+    if (hudT) hudT.textContent = 'F cản ' + (isFinite(cur.FD) ? fmtNum(cur.FD, decimals(cur.FD, true)) : '—') + ' N · F nâng ' + (isFinite(cur.FL) ? fmtNum(cur.FL, decimals(cur.FL, true)) : '—') + ' N';
     for (const k of ['FD', 'FL', 'CD', 'CL']) {
       const n = nodes[k]; if (!n) continue;
       const v = cur[k], big = k === 'FD' || k === 'FL';

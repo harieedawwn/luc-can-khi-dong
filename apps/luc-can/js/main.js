@@ -56,7 +56,7 @@ function ui() {
   $('xM').classList.toggle('hid', !m1); $('xS').classList.toggle('hid', !m1); $('xH').classList.toggle('hid', !(m1 && S.sub === 'split'));
   const label = S.running ? 'Tạm dừng' : S.done ? 'Thả lại' : S.started ? 'Tiếp tục' : 'Thả';
   const play = ic(S.running ? 'pause' : 'play') + label;
-  $('btnPlay').innerHTML = play; $('mPlay').innerHTML = play;
+  $('btnPlay').innerHTML = play; $('mPlay').innerHTML = ic(S.running ? 'pause' : 'play') + '<span class="kit-fab__t">' + label + '</span>'; $('mPlay').setAttribute('aria-label', label);
   $('btnStep').classList.toggle('hid', !(S.started && !S.running && !S.done));
   $('chuteWrap').hidden = !canChute();
   for (const [id, k] of [['swVec', 'vec'], ['swGraph', 'graph'], ['swSlow', 'slow'], ['swFhl', 'fhl'], ['swSfx', 'sfx']]) $(id).setAttribute('aria-pressed', S[k]);

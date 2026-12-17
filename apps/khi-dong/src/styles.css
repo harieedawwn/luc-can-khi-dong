@@ -44,7 +44,14 @@ button { font-family: inherit; }
 /* nút tạm dừng gió nổi trên sân khấu (chỉ điện thoại) */
 .kd-pausefab { display: none; }
 @media (max-height: 500px), (max-width: 900px) {
-  .kd-pausefab { display: flex; left: 50%; bottom: 12px; transform: translateX(-50%); }
+  .kd-pausefab { display: flex; }
+}
+@media (max-height: 500px) {
+  #app .kit-app { padding-top: 0; }
+  .kd-pausefab { bottom: 6px; right: 84px; left: auto; transform: none; }
+  .kd-legend-wrap, .stage > .kit-overlay--bl:not(.kd-ctlpill) { bottom: 42px; }
+  .kit-legend { min-width: 0; width: 176px; padding: 4px 8px; font-size: 11px; gap: 2px 6px; }
+  .kit-legend__title { white-space: normal; line-height: 1.2; }
 }
 
 /* nút trong seg hẹp: lề nhỏ để nhãn luôn một dòng; nhóm mô hình: một hàng cuộn ngang để phần «Hiển thị» không bị đẩy xuống */

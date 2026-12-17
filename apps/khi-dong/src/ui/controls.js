@@ -127,7 +127,7 @@ export function init(ctx) {
     return b;
   }
   const pauseMain = pauseButton('kit-btn kit-btn--primary kit-btn--lg kit-btn--grow');
-  const pauseFab = pauseButton('kit-btn kit-btn--primary');
+  const pauseFab = pauseButton('kit-btn kit-btn--primary kit-fab');
   const resetBtn = el('button', { type: 'button', class: 'kit-btn kit-btn--lg', title: 'Đặt lại', 'aria-label': 'Đặt lại' }, icon('reset'));
   resetBtn.addEventListener('click', () => {
     play('tap');
@@ -138,7 +138,7 @@ export function init(ctx) {
   foot.append(pauseMain, resetBtn);
   if (fab) fab.append(pauseFab);
   const paintPause = p => {
-    for (const b of [pauseMain, pauseFab]) { while (b.firstChild) b.removeChild(b.firstChild); b.append(icon(p ? 'play' : 'pause'), el('span', { text: p ? 'Chạy gió' : 'Tạm dừng gió' })); b.setAttribute('aria-pressed', String(p)); }
+    for (const b of [pauseMain, pauseFab]) { while (b.firstChild) b.removeChild(b.firstChild); b.append(icon(p ? 'play' : 'pause'), el('span', { text: p ? 'Chạy gió' : 'Tạm dừng gió' })); b.setAttribute('aria-pressed', String(p)); b.setAttribute('aria-label', p ? 'Chạy gió' : 'Tạm dừng gió'); }
   };
 
   /* ---------- lưu Tuỳ chỉnh ---------- */

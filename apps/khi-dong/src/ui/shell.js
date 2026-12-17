@@ -121,16 +121,19 @@ export function createShell(state) {
   ]);
 
   /* ---- sân khấu ---- */
-  const helpBtn = el('button', { type: 'button', class: 'kit-pill', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, [icon('help'), 'Cách đọc']);
+  const helpBtn = el('button', { type: 'button', class: 'kit-pill kit-pill--help', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' }, [icon('help'), el('span', { class: 'kit-pill__t', text: 'Cách đọc' })]);
+  helpBtn.setAttribute('aria-label', 'Cách đọc');
   const pop = el('div', { class: 'kit-pop', id: 'helpPop', role: 'dialog', 'aria-label': HELP_TITLE, hidden: true, style: 'top:56px;right:12px' },
     [el('h3', { text: HELP_TITLE }), el('ul', null, HELP_LINES.map(t => el('li', { text: t })))]);
   const btnLeft = el('button', { type: 'button', class: 'kit-pill', 'aria-label': 'Mở điều khiển' }, 'Điều khiển');
   const btnRight = el('button', { type: 'button', class: 'kit-pill', 'aria-label': 'Mở số liệu' }, 'Số liệu');
+  const hud = el('div', { class: 'kit-overlay kit-overlay--tl kd-hud', id: 'kdHud', 'aria-live': 'off' }, el('span', { class: 'kit-pill kit-num', id: 'kdHudT', text: '' }));
   const pauseFab = el('div', { class: 'kit-overlay kd-pausefab', id: 'pauseFab' });
   const stage = el('section', { id: 'stage', class: 'kit-stage kit-stage--dark stage' }, [
     el('div', { class: 'kit-overlay kit-overlay--tr' }, helpBtn),
     pop,
-    el('div', { class: 'kit-overlay kit-overlay--tl kit-drawer-btn' }, btnLeft),
+    hud,
+    el('div', { class: 'kit-overlay kit-overlay--bl kit-drawer-btn kd-ctlpill' }, btnLeft),
     el('div', { class: 'kit-overlay kit-overlay--br kit-drawer-btn' }, btnRight),
     pauseFab
   ]);

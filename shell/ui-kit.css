@@ -46,7 +46,8 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);  --t-fast: 120ms;  --t: 200ms;
 }
 @media (pointer: coarse) { :root { --ctl: 44px; } }
-@media (max-height: 500px) { :root { --header-h: 44px; --pad: 10px; --gap: 8px; --rail-w: 280px; --rail-w: min(300px, 46vw); } }
+@media (max-height: 500px) { :root { --header-h: 36px; --pad: 8px; --gap: 6px; --ctl: 34px; --rail-w: 272px; --rail-w: min(272px, 40vw);
+  --fs-title: 13px; --fs-label: 12px; --fs-small: 11px; --fs-group: 11px; --fs-num: 13px; --fs-hero: 20px; --fs-school: 10.5px; --fs-tab: 12px; } }
 @media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t: 0ms; } }
 
 /* ---------- base ---------- */
@@ -192,3 +193,47 @@
 .kit-swatch--multi { background: conic-gradient(#C65A4B, #D99B4A, #CDBB5A, #5BA27F, #4C7FC0, #8E74B8, #C65A4B); }
 .kit-sec--row { flex-direction: row; align-items: center; gap: 8px; }
 .kit-sec--row > .kit-seg { flex: 1; min-width: 0; }
+
+/* ---------- điện thoại ngang (max-height 500): nhỏ gọn, vùng chạm 44 px, sân khấu là chính ---------- */
+.kit-pill__t { display: inline; }
+.kd-hud, .kit-fabwrap { display: none; }
+@media (max-height: 500px) {
+  /* vùng chạm 44 px: nút nhìn nhỏ, ::after nới 5 px mỗi cạnh */
+  .kit-btn, .kit-seg > button, .kit-chip, .kit-tile, .kit-icon-btn, .kit-pill, .kit-swatch { position: relative; }
+  .kit-btn::after, .kit-seg > button::after, .kit-chip::after, .kit-tile::after, .kit-icon-btn::after, .kit-pill::after, .kit-swatch::after {
+    content: ""; position: absolute; top: -7px; right: -5px; bottom: -7px; left: -5px; }
+  .kit-seg > button { overflow: visible; min-height: 30px; }
+  .kit-icon-btn { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
+  .kit-btn { padding: 0 12px; }
+  .kit-pill--help::after { top: -6px; bottom: -6px; left: -6px; right: -6px; }
+  .kit-chip { min-height: 30px; padding: 0 10px; }
+  .kit-card__body { gap: 10px; }
+  .kit-sec { gap: 6px; }
+  .kit-slider { gap: 0 8px; }
+  .kit-slider input[type="range"] { height: 44px; margin: -8px 0; }
+  .kit-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .kit-tile { padding: 6px 4px; font-size: 12px; }
+  .kit-tile__name { font-size: 12px; }
+  .kit-readout { padding: 6px 8px; }
+  .kit-readouts { gap: 6px; }
+  .kit-more > summary { min-height: 44px; }
+  .kit-app { padding: 0 2px 2px; }
+  .kit-card__head { padding-top: 8px; }
+  /* thẻ nhóm model: một hàng cuộn ngang, mờ dần ở mép phải */
+  .kit-chips--scroll { flex-wrap: nowrap; overflow-x: auto; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+  /* pill sân khấu: 30 px, chữ 11 px; «Cách đọc» thành nút «?» tròn 32 px */
+  .kit-pill { min-height: 30px; padding: 0 10px; font-size: 11px; }
+  .kit-overlay--tl { top: 6px; left: 6px; } .kit-overlay--tr { top: 6px; right: 6px; }
+  .kit-overlay--bl { bottom: 6px; left: 6px; } .kit-overlay--br { bottom: 6px; right: 6px; }
+  .kit-pill--help { width: 32px; height: 32px; min-height: 32px; box-sizing: border-box; padding: 0; justify-content: center; border-radius: 50%; }
+  .kit-pill--help .kit-pill__t { display: none; }
+  /* HUD nhỏ luôn hiện (khi-dong) */
+  .kd-hud { display: flex; }
+  .kd-hud .kit-pill { cursor: default; font-size: 12px; background: rgba(14, 22, 33, 0.62); }
+  /* nút chính nổi: tròn 44 px; «Bung dù ngay» (hổ phách) nằm ngay trên */
+  .kit-fabwrap { display: flex; bottom: 6px; right: 84px; }
+  .kit-fab { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; box-shadow: var(--shadow-pop); }
+  .kit-fab .kit-fab__t, .kit-fab > span { display: none; }
+  .kit-fab::after { top: 0; right: 0; bottom: 0; left: 0; }
+  .kit-fab .kit-ic { width: 20px; height: 20px; }
+}

@@ -58,7 +58,8 @@
 <section id="stage" class="kit-stage">
  <canvas id="cv" aria-label="Vùng mô phỏng"></canvas>
  <div class="kit-overlay lc-chute" id="chuteWrap"><button class="kit-btn kit-btn--warn kit-btn--lg" id="btnChute"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-parachute-deploy"/></svg>Bung dù ngay</button></div>
- <div class="kit-overlay kit-overlay--bl kit-drawer-btn"><button class="kit-pill" id="pillCtl">Điều khiển</button><button class="kit-btn kit-btn--primary" id="mPlay"></button></div>
+ <div class="kit-overlay kit-overlay--bl kit-drawer-btn"><button class="kit-pill" id="pillCtl">Điều khiển</button></div>
+ <div class="kit-overlay kit-fabwrap kit-drawer-btn"><button class="kit-btn kit-btn--primary kit-fab" id="mPlay"></button></div>
  <div class="kit-overlay kit-overlay--br lc-datapill" id="dataPill"><button class="kit-pill" id="pillData">Số liệu</button></div>
 </section>
 
@@ -67,7 +68,7 @@
  <div class="kit-card__body">
   <div class="kit-readouts" id="readouts"></div>
   <div id="gsec" class="lc-gsec">
-   <div class="kit-row lc-ghead"><span class="kit-sec__label">Đồ thị</span><button class="kit-pill" id="readBtn" aria-expanded="false" aria-controls="readPop"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-help"/></svg>Cách đọc</button></div>
+   <div class="kit-row lc-ghead"><span class="kit-sec__label">Đồ thị</span><button class="kit-pill kit-pill--help" id="readBtn" aria-label="Cách đọc" aria-expanded="false" aria-controls="readPop"><svg class="kit-ic" aria-hidden="true"><use href="../../assets/svg_ui/sprite.svg#ic-help"/></svg><span class="kit-pill__t">Cách đọc</span></button></div>
    <div class="kit-seg lc-tabs"><button data-tab="v">v(t)</button><button data-tab="f">F(t)</button><button data-tab="a">a(t)</button></div>
    <div id="gwrap"><canvas id="gc" aria-label="Đồ thị theo thời gian"></canvas></div>
    <div id="legend"></div>
