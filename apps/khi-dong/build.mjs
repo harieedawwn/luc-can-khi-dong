@@ -10,7 +10,7 @@ fs.mkdirSync(dist, { recursive: true });
 
 await build({
   entryPoints: [path.join(root, 'src/main.js')],
-  bundle: true, format: 'iife', platform: 'browser', target: ['es2019', 'safari14', 'chrome90'],
+  bundle: true, format: 'iife', platform: 'browser', target: ['es2017', 'chrome64', 'safari12'],
   minify: true, legalComments: 'none', outfile: path.join(dist, 'app.js'),
 });
 

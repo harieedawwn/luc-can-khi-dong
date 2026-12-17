@@ -23,14 +23,13 @@
   function send(app, msg) {
     var f = frames[app];
     if (!f || !f.ready) return;
-    try { f.iframe.contentWindow.postMessage(msg, location.origin); } catch (e) {}
+    try { f.iframe.contentWindow.postMessage(msg, '*'); } catch (e) {}   // '*' + kiểm e.source: vài trình duyệt trong app báo origin lạ
   }
   function syncApp(app) {
     send(app, { lcd: 'tier', tier: tier });
     send(app, { lcd: app === active ? 'show' : 'hide' });
   }
   window.addEventListener('message', function (e) {
-    if (e.origin !== location.origin) return;
     var d = e.data;
     if (!d || typeof d.lcd !== 'string') return;
     var app = null;
@@ -38,14 +37,31 @@
     if (!app) return;
     if (d.lcd === 'ready') {
       var f = frames[app];
-      f.ready = true;
+      f.ready = true; f.lastBeat = Date.now();
       if (f.loading) { f.loading.remove(); f.loading = null; }
       syncApp(app);
       if (app === active) focusApp(app);
-    } else if (d.lcd === 'key' && d.key === 'f') toggleFull();
+    } else if (d.lcd === 'beat') frames[app].lastBeat = Date.now();
+    else if (d.lcd === 'goto' && APPS[d.app]) select(d.app);
+    else if (d.lcd === 'key' && d.key === 'f') toggleFull();
   });
 
   /* ---------- tab ↔ iframe ---------- */
+  var SLOW_TEXT = 'Tải chậm hoặc bị chặn. Thử «Tải lại bản mới» hoặc mở bằng trình duyệt (⋯ → Mở bằng trình duyệt).';
+  function makeLoading(app, f) {
+    var loading = doc.createElement('div');
+    loading.className = 'loading'; loading.setAttribute('role', 'status');
+    var t = doc.createElement('span'); t.className = 'loading__t'; t.textContent = 'Đang tải ' + TITLES[app].toLowerCase() + '…';
+    loading.appendChild(t); f.loading = loading; f.panel.appendChild(loading);
+    clearTimeout(f.watch);
+    f.watch = setTimeout(function () {
+      if (f.ready || f.loading !== loading) return;
+      t.textContent = SLOW_TEXT; loading.className = 'loading slow';
+      var b = doc.createElement('button'); b.type = 'button'; b.className = 'kit-btn'; b.textContent = 'Thử lại';
+      b.addEventListener('click', function () { f.ready = false; loading.remove(); f.iframe.src = APPS[app] + '?embed=1&v=' + encodeURIComponent(BUILD) + '&r=' + Date.now(); makeLoading(app, f); });
+      loading.appendChild(b);
+    }, 8000);
+  }
   function ensureFrame(app) {
     if (frames[app]) return frames[app];
     var panel = doc.createElement('div');
@@ -53,13 +69,11 @@
     var iframe = doc.createElement('iframe');
     iframe.title = TITLES[app]; iframe.setAttribute('allow', 'fullscreen');
     iframe.src = APPS[app] + '?embed=1&v=' + encodeURIComponent(BUILD);
-    var loading = doc.createElement('div');
-    loading.className = 'loading'; loading.setAttribute('role', 'status'); loading.textContent = 'Đang tải ' + TITLES[app].toLowerCase() + '…';
-    panel.append(iframe, loading);
-    $('host').append(panel);
-    frames[app] = { panel: panel, iframe: iframe, ready: false, loading: loading };
-    setTimeout(function () { if (frames[app] && frames[app].loading) { frames[app].loading.remove(); frames[app].loading = null; } }, 20000);
-    return frames[app];
+    panel.appendChild(iframe);
+    $('host').appendChild(panel);
+    var f = frames[app] = { panel: panel, iframe: iframe, ready: false, loading: null, lastBeat: Date.now(), watch: 0 };
+    makeLoading(app, f);
+    return f;
   }
   function focusApp(app) { try { frames[app].iframe.contentWindow.focus(); } catch (e) {} }
 
@@ -69,6 +83,7 @@
     active = app;
     ensureFrame(app);
     for (var k in frames) { frames[k].panel.hidden = k !== app; }
+    frames[app].lastBeat = Date.now(); stalled = false;
     $('tabs').setAttribute('data-active', app);
     document.querySelectorAll('.tab').forEach(function (b) {
       var on = b.dataset.app === app;
@@ -90,7 +105,8 @@
 
   /* ---------- toàn màn hình (iPhone: chế độ tập trung) ---------- */
   var fsEl = function () { return doc.fullscreenElement || doc.webkitFullscreenElement; };
-  var hasFsApi = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+  var inapp = !!window.__lcdInApp;
+  var hasFsApi = !inapp && !!(root.requestFullscreen || root.webkitRequestFullscreen);   // trong Zalo/Facebook: vào thẳng chế độ tập trung
   function paintFull() {
     var on = !!fsEl() || root.classList.contains('focus-mode');
     $('fsUse').setAttribute('href', 'assets/svg_ui/sprite.svg#' + (on ? 'ic-exit-fullscreen' : 'ic-fullscreen'));
@@ -102,7 +118,7 @@
     try {
       if (fsEl()) { (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc); return; }
       var p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
-      var lock = function () { try { var o = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (o && o.catch) o.catch(function () {}); } catch (e) {} };
+      var lock = function () { if (inapp) return; try { var o = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (o && o.catch) o.catch(function () {}); } catch (e) {} };
       if (p && p.then) p.then(lock, function () {}); else lock();
     } catch (e) {}
   }
@@ -157,8 +173,9 @@
   }
   function reloadNew() {
     var go = function (v) {
-      var u = new URL(location.href); u.searchParams.set('v', v || String(Date.now()));
-      location.replace(u.toString());
+      var u = new URL(location.href), ver = v || String(Date.now());
+      if (inapp) { u.search = ''; u.hash = '#v=' + ver; location.replace(u.toString()); setTimeout(function () { location.reload(); }, 30); return; }   // Zalo thêm ?zarsrc= và có thể bỏ query lạ
+      u.searchParams.set('v', ver); location.replace(u.toString());
     };
     var work = [];
     try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) work.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
@@ -168,6 +185,34 @@
   $('btnReload').addEventListener('click', reloadNew);
   setInterval(checkVersion, CHECK_MS);
   doc.addEventListener('visibilitychange', function () { if (!doc.hidden) checkVersion(); });
+
+  /* ---------- nhịp tim: app đang hiện mà im > 6 s → báo một lần ---------- */
+  var stalled = false;
+  setInterval(function () {
+    var f = frames[active];
+    if (!f || !f.ready || doc.hidden || stalled) return;
+    if (Date.now() - f.lastBeat > 6000 && window.__lcdBanner) {
+      stalled = true; window.__lcdBanner('Mô phỏng có vẻ đã dừng. Thử «Tải lại bản mới» hoặc mở bằng trình duyệt.', TITLES[active] + ' không phản hồi > 6 s');
+    }
+  }, 2000);
+
+  /* ---------- thẻ bắt đầu toàn màn hình (điện thoại, 1 lần / phiên) ---------- */
+  (function () {
+    var card = $('start'); if (!card) return;
+    var phone = false, standalone = false;
+    try { phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) {}
+    try { standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+    var seen = null;
+    try { seen = sessionStorage.getItem('lcd.start'); } catch (e) {}
+    if (!phone || standalone || fsEl() || seen) return;
+    card.hidden = false;
+    $('btnStart').addEventListener('click', function () {
+      try { sessionStorage.setItem('lcd.start', '1'); } catch (e) {}
+      card.hidden = true;
+      if (inapp || !hasFsApi) { root.classList.add('focus-mode'); paintFull(); return; }
+      toggleFull();
+    });
+  })();
 
   /* ---------- khởi động ---------- */
   var first = store('lcd.tab');

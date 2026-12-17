@@ -138,7 +138,7 @@ export function init(ctx) {
   foot.append(pauseMain, resetBtn);
   if (fab) fab.append(pauseFab);
   const paintPause = p => {
-    for (const b of [pauseMain, pauseFab]) { b.replaceChildren(icon(p ? 'play' : 'pause'), el('span', { text: p ? 'Chạy gió' : 'Tạm dừng gió' })); b.setAttribute('aria-pressed', String(p)); }
+    for (const b of [pauseMain, pauseFab]) { while (b.firstChild) b.removeChild(b.firstChild); b.append(icon(p ? 'play' : 'pause'), el('span', { text: p ? 'Chạy gió' : 'Tạm dừng gió' })); b.setAttribute('aria-pressed', String(p)); }
   };
 
   /* ---------- lưu Tuỳ chỉnh ---------- */

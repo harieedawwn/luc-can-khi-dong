@@ -164,7 +164,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'b' || e.key === 'B') chute();
   else if (e.key === 'f' || e.key === 'F') {
     e.preventDefault();
-    if (parent !== window) { try { parent.postMessage({ lcd: 'key', key: 'f' }, location.origin); } catch (err) { /* bỏ qua */ } }
+    if (parent !== window) { try { parent.postMessage({ lcd: 'key', key: 'f' }, '*'); } catch (err) { /* bỏ qua */ } }
     else { const de = document.documentElement; try { (document.fullscreenElement ? document.exitFullscreen() : de.requestFullscreen())?.catch?.(() => {}); } catch (err) { /* bị chặn */ } }
   }
   else if (e.key === 'Escape') { if (!$('readPop').hidden) closePop(); else if (app.dataset.drawer) app.dataset.drawer = ''; }
@@ -176,6 +176,7 @@ let last = performance.now(), acc = 0, raf = 0, hidden = false;
 function frame(nowMs) {
   raf = 0;
   if (hidden) return;                                  // bị shell ẩn: không đặt rAF nữa
+  if (window.__lcdBeat) window.__lcdBeat();            // nhịp tim cho shell (≤ 1 lần / 2 s)
   const fd = Math.min(MAX_FRAME_DT, (nowMs - last) / 1000); last = nowMs;
   if (S.running) {
     S.rate = S.slow ? SLOW : SPEED; acc += fd * S.rate; let n = 0;
@@ -207,11 +208,11 @@ document.addEventListener('visibilitychange', () => sfxSetHidden(hidden || docum
 addEventListener('pagehide', () => sfxSetHidden(true));
 if (parent !== window) {
   addEventListener('message', e => {
-    if (e.origin !== location.origin || e.source !== parent) return;
+    if (e.source !== parent) return;
     const d = e.data; if (!d || typeof d.lcd !== 'string') return;
     if (d.lcd === 'hide') setHidden(true);
     else if (d.lcd === 'show') setHidden(false);
     else if (d.lcd === 'tier') { S.tier = d.tier; S.dirty = true; }
   });
-  try { parent.postMessage({ lcd: 'ready', app: 'luc-can' }, location.origin); } catch (e) {}
+  try { parent.postMessage({ lcd: 'ready', app: 'luc-can' }, '*'); } catch (e) {}
 }

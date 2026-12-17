@@ -1,7 +1,7 @@
 /* luc-can — chỉ phần riêng của app: khung nhúng, sân khấu canvas, vài chi tiết nhỏ. Màu / cỡ chữ / thành phần lấy từ shell/ui-kit.css (kit-*). */
 :root { color-scheme: light only; --lane-a: #0F766E; --lane-b: #C2410C; }
 *, *::before, *::after { min-width: 0; }
-html, body { margin: 0; height: 100vh; height: 100dvh; width: 100%; overflow: hidden; }
+html, body { margin: 0; height: 100vh; height: var(--vh100, 100vh); width: 100%; overflow: hidden; }
 body { display: flex; flex-direction: column; background: var(--bg); -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); --kit-top: var(--header-h); }
 button, select, input { font: inherit; color: inherit; }
@@ -34,7 +34,7 @@ sub { font-size: .68em; vertical-align: -.25em; line-height: 0; }
 .lc-gsec { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
 .lc-ghead { justify-content: space-between; }
 #gwrap { position: relative; flex: 1; min-height: 150px; border-radius: var(--r-ctl); background: var(--bg); border: 1px solid var(--line); overflow: hidden; }
-#gc { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#gc { position: absolute; top:0;right:0;bottom:0;left:0; width: 100%; height: 100%; display: block; }
 #legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: var(--fs-small); color: var(--ink-2); font-weight: 500; }
 #legend span { white-space: nowrap; }
 #legend b { display: inline-block; width: 16px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 5px; }
@@ -44,7 +44,7 @@ body.graphOff .kit-card--right .kit-card__body { justify-content: flex-start; }
 #pinBtn span { white-space: nowrap; }
 
 /* sân khấu */
-#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#cv { position: absolute; top:0;right:0;bottom:0;left:0; width: 100%; height: 100%; display: block; touch-action: none; }
 #cv.lc-grab { cursor: ns-resize; }
 .lc-chute { left: 50%; bottom: 12px; transform: translateX(-50%); }
 .lc-chute[hidden] { display: none; }

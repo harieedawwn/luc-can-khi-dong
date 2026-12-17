@@ -27,6 +27,8 @@ Follow the spec over `docs/reference/ui_mockup_concept4.jpg`: title on one line 
 | shell → app | `show` / `hide` | — | resume / pause the app loop (no rAF work while hidden) |
 | shell → app | `tier` | `{tier:'low'|'medium'|'high'|'auto'}` | apply quality tier |
 | app → shell | `ready` | `{app:'luc-can'|'khi-dong'}` | shell drops the loading state |
+| app → shell | `beat` | — | nhịp tim ≤ 1/2 s; im > 6 s → shell hiện băng lỗi |
+| app → shell | `goto` | `{app}` | khi-dong không có WebGL2: nút «Quay lại tab Lực cản» |
 | app → shell | `key` | `{key:'f'}` | optional: shortcuts the shell owns (fullscreen) |
 Shell focuses the visible iframe after a tab switch so Space/B reach the app.
 

@@ -21,6 +21,9 @@
 
   --font-ui: "Be Vietnam Pro", "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif;
   --font-num: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  /* giá trị cố định cỡ 1366 px: WebView cũ không có clamp()/min() sẽ bỏ các dòng clamp bên dưới và dùng các dòng này */
+  --fs-title: 14.5px; --fs-school: 11.6px; --fs-tab: 13.5px; --fs-label: 13.4px; --fs-small: 11.8px; --fs-group: 11.3px; --fs-num: 14.5px; --fs-hero: 23px;
+  --gap: 10px; --pad: 14px; --ctl: 38px; --rail-w: 280px; --header-h: 52px;
   /* fluid type: 1366 px ≈ first value in the comment, 1920 px ≈ second */
   --fs-title: clamp(14px, 0.55vw + 7px, 20px);      /* 14,5 → 17,6 */
   --fs-school: clamp(11px, 0.3vw + 7.5px, 15px);     /* 11,6 → 13,3 */
@@ -43,7 +46,7 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);  --t-fast: 120ms;  --t: 200ms;
 }
 @media (pointer: coarse) { :root { --ctl: 44px; } }
-@media (max-height: 500px) { :root { --header-h: 44px; --pad: 10px; --gap: 8px; --rail-w: min(300px, 46vw); } }
+@media (max-height: 500px) { :root { --header-h: 44px; --pad: 10px; --gap: 8px; --rail-w: 280px; --rail-w: min(300px, 46vw); } }
 @media (prefers-reduced-motion: reduce) { :root { --t-fast: 0ms; --t: 0ms; } }
 
 /* ---------- base ---------- */
@@ -95,7 +98,7 @@
   border-radius: var(--r-ctl); border: 0; background: transparent; color: var(--ink-2); cursor: pointer; position: relative; }
 .kit-icon-btn:hover { background: var(--bg-2); color: var(--ink); }
 .kit-icon-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
-@media (pointer: coarse) { .kit-icon-btn::after { content: ""; position: absolute; inset: -4px; } }
+@media (pointer: coarse) { .kit-icon-btn::after { content: ""; position: absolute; top:-4px;right:-4px;bottom:-4px;left:-4px; } }
 .kit-row { display: flex; gap: 8px; align-items: center; }
 
 /* ---------- slider row: label · value / range ---------- */

@@ -24,7 +24,7 @@ cp('assets/svg_models/sprite.svg', 'assets/svg_models/sprite.svg');
 
 // luc-can: one bundle (esbuild comes from apps/khi-dong's devDependencies)
 const { build } = createRequire(path.join(root, 'apps/khi-dong/package.json'))('esbuild');
-await build({ entryPoints: [path.join(root, 'apps/luc-can/js/main.js')], bundle: true, format: 'iife', minify: true, target: 'es2020',
+await build({ entryPoints: [path.join(root, 'apps/luc-can/js/main.js')], bundle: true, format: 'iife', minify: true, target: ['es2017', 'chrome64', 'safari12'],
   outfile: path.join(out, 'apps/luc-can/app.js'), legalComments: 'none', logLevel: 'warning' });
 
 let sha = process.env.GITHUB_SHA || '';
@@ -38,9 +38,9 @@ const edit = (file, pairs) => {
   fs.writeFileSync(f, t);
 };
 edit('index.html', [['window.__BUILD = "dev"', `window.__BUILD = ${JSON.stringify(v)}`], ['shell/fonts/fonts.css"', `shell/fonts/fonts.css?v=${v}"`],
-  ['shell/ui-kit.css"', `shell/ui-kit.css?v=${v}"`], ['shell/shell.css"', `shell/shell.css?v=${v}"`], ['shell/shell.js"', `shell/shell.js?v=${v}"`]]);
+  ['shell/ui-kit.css"', `shell/ui-kit.css?v=${v}"`], ['shell/shell.css"', `shell/shell.css?v=${v}"`], ['shell/shell.js"', `shell/shell.js?v=${v}"`], ['shell/compat.js"', `shell/compat.js?v=${v}"`]]);
 edit('apps/luc-can/index.html', [['<script type="module" src="./js/main.js"></script>', `<script src="./app.js?v=${v}" defer></script>`],
-  ['./css/styles.css"', `./css/styles.css?v=${v}"`], ['../../shell/fonts/fonts.css"', `../../shell/fonts/fonts.css?v=${v}"`], ['../../shell/ui-kit.css"', `../../shell/ui-kit.css?v=${v}"`]]);
+  ['./css/styles.css"', `./css/styles.css?v=${v}"`], ['../../shell/fonts/fonts.css"', `../../shell/fonts/fonts.css?v=${v}"`], ['../../shell/ui-kit.css"', `../../shell/ui-kit.css?v=${v}"`], ['../../shell/compat.js"', `../../shell/compat.js?v=${v}"`]]);
 { // khi-dong: CSS is inlined by its build.mjs, which already stamps app.js?v=<time>; re-stamp with the release version
   const f = path.join(out, 'apps/khi-dong/index.html'); let t = fs.readFileSync(f, 'utf8');
   const re = /<script src="app\.js\?v=[^"]*" defer><\/script>/;

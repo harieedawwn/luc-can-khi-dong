@@ -42,7 +42,7 @@ function guessTier() {
 
 function fatal(msg) {
   const d = document.createElement('div');
-  d.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0E1621;color:#F4F1EA;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;z-index:9999';
+  d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0E1621;color:#F4F1EA;font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;z-index:9999';
   d.textContent = msg; document.body.appendChild(d);
 }
 
@@ -66,16 +66,33 @@ function embedHooks(scene, quality) {
     quality.set(0);                                         // giữ DPR >= 0,95; bộ điều chỉnh FPS chạy lại từ bậc đầu
   };
   addEventListener('message', (e) => {
-    if (e.origin !== location.origin || e.source !== parent) return;
+    if (e.source !== parent) return;
     const d = e.data; if (!d || typeof d.lcd !== 'string') return;
     if (d.lcd === 'hide') setHidden(true);
     else if (d.lcd === 'show') setHidden(false);
     else if (d.lcd === 'tier') applyTier(d.tier);
   });
-  try { parent.postMessage({ lcd: 'ready', app: 'khi-dong' }, location.origin); } catch (e) {}
+  try { parent.postMessage({ lcd: 'ready', app: 'khi-dong' }, '*'); } catch (e) {}
+}
+
+/* Không có WebGL 2: hiện thẻ giải thích thay vì treo; vẫn báo `ready` để shell không báo «tải chậm». */
+function noWebgl2() {
+  if (parent !== window) { try { parent.postMessage({ lcd: 'ready', app: 'khi-dong' }, '*'); } catch (e) { /* bỏ qua */ } }
+  const d = document.createElement('div'); d.id = 'noGl'; d.setAttribute('role', 'alert');
+  d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:#EEF4FA;color:#14202B;font:500 16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;text-align:center;z-index:9999';
+  const p = document.createElement('p'); p.style.cssText = 'margin:0;max-width:32em';
+  p.textContent = 'Trình duyệt này chưa hỗ trợ đồ họa 3D (WebGL 2). Mở bằng Chrome hoặc Safari: bấm ⋯ rồi «Mở bằng trình duyệt».';
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Quay lại tab Lực cản';
+  b.style.cssText = 'min-height:44px;padding:0 20px;border:0;border-radius:12px;background:#0B5ED7;color:#fff;font:700 15px "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer';
+  b.onclick = () => { if (parent !== window) { try { parent.postMessage({ lcd: 'goto', app: 'luc-can' }, '*'); } catch (e) { /* bỏ qua */ } } else location.href = '../luc-can/index.html'; };
+  d.append(p, b); document.body.appendChild(d);
+}
+function hasWebgl2() {
+  try { return !!document.createElement('canvas').getContext('webgl2'); } catch (e) { return false; }
 }
 
 async function boot() {
+  if (!hasWebgl2()) { noWebgl2(); return; }
   /* ------------------------------------------------------------ scene, ctx */
   state.set({ tier: guessTier() });
   let scene;
@@ -187,7 +204,7 @@ async function boot() {
   let lastSA = NaN, lastSM = NaN, lastFlow = '', lastBl = '', lastWake = '', lastHeat = '', lastWindU = NaN, lastSound = null;
 
   function tick(dt, raw) {
-    if (raw !== undefined) { quality.update(raw); if (window.Boot && window.Boot.beat) window.Boot.beat(); }
+    if (raw !== undefined) { quality.update(raw); if (window.Boot && window.Boot.beat) window.Boot.beat(); if (window.__lcdBeat) window.__lcdBeat(); }
     if (!active) return;
     clock += dt;
     const s = state.get(), env = s.env;

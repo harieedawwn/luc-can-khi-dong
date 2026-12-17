@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-17T03:25:53Z
+Status: PARTIAL — Phần 1 (Do 1–7) xong; còn Phần 2 (UI điện thoại nhỏ gọn, mục 1–7) + contact sheet
 Needs: —
 Touches: index.html, shell/shell.js, shell/shell.css, apps/luc-can/css/styles.css, apps/luc-can/index.html, apps/luc-can/js/main.js (error/heartbeat hook only), apps/khi-dong/index.html, apps/khi-dong/src/main.js (error/heartbeat hook only), apps/khi-dong/src/ui/*.js (replace modern DOM APIs only), apps/khi-dong/build.mjs, tools/release.mjs, test/**
 Model: Sonnet 5.5 · medium — compat + phone UI, both checkable by script
@@ -35,3 +35,6 @@ The teacher opens the link inside **Zalo** and the app "stands still". We cannot
 - [ ] Drawers: closed by default; open/close by pill, by tapping the stage and by Esc; width ≤ 42 % of viewport.
 - [ ] Contact sheets: luc-can mode 1 + mode 2, khi-dong library + builder, drawers open/closed, at 667×375 and 844×390; desktop imgdiff = 0.
 ## Log
+- 2026-12-17 (P14 phần 1): thêm `shell/compat.js` (polyfill ES5, `.inapp`, `--vh100`, băng lỗi «Sao chép lỗi», `__lcdBeat`), nạp đầu ở shell + 2 app. Build `es2017/chrome64/safari12`, `node --check` bundle OK. `inset:` → top/right/bottom/left; tokens ui-kit có dòng giá trị cố định trước dòng clamp/min (WebView cũ bỏ dòng lỗi). postMessage dùng '*' + kiểm `e.source`. Watchdog 8 s + «Thử lại»; beat 2 s/ngưỡng 6 s; thẻ «Bắt đầu · Toàn màn hình» (phone coarse <600, 1 lần/phiên); focus-mode 28 px còn tên trường; Zalo: bỏ Fullscreen API/orientation lock/backdrop-filter, reload dùng `#v=`. khi-dong: kiểm WebGL2 trước boot → thẻ + nút «Quay lại tab Lực cản» (tin mới `{lcd:'goto',app}` và `{lcd:'beat'}` — chưa ghi vào notes.md#protocol).
+- Kiểm bằng Playwright (script tạm): Zalo UA Android/Chrome74 + iPhone, 667×375 & 844×390: 2 tab boot, ready, beat, 0 lỗi, thẻ bắt đầu hiện/đóng, tên trường 1 dòng không bị che; WebGL null → thẻ + goto OK; chặn app.js → chữ chậm + «Thử lại»; ném lỗi → băng. `npm test` 39+2 pass. `ui-shell.spec` có 1 FAIL «khi-dong nhận tier=low» — có sẵn từ trước (không đổi khi stash).
+- CÒN LẠI (Phần 2): header 36 px + token điện thoại, drawers đóng mặc định, HUD mini, nút play nổi, pill «Điều khiển/Số liệu/?», tile 2 cột, chip cuộn ngang, imgdiff desktop = 0, contact sheet. Cần đụng `apps/khi-dong/src/styles.css`+`ui/*` (ngoài Touches ghi trong phase — xác nhận trước) và `shell/ui-kit.css` phone block. Chưa grep xong `?.`/`??` (esbuild đã hạ cấp); thêm `tests` cho compat nếu muốn.
