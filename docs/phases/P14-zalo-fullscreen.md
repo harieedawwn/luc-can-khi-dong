@@ -1,4 +1,4 @@
-Status: PARTIAL — Phần 1 (Do 1–7) xong; còn Phần 2 (UI điện thoại nhỏ gọn, mục 1–7) + contact sheet
+Status: CLAIMED 04:29Z 2026-12-17 (phần 2)
 Needs: —
 Touches: index.html, shell/shell.js, shell/shell.css, apps/luc-can/css/styles.css, apps/luc-can/index.html, apps/luc-can/js/main.js (error/heartbeat hook only), apps/khi-dong/index.html, apps/khi-dong/src/main.js (error/heartbeat hook only), apps/khi-dong/src/ui/*.js (replace modern DOM APIs only), apps/khi-dong/build.mjs, tools/release.mjs, test/**
 Model: Sonnet 5.5 · medium — compat + phone UI, both checkable by script
