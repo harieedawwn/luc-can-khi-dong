@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 08:45Z
 Needs: P14
 Touches: apps/khi-dong/src/geom/library.js (CHỈ hệ số tỉ lệ `s` + chuỗi `note`, xem notes.md «Round 3»), apps/khi-dong/src/ui/picker.js, apps/khi-dong/src/ui/modelcard.js (nếu có), apps/khi-dong/src/render/scene.js, test/**
 Model: Sonnet 5.5 · low — chỉnh số + một dải UI nhỏ, kiểm bằng script
