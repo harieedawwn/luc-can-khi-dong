@@ -139,7 +139,7 @@ function capsule() { // kiểu Apollo, 1:8; tấm chắn nhiệt cầu lồi hư
 }
 
 /* ---- máy bay */
-function airliner() { // kiểu A320, 1:30: mũi vuốt thấp, kính buồng lái, hàng cửa sổ, cánh xuôi gắn thấp, 2 động cơ, đuôi chữ thập
+function airliner() { // kiểu A320, 1:20: mũi vuốt thấp, kính buồng lái, hàng cửa sổ, cánh xuôi gắn thấp, 2 động cơ, đuôi chữ thập
   const R = 2.07, L = 37.6;
   const fuse = sample(0, L, 56, x => {
     let top, bot;
@@ -147,7 +147,7 @@ function airliner() { // kiểu A320, 1:30: mũi vuốt thấp, kính buồng l�
     if (x < 27) return [R, -R, 2 * R];
     const u = (x - 27) / (L - 27), r = R * (1 - 0.93 * Math.pow(u, 1.6)), yc = 0.95 * Math.pow(u, 1.8); return [yc + r, yc - r, 2 * r];
   });
-  return plane({ s: 1 / 30, L, fuse, palette: { 0: 0xEEEFF0, 1: 0xB4B9BF, 7: 0x1D3F73 },
+  return plane({ s: 1 / 20, L, fuse, palette: { 0: 0xEEEFF0, 1: 0xB4B9BF, 7: 0x1D3F73 },
     toneFn: (x, y, nx, ny, nz, F) => (ny < -0.45 && x > F.X(6) && x < F.X(30) ? 1 : 0),
     wing: { x: 13.0, y: -1.15, span: 35.8, cr: 6.3, ct: 1.6, sweep: 27, dih: 5, profile: '2412', tc: 0.12 },
     fans: [5.8, -5.8].map((z, i) => ({ id: 'engine_' + (i ? 'L' : 'R'), x: 10.6, y: -2.0, z, k: 0.95, tone: 0 })),
@@ -207,8 +207,8 @@ function planeProp() { // kiểu Cessna 172, 1:8: cánh cao, mũi có chóp quay
 }
 
 /* ---- trực thăng */
-function heli() { // kiểu Bell 206, 1:8: cabin kính, đuôi dài, rotor 4 cánh, rotor đuôi, càng trượt bằng ống
-  const s = 1 / 8, F = frame(s, -4.7, -1.45, 9.5), P = [];
+function heli() { // kiểu Bell 206, 1:7: cabin kính, đuôi dài, rotor 4 cánh, rotor đuôi, càng trượt bằng ống
+  const s = 1 / 7, F = frame(s, -4.7, -1.45, 9.5), P = [];
   const cabin = [[0, 1.15, 1.15, 0], [0.12, 1.55, 0.7, 0.7], [0.45, 1.95, 0.55, 1.15], [1.2, 2.15, 0.5, 1.38], [2.4, 2.2, 0.55, 1.42], [3.3, 2.1, 0.7, 1.2], [4.2, 1.85, 1.0, 0.7], [4.8, 1.62, 1.25, 0.34]];
   const hull = solid(F, cabin, { id: 'cabin', role: 'body', n: 2.6, toneFn: (x, y, z, nx, ny) => ((y / s - 1.45 > 1.25 - 1.45 + 0.05 && y / s - 1.45 < 1.55 - 1.45) ? 7 : 0) }); P.push(hull);
   P.push(solid(F, [[4.1, 1.78, 1.15, 0.6], [5.5, 1.72, 1.3, 0.4], [7.5, 1.7, 1.4, 0.26], [9.3, 1.68, 1.45, 0.2]], { id: 'boom', role: 'tail', n: 2 }));
@@ -234,8 +234,8 @@ function heli() { // kiểu Bell 206, 1:8: cabin kính, đuôi dài, rotor 4 cá
 const spanWing = (profile, tc, hex) => () => { const P = [make('wing', { id: 'wing', profile, tc, spanning: true, rootChord: 0.5, tipChord: 0.5, rootLE: [-0.25, 0, 0], ref: 0.5, tone: 0 })]; P.palette = { 0: hex }; return P; };
 
 /* ---- xe đua */
-function raceF1() { // 1:4, bánh hở: thân + sidepod một khối hull, halo, cánh trước 3 tầng, cánh sau 2 tầng + cánh dầm
-  const F = frame(0.25, -2.75, -0.56, 5.5), F2 = frame(0.25, -2.75 + 0.2, -0.56, 5.5), P = [], LH = 5.15;
+function raceF1() { // 1:5.5, bánh hở: thân + sidepod một khối hull, halo, cánh trước 3 tầng, cánh sau 2 tầng + cánh dầm
+  const F = frame(0.18, -2.75, -0.56, 5.5), F2 = frame(0.18, -2.75 + 0.2, -0.56, 5.5), P = [], LH = 5.15;
   const tf = (x, y, z, nx, ny, nz) => (x < 0.42 ? 7 : (y < 0.1 ? 2 : 0));
   const hull = carHull(F2, { id: 'body', L: LH, endF: 0.16, endR: 0.12, ledge: 0.3, tumble: 0.12, tuck: 0.05, roofR: 0.1, gh0: 0.12, gh1: 0.3, hoodR: 0.06, n: 100, toneFn: tf,
     top: [[0, 0.22], [0.5, 0.3], [1.0, 0.4], [1.4, 0.5], [1.7, 0.52], [2.2, 0.62], [2.45, 0.9], [2.9, 1.0], [3.6, 0.96], [4.2, 0.78], [4.7, 0.58], [5.15, 0.46]],
@@ -275,7 +275,7 @@ function raceF1() { // 1:4, bánh hở: thân + sidepod một khối hull, halo,
 /* ---- xe con: thân hull (đường nóc, vai, đáy, nửa bề rộng), vòm bánh, kính, đèn, gương */
 const trimLow = (xf, xr, hi, lo) => x => lo + (hi - lo) * Math.max(sstep((xf - x) / 0.45), sstep((x - xr) / 0.45));
 function sedanLike(o) {
-  const F = frame(0.25, -o.L / 2, -o.H / 2, o.L, o.k ?? 0.88), P = [];
+  const F = frame(0.2, -o.L / 2, -o.H / 2, o.L, o.k ?? 0.88), P = [];
   const arches = [{ x: o.xf, y: o.R, R: o.Ra }, { x: o.xr, y: o.R, R: o.Ra }], zi = o.zi ?? 0.62, trim = trimLow(0.4, o.L - 0.4, o.trimHi ?? 0.46, o.trimLo ?? 0.27);
   const tf = archTone(arches, zi, trim);
   const hull = carHull(F, { L: o.L, top: o.top, belt: o.belt, floor: o.floor, half: o.half, arches, zi, ledge: o.ledge, tumble: o.tumble, tuck: o.tuck, endF: o.endF, endR: o.endR, n: o.n ?? 96, toneFn: tf });
@@ -293,8 +293,8 @@ function sedanLike(o) {
   if (o.rails) for (const sz of [-1, 1]) P.push(tube(F, { id: 'rail_' + (sz < 0 ? 'L' : 'R'), path: o.rails.map(q => [q[0], q[1], sz * q[2]]), r: 0.017, tone: 6, sides: 8 }));
   P.palette = o.palette; return P;
 }
-function raceProto() { // 1:4, thân kín kiểu nguyên mẫu Le Mans: buồng lái kính, vây lưng, cánh sau
-  const F = frame(0.25, -4.75 / 2, -1.2 / 2, 4.75, 0.9), P = [];
+function raceProto() { // 1:5, thân kín kiểu nguyên mẫu Le Mans: buồng lái kính, vây lưng, cánh sau
+  const F = frame(0.2, -4.75 / 2, -1.2 / 2, 4.75, 0.9), P = [];
   const arches = [{ x: 1.0, y: 0.35, R: 0.43 }, { x: 3.75, y: 0.35, R: 0.43 }], zi = 0.7, tf = archTone(arches, zi, trimLow(0.4, 4.35, 0.3, 0.16));
   const hull = carHull(F, { L: 4.75, endF: 0.28, endR: 0.2, arches, zi, ledge: 0.2, tumble: 0.32, tuck: 0.03, roofR: 0.12, gh0: 0.12, gh1: 0.3, n: 130, toneFn: tf,
     top: [[0, 0.34], [0.4, 0.42], [1.0, 0.58], [1.5, 0.66], [1.95, 0.86], [2.35, 1.04], [2.85, 1.1], [3.3, 1.02], [3.8, 0.86], [4.3, 0.8], [4.75, 0.72]],
@@ -315,7 +315,7 @@ function raceProto() { // 1:4, thân kín kiểu nguyên mẫu Le Mans: buồng 
 }
 
 /* ---- xe con */
-function carSedan() { // 1:4, ba khoang
+function carSedan() { // 1:5, ba khoang
   return sedanLike({ L: 4.85, H: 1.5, xf: 1.0, xr: 3.85, R: 0.33, Ra: 0.38, ww: 0.225, track: 0.78,
     top: [[0, 0.8], [0.3, 0.85], [0.8, 0.92], [1.25, 0.98], [1.5, 1.12], [1.85, 1.33], [2.15, 1.42], [2.6, 1.455], [3.1, 1.45], [3.5, 1.4], [3.85, 1.28], [4.1, 1.08], [4.3, 1.02], [4.6, 1.02], [4.85, 0.98]],
     belt: [[0, 0.74], [0.6, 0.82], [1.2, 0.92], [2.0, 0.97], [3.0, 0.99], [4.0, 1.0], [4.5, 1.0], [4.85, 0.95]],
@@ -327,7 +327,7 @@ function carSedan() { // 1:4, ba khoang
     lamps: [[[0.64, 0.44], [0.64, 0.82], [0.73, 0.8], [0.74, 0.5]]], tails: [[[0.86, 0.52], [0.86, 0.86], [0.97, 0.84], [0.97, 0.55]]], grilles: [[[0.5, -0.36], [0.5, 0.36], [0.62, 0.32], [0.62, -0.32]], [[0.33, -0.5], [0.33, 0.5], [0.43, 0.46], [0.43, -0.46]]],
     mirrors: [{ x: 2.0, y: 1.03, z: 0.99 }], palette: { 0: 0x34475E, 1: 0xB5BAC0 } });
 }
-function carSuv() { // 1:4, cao hơn, đuôi thẳng đứng, gầm cao, giá nóc
+function carSuv() { // 1:5, cao hơn, đuôi thẳng đứng, gầm cao, giá nóc
   return sedanLike({ L: 4.75, H: 1.77, k: 0.9, xf: 1.05, xr: 3.75, R: 0.37, Ra: 0.43, ww: 0.245, track: 0.83, ledge: 0.15, tumble: 0.2, trimHi: 0.62, trimLo: 0.36, zi: 0.66,
     top: [[0, 0.98], [0.4, 1.05], [1.0, 1.12], [1.6, 1.17], [2.0, 1.45], [2.4, 1.72], [2.8, 1.77], [4.25, 1.77], [4.55, 1.7], [4.68, 1.4], [4.75, 1.12]],
     belt: [[0, 0.92], [1.0, 1.08], [2.0, 1.12], [4.2, 1.14], [4.75, 1.1]],
@@ -339,9 +339,9 @@ function carSuv() { // 1:4, cao hơn, đuôi thẳng đứng, gầm cao, giá n�
     mirrors: [{ x: 2.05, y: 1.22, z: 1.04 }], rails: [[2.3, 1.82, 0.56], [3.3, 1.82, 0.56], [4.3, 1.82, 0.56]], palette: { 0: 0x45594A, 1: 0xB5BAC0 } });
 }
 
-/* ---- xe tải (1:7): cabin hull đầu bằng + thùng + khung gầm + bánh đôi */
+/* ---- xe tải (1:6): cabin hull đầu bằng + thùng + khung gầm + bánh đôi */
 function truck(o) {
-  const F = frame(1 / 7, -3.8, -1.75, 7.6, 1), P = [], CL = 2.1;
+  const F = frame(1 / 6, -3.8, -1.75, 7.6, 1), P = [], CL = 2.1;
   const arches = [{ x: 1.0, y: 0.5, R: 0.57 }], zi = 0.8, tf = archTone(arches, zi, x => 0.62 + 0.0 * x);
   const cab = carHull(F, { id: 'cab', L: CL, endF: 0.14, endR: 0.05, arches, zi, ledge: 0.03, tumble: 0.05, tuck: 0.02, roofR: 0.12, gh0: 0.08, gh1: 0.3, hoodR: 0.1, n: 64, toneFn: tf,
     top: [[0, 1.8], [0.05, 2.2], [0.12, 2.7], [0.25, 3.0], [0.5, 3.1], [2.1, 3.12]], belt: [[0, 1.72], [2.1, 1.78]], floor: [[0, 0.56], [2.1, 0.62]], half: [[0, 1.12], [0.14, 1.22], [2.1, 1.25]] });
@@ -381,20 +381,20 @@ export const LIBRARY = [
   { id: 'rocket_sounding', group: 'rocket', name: 'Tên lửa thám không', note: 'Mô hình tỉ lệ 1:5', build: rocketSounding },
   { id: 'rocket_launcher', group: 'rocket', name: 'Tên lửa đẩy hai tầng', note: 'Mô hình tỉ lệ 1:40', build: rocketLauncher },
   { id: 'capsule', group: 'rocket', name: 'Khoang tàu vũ trụ', note: 'Mô hình tỉ lệ 1:8, tấm chắn nhiệt hướng vào gió', build: capsule },
-  { id: 'plane_airliner', group: 'plane', name: 'Máy bay chở khách', note: 'Mô hình tỉ lệ 1:30', build: airliner },
+  { id: 'plane_airliner', group: 'plane', name: 'Máy bay chở khách', note: 'Mô hình tỉ lệ 1:20', build: airliner },
   { id: 'plane_fighter', group: 'plane', name: 'Tiêm kích cánh tam giác', note: 'Mô hình tỉ lệ 1:12', build: planeFighter },
   { id: 'plane_glider', group: 'plane', name: 'Tàu lượn', note: 'Mô hình tỉ lệ 1:10', build: planeGlider },
   { id: 'plane_prop', group: 'plane', name: 'Máy bay cánh quạt', note: 'Mô hình tỉ lệ 1:8', build: planeProp },
-  { id: 'heli', group: 'heli', name: 'Trực thăng', note: 'Mô hình tỉ lệ 1:8, rotor không tạo nhiễu dòng', build: heli },
+  { id: 'heli', group: 'heli', name: 'Trực thăng', note: 'Mô hình tỉ lệ 1:7, rotor không tạo nhiễu dòng', build: heli },
   { id: 'wing_0012', group: 'wing', name: 'Cánh đối xứng NACA 0012', note: 'Mặt cắt 2D, dây cung 0,5 m, chạy hết ống', build: spanWing('0012', 0.12, 0xB9C0C8) },
   { id: 'wing_2412', group: 'wing', name: 'Cánh khum NACA 2412', note: 'Mặt cắt 2D, dây cung 0,5 m, chạy hết ống', build: spanWing('2412', 0.12, 0x9DB4C8) },
   { id: 'wing_wedge', group: 'wing', name: 'Cánh mỏng siêu âm', note: 'Mặt cắt 2D hình thoi, dây cung 0,5 m', build: spanWing('wedge', 0.06, 0x8F959C) },
-  { id: 'race_f1', group: 'race', name: 'Xe đua bánh hở', note: 'Mô hình tỉ lệ 1:4', build: raceF1 },
-  { id: 'race_proto', group: 'race', name: 'Xe đua thể thao', note: 'Mô hình tỉ lệ 1:4', build: raceProto },
-  { id: 'car_sedan', group: 'car', name: 'Xe con sedan', note: 'Mô hình tỉ lệ 1:4', build: carSedan },
-  { id: 'car_suv', group: 'car', name: 'Xe SUV', note: 'Mô hình tỉ lệ 1:4', build: carSuv },
-  { id: 'truck_box', group: 'truck', name: 'Xe tải thùng', note: 'Mô hình tỉ lệ 1:7', build: truckBox },
-  { id: 'truck_fairing', group: 'truck', name: 'Xe tải có ốp gió', note: 'Mô hình tỉ lệ 1:7, ốp gió trên nóc cabin', build: truckFairing },
+  { id: 'race_f1', group: 'race', name: 'Xe đua bánh hở', note: 'Mô hình tỉ lệ 1:5', build: raceF1 },
+  { id: 'race_proto', group: 'race', name: 'Xe đua thể thao', note: 'Mô hình tỉ lệ 1:5', build: raceProto },
+  { id: 'car_sedan', group: 'car', name: 'Xe con sedan', note: 'Mô hình tỉ lệ 1:5', build: carSedan },
+  { id: 'car_suv', group: 'car', name: 'Xe SUV', note: 'Mô hình tỉ lệ 1:5', build: carSuv },
+  { id: 'truck_box', group: 'truck', name: 'Xe tải thùng', note: 'Mô hình tỉ lệ 1:6', build: truckBox },
+  { id: 'truck_fairing', group: 'truck', name: 'Xe tải có ốp gió', note: 'Mô hình tỉ lệ 1:6, ốp gió trên nóc cabin', build: truckFairing },
   { id: 'sphere', group: 'shape', name: 'Hình cầu', note: 'Đường kính 0,30 m', build: shape('sphere', { ref: 0.3, p: { id: 'sphere', D: 0.3 } }, 0x7F97AE) },
   { id: 'cylinder', group: 'shape', name: 'Hình trụ', note: 'Đường kính 0,12 m, chạy hết ống', build: shape('cylinder', { ref: 0.12, p: { id: 'cylinder', D: 0.12 } }, 0xA5ABB2) },
   { id: 'plate', group: 'shape', name: 'Tấm phẳng', note: '0,40 × 0,40 × 0,012 m, đặt vuông góc dòng khí', build: shape('plate', { ref: 0.4, p: { id: 'plate', size: [0.012, 0.4, 0.4] } }, 0xC2B49A) },

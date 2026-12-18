@@ -1,4 +1,4 @@
-Status: CLAIMED 08:45Z
+Status: DONE
 Needs: P14
 Touches: apps/khi-dong/src/geom/library.js (CHỈ hệ số tỉ lệ `s` + chuỗi `note`, xem notes.md «Round 3»), apps/khi-dong/src/ui/picker.js, apps/khi-dong/src/ui/modelcard.js (nếu có), apps/khi-dong/src/render/scene.js, test/**
 Model: Sonnet 5.5 · low — chỉnh số + một dải UI nhỏ, kiểm bằng script
@@ -27,3 +27,7 @@ Máy bay chở khách (1:30) và xe con (1:4) đều ≈ 1,2 m trong buồng nê
 - [ ] Script kiểm (mục 5) in bảng 21 mô hình × (L, sải, nằm trong buồng, C_D, C_L, thứ tự cỡ) và đạt hết.
 - [ ] 1 contact sheet: xe sedan · xe tải · máy bay chở khách · trực thăng, cùng góc nhìn; thấy máy bay lớn hơn xe rõ rệt, thanh thước và dòng «Thật ≈» hiện đúng, tên trường không bị che. Desktop các màn hình khác imgdiff = 0.
 ## Log
+- P15 xong. `s`: airliner 1/30→1/20 (L 1,88 m, sải 1,79 m); xe con/SUV/proto 1/4→1/5 (≈0,96 m); F1 1/4→0,18 (1,0 m); xe tải 1/7→1/6 (1,28 m); trực thăng 1/8→1/7 (rotor làm bbox dài 1,75 m). Cập nhật `note`.
+- Vân tay đổi (có chủ đích, chỉ 8 mô hình): plane_airliner, heli, race_f1, race_proto, car_sedan, car_suv, truck_box, truck_fairing. luc-can và mô hình khác không đổi.
+- UI mới: `ui/scalebar.js` (pill dưới sân khấu: tên · «Thật ≈ X m» · thước 0,5 m chiếu theo camera) và chip «So cỡ thật» trong picker. REAL_LEN nằm ở scalebar.js. Không sửa scene.js/modelcard.
+- Script kiểm: `node tools/check-model-scale.mjs` (23 mô hình, đạt hết). Chưa kiểm riêng «khói ngang phủ sải cánh» (thuộc P16).

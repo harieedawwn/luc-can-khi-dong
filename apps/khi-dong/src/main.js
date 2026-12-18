@@ -14,6 +14,7 @@ import * as catalogM from './geom/catalog.js';
 import * as libraryM from './geom/library.js';
 import * as shellM from './ui/shell.js';
 import * as pickerM from './ui/picker.js';
+import * as scalebarM from './ui/scalebar.js';
 import * as builderM from './ui/builder.js';
 import * as controlsM from './ui/controls.js';
 import * as readoutsM from './ui/readouts.js';
@@ -182,6 +183,7 @@ async function boot() {
   await initMod('readouts', readoutsM);
   await initMod('charts', chartsM);
   await initMod('picker', pickerM);
+  await initMod('scalebar', scalebarM);
   await initMod('builder', builderM);
   const renderMods = [];
   for (const [n, m] of [['smoke', smokeM], ['vectors', vectorsM], ['hstream', hstreamM]]) { const h = await initMod(n, m); if (h && typeof h.update === 'function') renderMods.push(h); if (n === 'hstream') ctx.hstream = h; }
