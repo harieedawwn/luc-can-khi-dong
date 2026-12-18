@@ -1,4 +1,4 @@
-Status: TODO
+Status: CLAIMED 2026-12-18T14:05:43Z
 Needs: P14
 Touches: apps/khi-dong/src/render/hstream.js (thay thế/xoá), apps/khi-dong/src/render/smoke.js (chỉ thêm lớp ngoài, không đổi thuật toán đang chạy), apps/khi-dong/src/ui/controls.js, apps/khi-dong/src/state.js, apps/khi-dong/src/main.js, test/**
 Model: Sonnet 5.5 · medium — nhưng bước 1 là điều tra; nếu bế tắc, dừng và báo (đừng tự nâng lên Opus)
