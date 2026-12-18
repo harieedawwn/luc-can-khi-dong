@@ -10,11 +10,12 @@ const AIRS = [{ value: 'ground', label: 'Ở mặt đất' }, { value: 'high', l
 const FLOWS = [{ value: 'smoke', label: 'Khói' }, { value: 'vectors', label: 'Mũi tên gió' }, { value: 'off', label: 'Tắt' }];
 const COLORS = [['white', 'Trắng'], ['red', 'Đỏ'], ['blue', 'Xanh'], ['orange', 'Cam'], ['multi', 'Đa sắc']];
 const HEX = { white: '#EDEBE6', red: '#D23A2E', blue: '#2F6FD0', orange: '#E8862A' };
+const SMOKES = [{ value: 'side', label: 'Dọc' }, { value: 'top', label: 'Ngang' }, { value: 'off', label: 'Tắt' }];
 const RAKES = [{ value: 'plane', label: 'Mặt phẳng' }, { value: 'grid', label: 'Lưới 3D' }];
 const CAMS2 = [{ value: 'close', label: 'Cận cảnh' }, { value: 'wake', label: 'Phía sau' }];
 const RATES = [{ value: '0.25', label: '0,25×' }, { value: '0.5', label: '0,5×' }, { value: '1', label: '1×' }];
-const TUNE_DEFAULT = { flow: 'smoke', smokeColor: 'white', density: 0.7, lines: 24, smokeSpread: 1, rake: 'plane', arrowScale: 1 };
-const SAVED_VIEW = ['hStream', 'smokeColor', 'density', 'smokeSpread', 'lines', 'rake', 'arrowScale'];
+const TUNE_DEFAULT = { flow: 'smoke', smoke: 'side', smokeColor: 'white', density: 0.7, lines: 24, smokeSpread: 1, rake: 'plane', arrowScale: 1 };
+const SAVED_VIEW = ['smoke', 'smokeColor', 'density', 'smokeSpread', 'lines', 'rake', 'arrowScale'];
 const STORE_KEY = 'khidong.tuychinh.v1';
 const SOUND = [{ value: 'on', label: 'Bật' }, { value: 'off', label: 'Tắt' }];
 const HIGH_H = 5000;     // «Trên cao»: 5 km (không khí loãng hơn nên lực nhỏ hơn)
@@ -33,7 +34,7 @@ export function init(ctx) {
     } catch (e) { /* âm thanh không được làm hỏng điều khiển */ }
   };
   const setView = patch => state.set({ view: { ...state.get().view, ...patch } });
-  const setCamera = v => { state.set({ camera: v }); if (v === 'top' && !state.get().view.hStream) setView({ hStream: true }); try { scene && scene.setCamera && scene.setCamera(v); } catch (e) { /* ignore */ } };
+  const setCamera = v => { state.set({ camera: v }); try { scene && scene.setCamera && scene.setCamera(v); } catch (e) { /* ignore */ } };
 
   /* ---------- hai thanh trượt ---------- */
   let selfU = false, selfA = false;
@@ -57,8 +58,7 @@ export function init(ctx) {
   aSl.input.addEventListener('pointerdown', () => { kbAlpha = false; });
 
   /* ---------- Hiển thị ---------- */
-  const cSmoke = chip('Dòng khói', on => { play('toggle'); setView({ flow: on ? 'smoke' : 'off' }); });
-  const cHStream = chip('Khói ngang', on => { play('toggle'); setView({ hStream: on }); });
+  const smokeSeg = seg({ class: 'kd-seg--tight', label: 'Khói', items: SMOKES, onChange: v => { play('toggle'); setView(v === 'off' ? { smoke: 'off', flow: 'off' } : { smoke: v, flow: 'smoke' }); if (v === 'top') setCamera('top'); } });
   const cColor = chip('Màu tốc độ', on => { play('toggle'); setView({ colorBy: on ? 'speed' : 'none' }); });
   const cForce = chip('Vectơ lực', on => { play('toggle'); setView({ forces: on }); });
   const heatSeg = seg({ class: 'kd-seg--tight', label: 'Bản đồ thân', items: HEATMAPS, onChange: v => { play('toggle'); setView({ heatmap: v }); } });
@@ -82,7 +82,7 @@ export function init(ctx) {
   ]);
 
   /* ---------- Tuỳ chỉnh ---------- */
-  const flowSeg = seg({ class: 'kd-seg--tight', label: 'Kiểu dòng khí', items: FLOWS, onChange: v => { play('toggle'); setView({ flow: v }); } });
+  const flowSeg = seg({ class: 'kd-seg--tight', label: 'Kiểu dòng khí', items: FLOWS, onChange: v => { play('toggle'); setView(v === 'smoke' && state.get().view.smoke === 'off' ? { flow: v, smoke: 'side' } : { flow: v }); } });
   const swBtns = COLORS.map(([v, name]) => {
     const b = el('button', { type: 'button', class: 'kit-swatch' + (v === 'multi' ? ' kit-swatch--multi' : ''), title: name, 'aria-label': name, 'aria-pressed': 'false', style: HEX[v] ? '--sw:' + HEX[v] : null });
     b.addEventListener('click', () => { play('toggle'); setView({ smokeColor: v }); }); return [v, b];
@@ -114,7 +114,7 @@ export function init(ctx) {
   const sec = (label, ...kids) => el('div', { class: 'kit-sec' }, [label ? el('span', { class: 'kit-sec__label', text: label }) : null, ...kids]);
   dock.append(
     el('div', { class: 'kit-sec', 'data-guide': 'speed' }, [uSl.el, kmh, aSl.el]),
-    sec('Hiển thị', el('div', { class: 'kit-chips' }, [cSmoke, cHStream, cColor, cForce]), el('span', { class: 'kit-sec__label', text: 'Bản đồ thân' }), heatSeg.el),
+    sec('Hiển thị', el('span', { class: 'kit-sec__label', text: 'Khói' }), smokeSeg.el, el('div', { class: 'kit-chips' }, [cColor, cForce]), el('span', { class: 'kit-sec__label', text: 'Bản đồ thân' }), heatSeg.el),
     sec('Góc nhìn', camSeg.el),
     tune,
     more
@@ -132,7 +132,7 @@ export function init(ctx) {
   resetBtn.addEventListener('click', () => {
     play('tap');
     state.set({ U: 20, alphaDeg: 0 });
-    setView({ ...TUNE_DEFAULT, hStream: false, colorBy: 'speed', heatmap: 'off', forces: false, paused: false, rate: 1 });
+    setView({ ...TUNE_DEFAULT, colorBy: 'speed', heatmap: 'off', forces: false, paused: false, rate: 1 });
     setCamera('overview');
   });
   foot.append(pauseMain, resetBtn);
@@ -147,7 +147,7 @@ export function init(ctx) {
   }
   try {
     const d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-    if (d && typeof d === 'object') { const v = {}; for (const k of SAVED_VIEW) if (typeof d[k] === 'number' || typeof d[k] === 'string' || typeof d[k] === 'boolean') v[k] = d[k]; setView(v); }
+    if (d && typeof d === 'object') { const v = {}; if (d.hStream === true && d.smoke === undefined) d.smoke = 'top'; for (const k of SAVED_VIEW) if (typeof d[k] === 'number' || typeof d[k] === 'string' || typeof d[k] === 'boolean') v[k] = d[k]; setView(v); }
   } catch (e) { /* bỏ qua */ }
 
   /* ---------- đồng bộ từ state ---------- */
@@ -159,7 +159,7 @@ export function init(ctx) {
   function syncAlpha() { if (!selfA) aSl.set(state.get().alphaDeg); else aSl.paint(); }
   function syncView() {
     const st = state.get(), v = st.view;
-    cSmoke.set(v.flow === 'smoke'); cHStream.set(!!v.hStream); cColor.set(v.colorBy !== 'none'); cForce.set(!!v.forces);
+    smokeSeg.set(v.flow === 'smoke' ? (v.smoke || 'side') : 'off'); cColor.set(v.colorBy !== 'none'); cForce.set(!!v.forces);
     heatSeg.set(v.heatmap || 'off'); camSeg.set(st.camera);
     airSeg.set(st.env && st.env.h > 0 ? 'high' : 'ground'); soundSeg.set(st.sound === false ? 'off' : 'on');
     flowSeg.set(v.flow); rakeSeg.set(v.rake); cam2Seg.set(st.camera); rateSeg.set(String(v.rate ?? 1));
@@ -169,7 +169,7 @@ export function init(ctx) {
     slDen.set(v.density); slLines.set(v.lines); slSpread.set(v.smokeSpread); slArrow.set(v.arrowScale ?? 1);
     save();
     paintPause(!!v.paused);
-    flowlegend.setVisible((v.flow === 'smoke' || !!v.hStream) && v.colorBy !== 'none');
+    flowlegend.setVisible(v.flow === 'smoke' && v.smoke !== 'off' && v.colorBy !== 'none');
   }
   const offs = [
     state.on('change:U', syncWind), state.on('change:alphaDeg', syncAlpha),

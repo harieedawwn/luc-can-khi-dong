@@ -248,7 +248,8 @@ export function init(ctx) {
   state.on('results', (r) => { if (r && r.Uvis > 0) UV[0] = r.Uvis; });
 
   // ---- laser-sheet dye layer (rake 'plane') ----
-  const plane = flow.plane || null;
+  const sidePlane = flow.plane || null;
+  let plane = sidePlane;                 // the plane drawn now: the side solver, or the top-view one (ctx.topplane) when view.smoke = 'top'
   const noise = noiseTexture();
   const vMat = new THREE.ShaderMaterial({
     vertexShader: VVERT, fragmentShader: VFRAG, transparent: true, depthWrite: false, depthTest: true, side: THREE.FrontSide,
@@ -363,21 +364,33 @@ export function init(ctx) {
     }
     speedTex.needsUpdate = true;
   }
+  // top view: the flat dye sheet lies horizontally (dye v -> world z) at the model's mid-height
+  function placeFlat(isTop) {
+    if (isTop) {
+      const yy = ctx.topplane && ctx.topplane.info ? ctx.topplane.info.yMid : 0;
+      flatSheet.rotation.set(Math.PI / 2, 0, 0); flatSheet.position.set(0.5 * (TUN.x0 + TUN.x1), yy, 0.5 * (TUN.y0 + TUN.y1));
+    } else { flatSheet.rotation.set(0, 0, 0); flatSheet.position.set(0.5 * (TUN.x0 + TUN.x1), 0.5 * (TUN.y0 + TUN.y1), 0); }
+  }
   const VT = new Float64Array(1);        // noise clock (s, slow-motion time; frozen while paused)
   function updateSheet(view, fade, dt) {
+    const tp = ctx.topplane && ctx.topplane.plane && view.smoke === 'top' ? ctx.topplane.plane() : null;
+    const np = tp || sidePlane;
+    if (np !== plane) { plane = np; speedFrame = 0; speedModel = ''; }
+    const isTop = !!tp;
+    if (view.smoke === 'top' && !tp) { sheet.visible = false; flatSheet.visible = false; return; }   // top solver still baking
     plane.setView({ lines: view.lines * (ctx.quality ? ctx.quality.scale : 1), density: view.density });
     const tex = plane.ready() ? dyeTexture() : null;
     if (!tex) { sheet.visible = false; flatSheet.visible = false; return; }
     const colorOn = view.colorBy !== 'none' ? 1 : 0;
     if (colorOn) updateSpeed();
     const qs = ctx.quality ? ctx.quality.scale : 1, sq = view.smokeQ || 'auto';
-    const mode = sq !== 'auto' ? sq : qs <= 0.35 ? 'flat' : state.get().tier === 'high' ? 'high' : 'low';
+    const mode = isTop ? 'flat' : sq !== 'auto' ? sq : qs <= 0.35 ? 'flat' : state.get().tier === 'high' ? 'high' : 'low';
     if (mode === 'flat') {
       const d = dMat.uniforms; d.uDye.value = tex; d.uSpeed.value = speedTex; d.uColorOn.value = colorOn; d.uSize.value.copy(vMat.uniforms.uSize.value);
       col.set(HEX[view.smokeColor] || HEX.white); d.uTint.value.set(col.r, col.g, col.b);
       d.uMulti.value = view.smokeColor === 'multi' ? 1 : 0;
       d.uOpacity.value = fade * (0.5 + 0.5 * view.density); d.uGain.value = 1.15 + 0.5 * view.density;
-      sheet.visible = false; flatSheet.visible = true; return;
+      sheet.visible = false; flatSheet.visible = true; placeFlat(isTop); return;
     }
     flatSheet.visible = false;
     modelWidth();
@@ -615,10 +628,10 @@ export function init(ctx) {
     dt = dt > 0.05 ? 0.05 : dt < 0 ? 0 : dt;
     const st = state.get(), view = st.view;
     if ((st.tier === 'high' ? 'high' : 'low') !== tierName) alloc(st.tier);
-    const target = view.flow === 'smoke' ? 1 : 0, step = dt / FADE_S;
+    const target = view.flow === 'smoke' && view.smoke !== 'off' ? 1 : 0, step = dt / FADE_S;
     const df = target - Z[0]; Z[0] += df > step ? step : df < -step ? -step : df;
     if (Z[0] <= 0.001) { if (mesh.visible) mesh.visible = false; if (sheet.visible) sheet.visible = false; if (flatSheet.visible) flatSheet.visible = false; return; }
-    if (plane && view.rake !== 'grid') {             // laser sheet: the solver's dye field
+    if (plane && (view.rake !== 'grid' || view.smoke === 'top')) {             // laser sheet: the solver's dye field
       if (mesh.visible) { mesh.visible = false; nL = 0; }
       updateSheet(view, Z[0], dt);
       return;

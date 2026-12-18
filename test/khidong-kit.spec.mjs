@@ -122,28 +122,29 @@ for (const [w, h] of [[667, 375], [915, 412], [1366, 768], [1920, 1080]]) {
   ok(`${tag} «Đặt lại tuỳ chỉnh» về mặc định`, chg.reset === 'smoke,white,0.7,24,1,plane,1', chg.reset);
   await page.evaluate(() => { document.querySelector('#dock details').open = false; document.querySelector('.kit-app').dataset.drawer = ''; });
 
-  /* P13: «Khói ngang» */
+  /* P16: «Khói: Dọc · Ngang · Tắt» — đúng một loại khói */
   await openLeft();
   const hs = await page.evaluate(async () => {
     const A = window.__app.ctx, st = A.state, wait = ms => new Promise(r => setTimeout(r, ms));
-    const chip = [...document.querySelectorAll('#dock .kit-chip')].find(c => c.textContent === 'Khói ngang');
-    const r = chip.getBoundingClientRect(), body = document.querySelector('.kit-card--left .kit-card__body').getBoundingClientRect();
-    const out = { visible: r.width > 0 && r.bottom <= body.bottom && r.top >= body.top, off0: st.get().view.hStream };
-    let calls = 0; const orig = A.flow.sample; A.flow.sample = function () { calls++; return orig.apply(this, arguments); };
-    await wait(2000); out.callsOff = calls; calls = 0;
-    chip.click(); await wait(300); out.on = st.get().view.hStream;
-    out.mesh = A.hstream ? A.hstream.mesh.visible : null;
-    chip.click(); await wait(300); out.off = st.get().view.hStream;
-    A.flow.sample = orig;
-    document.querySelector('#dock [aria-label="Góc nhìn"] button[data-value="top"]').click(); await wait(300);
-    out.top = st.get().view.hStream;
+    const segEl = document.querySelector('#dock [aria-label="Khói"]');
+    const btn = v => segEl && segEl.querySelector('button[data-value="' + v + '"]');
+    const sc = A.scene.scene || A.scene.root;
+    const count = () => { let m = 0, t = 0; (sc.root || sc).traverse(o => { if (o.isMesh) m++; }); return m; };
+    const out = { has: !!segEl, def: st.get().view.smoke };
+    btn('top').click(); await wait(400); out.top = st.get().view.smoke; out.cam = st.get().camera;
+    const m0 = count(); const t0 = A.scene.renderer.info.memory.textures;
+    for (let i = 0; i < 20; i++) { btn(i % 2 ? 'side' : 'top').click(); await wait(60); }
+    btn('side').click(); await wait(400);
+    out.dMesh = count() - m0; out.dTex = A.scene.renderer.info.memory.textures - t0;
+    btn('off').click(); await wait(300); out.off = st.get().view.smoke + '/' + st.get().view.flow;
+    btn('side').click(); await wait(300); out.back = st.get().view.smoke + '/' + st.get().view.flow;
     return out;
   });
-  ok(`${tag} chip «Khói ngang» thấy ngay, mặc định tắt`, (phone || hs.visible) && hs.off0 === false, JSON.stringify(hs));
-  ok(`${tag} bật/tắt chip đổi view.hStream`, hs.on === true && hs.off === false, JSON.stringify(hs));
-  ok(`${tag} tắt: không lấy mẫu flow.sample`, hs.callsOff === 0, String(hs.callsOff));
-  ok(`${tag} chọn «Từ trên» bật «Khói ngang»`, hs.top === true, JSON.stringify(hs));
-  await page.evaluate(() => { const st = window.__app.ctx.state; st.set({ view: { ...st.get().view, hStream: false } }); window.__app.ctx.state.set({ camera: 'overview' }); document.querySelector('.kit-app').dataset.drawer = ''; });
+  ok(`${tag} nhóm «Khói» mặc định Dọc`, hs.has && hs.def === 'side', JSON.stringify(hs));
+  ok(`${tag} chọn Ngang → camera «Từ trên»`, hs.top === 'top' && hs.cam === 'top', JSON.stringify(hs));
+  ok(`${tag} đổi Dọc/Ngang 20 lần không rò mesh/texture`, hs.dMesh === 0 && hs.dTex <= 0, JSON.stringify(hs));
+  ok(`${tag} Tắt / Dọc đổi view.smoke`, hs.off === 'off/off' && hs.back === 'side/smoke', JSON.stringify(hs));
+  await page.evaluate(() => { const st = window.__app.ctx.state; st.set({ view: { ...st.get().view, smoke: 'side', flow: 'smoke' } }); window.__app.ctx.state.set({ camera: 'overview' }); document.querySelector('.kit-app').dataset.drawer = ''; });
 
   /* số liệu */
   await page.evaluate(() => { document.querySelector('.kit-app').dataset.drawer = ''; });

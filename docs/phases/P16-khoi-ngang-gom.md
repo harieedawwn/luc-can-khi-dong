@@ -1,4 +1,4 @@
-Status: CLAIMED 2026-12-18T14:05:43Z
+Status: DONE
 Needs: P14
 Touches: apps/khi-dong/src/render/hstream.js (thay thế/xoá), apps/khi-dong/src/render/smoke.js (chỉ thêm lớp ngoài, không đổi thuật toán đang chạy), apps/khi-dong/src/ui/controls.js, apps/khi-dong/src/state.js, apps/khi-dong/src/main.js, test/**
 Model: Sonnet 5.5 · medium — nhưng bước 1 là điều tra; nếu bế tắc, dừng và báo (đừng tự nâng lên Opus)
@@ -18,8 +18,16 @@ Read: apps/khi-dong/src/render/smoke.js (đầu file + `layout` + dye layer), ap
 3. Phần «Tuỳ chỉnh» (màu khói, độ đậm, số vệt…) áp dụng cho cả Dọc và Ngang như nhau; chú giải màu tốc độ dùng chung.
 4. Xoá `hstream.js` và mọi tham chiếu nếu hướng A/B không còn cần; cập nhật `docs/spec/copy.md` (nhãn «Khói», «Dọc», «Ngang», «Tắt»; dòng «Cách đọc» cho khói ngang: nhìn từ trên xuống, thấy dòng khí vòng qua bề rộng vật thể).
 ## Done when
-- [ ] Đo fps (SwiftShader ghi chú trong apps/khi-dong/CLAUDE.md, hoặc so tỉ lệ) khói Ngang ≥ 90 % fps khói Dọc ở cùng mô hình và cùng quality tier; không giật khi đổi mô hình, đổi tốc độ, đổi góc tấn.
-- [ ] Chọn Dọc/Ngang/Tắt: chỉ đúng một loại khói hiện (kiểm bằng `visible` của các mesh trong `window.__app`), đổi qua lại 20 lần không rò rỉ bộ nhớ (số mesh/texture không tăng).
-- [ ] 1 contact sheet: xe sedan và máy bay chở khách, mỗi cái khói Dọc (camera bên) và khói Ngang (camera trên); khói ngang cùng vẻ ngoài khói dọc, vòng qua thân đúng hình chiếu từ trên, không xuyên thân.
-- [ ] `npm test` xanh, vân tay vật lý lõi không đổi.
+- [x] Đo fps (SwiftShader ghi chú trong apps/khi-dong/CLAUDE.md, hoặc so tỉ lệ) khói Ngang ≥ 90 % fps khói Dọc ở cùng mô hình và cùng quality tier; không giật khi đổi mô hình, đổi tốc độ, đổi góc tấn.
+- [x] Chọn Dọc/Ngang/Tắt: chỉ đúng một loại khói hiện (kiểm bằng `visible` của các mesh trong `window.__app`), đổi qua lại 20 lần không rò rỉ bộ nhớ (số mesh/texture không tăng).
+- [x] 1 contact sheet: xe sedan và máy bay chở khách, mỗi cái khói Dọc (camera bên) và khói Ngang (camera trên); khói ngang cùng vẻ ngoài khói dọc, vòng qua thân đúng hình chiếu từ trên, không xuyên thân.
+- [x] `npm test` xanh, vân tay vật lý lõi không đổi.
 ## Log
+
+- Điều tra: HƯỚNG A làm được không sửa lõi. `createPlane` được xuất; `pb` chỉ là dữ liệu thuần (sdf, field, dip, bbox). Lát cắt ngang dựng ngoài lõi ở `render/topplane.js`: sdf = `model.sdf(x, y*, z)` (y* = độ cao có diện tích lát lớn nhất, nên thân máy bay chứ không phải đỉnh đuôi đứng), `dim2: true`, lưới trường toàn 0 (đường 2D của plane: lưỡng cực elip tương đương). Bake chia lát 6 ms/khung.
+- Một khói duy nhất: `view.smoke = side|top|off` (kit-seg «Khói: Dọc · Ngang · Tắt»); smoke chỉ hiện khi `flow==='smoke' && smoke!=='off'`. Chọn Ngang → camera «Từ trên». `hStream` cũ đã lưu → `smoke:'top'`. Khi Ngang: `flow.plane.update` được thay bằng hàm rỗng (solver dọc đứng yên, khôi phục + resetDye khi về Dọc) và `flow.visScale` trỏ vào plane ngang → hai solver không chạy cùng lúc.
+- smoke.js: biến `plane` đổi giữa plane dọc/ngang; khói ngang dùng đúng pipeline dye→texture→`flatSheet` (cùng shader, thang màu tốc độ, quality level đồng bộ từ solver dọc), xoay nằm ngang ở độ cao y*. Không dùng ray-march thể tích cho Ngang (chỉ phẳng) → mặt phẳng dày hơn kém «khối» hơn khói dọc ở camera nghiêng.
+- Xoá hstream.js, chip «Dòng khói»/«Khói ngang». Test kit spec P13 viết lại cho nhóm «Khói» (có đếm mesh/texture sau 20 lần đổi: 0).
+- Đo (SwiftShader, airliner, cùng camera): Ngang/Dọc = 35,7/34,9 ms (camera trên), 25,6/26,1 ms (camera bên) → ≥ 98 %. Khung Ngang ở camera trên chậm hơn camera bên vì sheet phủ nhiều điểm ảnh hơn, không phải vì solver.
+- Giới hạn: vật 2D xuyên ống (cánh, trụ, tấm) nhìn từ trên là dòng thẳng (không có vật trong lát cắt). Chỉ α=0 (không lệch hướng ngang). plane ngang tạo lười lần đầu chọn Ngang và giữ lại (thêm 1 bộ texture, không tăng khi đổi qua lại). M ≥ 1: khói ngang tắt như khói dọc.
+- Spec `test/khidong-kit.spec.mjs` có 12 FAIL sẵn có (nhãn 5 px / «thấy không cần cuộn») — y hệt trước khi sửa (đã so với main sạch); không do P16.

@@ -21,7 +21,7 @@ import * as readoutsM from './ui/readouts.js';
 import * as chartsM from './ui/charts.js';
 import * as smokeM from './render/smoke.js';
 import * as vectorsM from './render/vectors.js';
-import * as hstreamM from './render/hstream.js';
+import * as topplaneM from './render/topplane.js';
 import * as sfxM from './audio/sfx.js';
 import { createScene } from './render/scene.js';
 import * as modelviewM from './render/modelview.js';
@@ -102,8 +102,9 @@ async function boot() {
   state.on('change:tier', () => scene.setTier(state.get().tier));
 
   const flow = flowM.createFlow({ sliceMs: 48 });
+  const gpuFactory = () => createGpuBackend(scene.renderer);
   // mid-plane solver on the scene's WebGL2 context (falls back to the CPU backend when float targets are missing)
-  if (flow.plane) { flow.plane.attachGpu(() => createGpuBackend(scene.renderer), state.get().tier); state.on('change:tier', () => flow.plane.setTier(state.get().tier)); }
+  if (flow.plane) { flow.plane.attachGpu(gpuFactory, state.get().tier); state.on('change:tier', () => flow.plane.setTier(state.get().tier)); }
   // adaptive quality governor (frame time -> DPR, antialias, shadows, environment, glass, solver level, particle / smoke counts); it owns the solver level
   if (flow.plane) flow.plane.setGovernor(false);
   const quality = createQuality({ scene, flow, state, tier: state.get().tier, userTier });
@@ -157,7 +158,7 @@ async function boot() {
 
   const ctx = {
     state, scene, flow, aero: aeroM, atmo: atmoM, aerodata: aerodataM, library: libraryM, catalog: catalogM,
-    assemble: assembleFn, sfx, uvis: 0, quality,
+    assemble: assembleFn, sfx, uvis: 0, quality, gpuFactory,
     getModel: () => (active ? active.model : null),
     evaluateSnapshot(snapshot, U, air) {
       const e = entryFor(snapshot);
@@ -186,7 +187,8 @@ async function boot() {
   await initMod('scalebar', scalebarM);
   await initMod('builder', builderM);
   const renderMods = [];
-  for (const [n, m] of [['smoke', smokeM], ['vectors', vectorsM], ['hstream', hstreamM]]) { const h = await initMod(n, m); if (h && typeof h.update === 'function') renderMods.push(h); if (n === 'hstream') ctx.hstream = h; }
+  ctx.topplane = await initMod('topplane', topplaneM);   // before smoke: smoke reads ctx.topplane
+  for (const [n, m] of [['smoke', smokeM], ['vectors', vectorsM]]) { const h = await initMod(n, m); if (h && typeof h.update === 'function') renderMods.push(h); }
 
   state.on('change:mode', () => scheduleLoad(false));
   state.on('change:modelId', () => scheduleLoad(false));
@@ -227,7 +229,7 @@ async function boot() {
 
     // phát lại dòng khí: 0,25x-1x hoặc tạm dừng (chỉ nhân thời gian của khói / hạt / bộ giải; số đo vẫn là số thật)
     const vw = s.view, rateN = Math.min(1, Math.max(0.25, vw.rate ?? 1)), pdt = vw.paused ? 0 : dt * rateN;
-    if (flowReady) flow.update(res, alpha, Uvis, pdt);
+    if (flowReady) { flow.update(res, alpha, Uvis, pdt); if (ctx.topplane && ctx.topplane.step) ctx.topplane.step(res, Uvis, pdt); }
 
     // surface fields: <= 10 Hz, sooner when alpha / Mach / regime change
     const rg = res.regime || {};
