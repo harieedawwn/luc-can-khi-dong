@@ -68,3 +68,9 @@ Goal: both tabs look and work like ONE product, minimal, readable from the back 
 6. Smoke colour by speed (khi-dong): colour each smoke sample by s = |u| / U∞ with a fixed diverging map slow `--flow-slow` #2B6CB0 (s ≤ 0,5) → `--flow-mid` #E8EEF5 (s = 1) → fast `--flow-fast` #E4572E (s ≥ 1,5). Fixed scale (not auto-normalised) so colours mean the same for every model. Legend bottom-left of the stage («Tốc độ dòng khí so với gió tới · Chậm — Nhanh»). Toggle «Màu tốc độ» default ON. Contract: `smoke.setColorBy('speed'|'none')`, legend module `src/ui/flowlegend.js` exports `mount(stageEl)` and `setVisible(bool)`.
 7. «Cách đọc» (khi-dong; luc-can gets one for the graph): a `kit-pill` top-right of the stage opens a `kit-pop`, hidden by default, closes on outside click / Esc. ≤ 5 short lines, written in `docs/spec/copy.md` (manager owns the wording).
 8. Type sizes are the kit's fluid tokens; no font below `--fs-small`. Every label one line (no broken words: `word-break: keep-all`, short Vietnamese labels).
+
+## Round 3 — kích thước mô hình (thầy duyệt 2026-12-18)
+- Lý do: máy bay chở khách (1:30 ≈ 1,2 m) và xe con (1:4 ≈ 1,2 m) cùng cỡ trong buồng → không thấy máy bay "lớn thật".
+- Hướng: giữ MỘT buồng, MỘT lưới tính; chỉnh nhẹ tỉ lệ mô hình để thứ tự cỡ thật đúng (xe < xe tải < trực thăng < máy bay) mà không vượt cửa sổ buồng (`TUN`, rộng z ±1,2 m).
+- **Ngoại lệ có phép cho vùng đóng băng:** trong `apps/khi-dong/src/geom/library.js` chỉ được sửa (a) các hệ số tỉ lệ `s` của hàm `frame(...)` của từng mô hình và (b) chuỗi `note` «Mô hình tỉ lệ 1:N». KHÔNG sửa hình học, aerodata, flow, physics. Nếu vân tay vật lý (`test/fingerprint*`) đổi ngoài các mô hình được chỉnh → dừng và báo.
+- Nhãn «Thật ≈ X m», thanh thước trong buồng và dải «So cỡ thật» chỉ ở lớp UI/render.
